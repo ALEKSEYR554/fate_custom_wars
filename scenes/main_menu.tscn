@@ -1,0 +1,117 @@
+[gd_scene format=3 uid="uid://hsrf08f3hk2y"]
+
+[ext_resource type="PackedScene" uid="uid://c2hn0rxsd0nim" path="res://scenes/connect_scene_node_3d.tscn" id="1_7vrkn"]
+[ext_resource type="Script" uid="uid://dwgnxra05i0nm" path="res://scripts/main_menu.gd" id="1_bqqt6"]
+[ext_resource type="PackedScene" uid="uid://dtj8ra2qucsrd" path="res://scenes/host_scene_node_3d.tscn" id="2_fu7sn"]
+
+[node name="main_menu" type="Node3D" unique_id=807708361]
+script = ExtResource("1_bqqt6")
+
+[node name="main_menu_gui" type="CanvasLayer" parent="." unique_id=655521619]
+unique_name_in_owner = true
+visible = false
+
+[node name="VBoxContainer" type="VBoxContainer" parent="main_menu_gui" unique_id=1823100051]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -36.0
+offset_top = -33.0
+offset_right = 36.0
+offset_bottom = 33.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="connect_Button" type="Button" parent="main_menu_gui/VBoxContainer" unique_id=1808380070]
+layout_mode = 2
+text = "Connect"
+
+[node name="host_Button" type="Button" parent="main_menu_gui/VBoxContainer" unique_id=58035566]
+layout_mode = 2
+text = "host"
+
+[node name="HOST_GUI" type="CanvasLayer" parent="main_menu_gui" unique_id=1699001018]
+unique_name_in_owner = true
+visible = false
+
+[node name="HOST_GUI_vbox" type="VBoxContainer" parent="main_menu_gui/HOST_GUI" unique_id=1204259747]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -48.0
+offset_top = -33.0
+offset_right = 48.0
+offset_bottom = 33.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="server_start_button" type="Button" parent="main_menu_gui/HOST_GUI/HOST_GUI_vbox" unique_id=180690978]
+layout_mode = 2
+text = "HOST"
+
+[node name="start_game_button" type="Button" parent="main_menu_gui/HOST_GUI/HOST_GUI_vbox" unique_id=1595394259]
+visible = false
+layout_mode = 2
+text = "Start Game"
+
+[node name="CONNECT_GUI" type="CanvasLayer" parent="main_menu_gui" unique_id=318461356]
+unique_name_in_owner = true
+visible = false
+
+[node name="CONNECT_GUI_HBoxContainer" type="HBoxContainer" parent="main_menu_gui/CONNECT_GUI" unique_id=627224725]
+offset_left = 375.0
+offset_top = 161.0
+offset_right = 885.0
+offset_bottom = 230.0
+
+[node name="IP_Label" type="Label" parent="main_menu_gui/CONNECT_GUI/CONNECT_GUI_HBoxContainer" unique_id=361007167]
+layout_mode = 2
+theme_override_font_sizes/font_size = 50
+text = "IP:"
+
+[node name="IP_LineEdit" type="LineEdit" parent="main_menu_gui/CONNECT_GUI/CONNECT_GUI_HBoxContainer" unique_id=824041532]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+text = "127.0.0.1"
+
+[node name="PORT_Label" type="Label" parent="main_menu_gui/CONNECT_GUI/CONNECT_GUI_HBoxContainer" unique_id=1647658967]
+layout_mode = 2
+theme_override_font_sizes/font_size = 50
+text = "  PORT:"
+
+[node name="PORT_LineEdit" type="LineEdit" parent="main_menu_gui/CONNECT_GUI/CONNECT_GUI_HBoxContainer" unique_id=105860884]
+layout_mode = 2
+text = "1234"
+
+[node name="connect_button" type="Button" parent="main_menu_gui/CONNECT_GUI" unique_id=789475446]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -87.5
+offset_top = -55.0
+offset_right = 87.5
+offset_bottom = 55.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_font_sizes/font_size = 60
+text = "CONNECT"
+
+[node name="connect_scene_node3d" parent="." unique_id=1096608042 instance=ExtResource("1_7vrkn")]
+unique_name_in_owner = true
+
+[node name="host_scene_node3d" parent="." unique_id=335934017 instance=ExtResource("2_fu7sn")]
+unique_name_in_owner = true
+
+[connection signal="pressed" from="main_menu_gui/VBoxContainer/connect_Button" to="." method="_on_connect_button_pressed"]
+[connection signal="pressed" from="main_menu_gui/VBoxContainer/host_Button" to="." method="_on_host_button_pressed"]
+[connection signal="pressed" from="main_menu_gui/HOST_GUI/HOST_GUI_vbox/server_start_button" to="." method="_on_server_start_button_pressed"]
+[connection signal="pressed" from="main_menu_gui/HOST_GUI/HOST_GUI_vbox/server_start_button" to="host_scene_node3d" method="_on_host_button_pressed"]
+[connection signal="pressed" from="main_menu_gui/HOST_GUI/HOST_GUI_vbox/start_game_button" to="." method="_on_start_game_button_pressed"]
+[connection signal="pressed" from="main_menu_gui/HOST_GUI/HOST_GUI_vbox/start_game_button" to="host_scene_node3d" method="_on_start_game_button_pressed"]
+[connection signal="pressed" from="main_menu_gui/CONNECT_GUI/connect_button" to="connect_scene_node3d" method="_on_connect_button_pressed"]

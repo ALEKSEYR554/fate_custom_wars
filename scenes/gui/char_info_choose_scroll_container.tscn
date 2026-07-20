@@ -1,0 +1,40 @@
+[gd_scene format=3 uid="uid://nx2redb2ylpj"]
+
+[ext_resource type="Script" uid="uid://dis7y81y26ugg" path="res://scripts/GUI/char_info_choose_container.gd" id="1_8sg8t"]
+[ext_resource type="Texture2D" uid="uid://cfmmmrjubax52" path="res://servants/MHXA/portrait.png" id="1_u42a6"]
+
+[node name="choose_sprite_main_VBoxContainer" type="VBoxContainer" unique_id=529639285]
+offset_right = 567.0
+offset_bottom = 270.0
+theme_override_constants/separation = 12
+alignment = 1
+script = ExtResource("1_8sg8t")
+
+[node name="char_info_choose_scroll_container" type="ScrollContainer" parent="." unique_id=780832657]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="choose_sprite_sub_VBoxContainer" type="VBoxContainer" parent="char_info_choose_scroll_container" unique_id=89550456]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="TextureButton" type="TextureButton" parent="char_info_choose_scroll_container/choose_sprite_sub_VBoxContainer" unique_id=1926480669]
+custom_minimum_size = Vector2(200, 200)
+layout_mode = 2
+texture_normal = ExtResource("1_u42a6")
+ignore_texture_size = true
+stretch_mode = 0
+
+[node name="TextureButton2" type="TextureButton" parent="char_info_choose_scroll_container/choose_sprite_sub_VBoxContainer" unique_id=52279578]
+custom_minimum_size = Vector2(200, 200)
+layout_mode = 2
+texture_normal = ExtResource("1_u42a6")
+ignore_texture_size = true
+stretch_mode = 0
+
+[node name="char_info_choose_Button" type="Button" parent="." unique_id=1880742329]
+layout_mode = 2
+text = "Choose"
+
+[connection signal="pressed" from="char_info_choose_Button" to="." method="_on_char_info_choose_button_pressed"]

@@ -1,0 +1,431 @@
+[gd_scene format=3 uid="uid://bd0poy6k3a43s"]
+
+[ext_resource type="Script" uid="uid://cunv1eft1vi46" path="res://scripts/camera_3d.gd" id="1_0xm2m"]
+[ext_resource type="PackedScene" uid="uid://hsrf08f3hk2y" path="res://scenes/main_menu.tscn" id="1_7mycd"]
+[ext_resource type="Script" uid="uid://dgr7sbc302d8t" path="res://scripts/GUI/GUI_main_screen_script.gd" id="1_h2yge"]
+[ext_resource type="PackedScene" uid="uid://bw3kylhnnsaye" path="res://scenes/field.tscn" id="1_ig7tw"]
+[ext_resource type="PackedScene" uid="uid://cmrr30v4qjh3b" path="res://scenes/gui/char_select.tscn" id="4_272bh"]
+[ext_resource type="Script" uid="uid://crhupt8vy4kxh" path="res://scripts/players_handler/turns_handler.gd" id="5_7mycd"]
+[ext_resource type="Theme" uid="uid://scq2ygio6cpb" path="res://styles/action_buttons_theme.tres" id="5_kek77"]
+[ext_resource type="Script" uid="uid://dtvgvgulfrxr6" path="res://scripts/fsm/fsm.gd" id="5_lquwl"]
+[ext_resource type="Script" uid="uid://cpps4fovp7ie1" path="res://scripts/players_handler/players_handler.gd" id="6_5vw27"]
+[ext_resource type="PackedScene" uid="uid://nx2redb2ylpj" path="res://scenes/gui/char_info_choose_scroll_container.tscn" id="6_dg77c"]
+[ext_resource type="StyleBox" uid="uid://8kdq1w8167k3" path="res://styles/are_you_sure_panel.tres" id="7_yaehf"]
+[ext_resource type="Script" uid="uid://bnhigu1xig3ix" path="res://scripts/players_handler/damage_calculation.gd" id="9_2cqfq"]
+[ext_resource type="Script" uid="uid://by2waa0lxjxx8" path="res://scripts/players_handler/skills_handler.gd" id="9_efxa6"]
+[ext_resource type="Script" uid="uid://18nw4bqxwjio" path="res://scripts/fsm/fsm_glow_cells_id_handler.gd" id="10_4c57u"]
+[ext_resource type="Script" uid="uid://b8jq5bfd5wgfp" path="res://scripts/players_handler/buffs_handler.gd" id="10_yaehf"]
+[ext_resource type="Script" uid="uid://c20mnnnioemac" path="res://scripts/players_handler/stats_handler.gd" id="11_074og"]
+[ext_resource type="Script" uid="uid://vyv4mb16301y" path="res://scripts/fsm/fsm_fight_handler.gd" id="13_ycdy4"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ycdy4"]
+content_margin_left = 25.0
+content_margin_top = 25.0
+content_margin_right = 25.0
+content_margin_bottom = 25.0
+bg_color = Color(0, 0, 0, 0.15686275)
+
+[node name="Main" type="Node3D" unique_id=768757565]
+
+[node name="main_menu" parent="." unique_id=807708361 instance=ExtResource("1_7mycd")]
+unique_name_in_owner = true
+
+[node name="MainCamera" type="Camera3D" parent="." unique_id=1989813711]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.272446, 10.752747, 16.781311)
+projection = 1
+size = 25.51
+script = ExtResource("1_0xm2m")
+
+[node name="main_game_holder_node3d" type="Node3D" parent="." unique_id=1300190661]
+
+[node name="GUI" type="CanvasLayer" parent="main_game_holder_node3d" unique_id=1854138201]
+unique_name_in_owner = true
+script = ExtResource("1_h2yge")
+
+[node name="left_up_VBoxContainer" type="VBoxContainer" parent="main_game_holder_node3d/GUI" unique_id=2011074969]
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="regenerate_field_button" type="Button" parent="main_game_holder_node3d/GUI/left_up_VBoxContainer" unique_id=2059166577 groups=["host_ui"]]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Regenerate"
+
+[node name="begin_turns_button" type="Button" parent="main_game_holder_node3d/GUI/left_up_VBoxContainer" unique_id=1976043600 groups=["host_ui"]]
+layout_mode = 2
+disabled = true
+text = "begin turns"
+
+[node name="highlight_all_Button" type="Button" parent="main_game_holder_node3d/GUI/left_up_VBoxContainer" unique_id=1060795856 groups=["host_ui"]]
+layout_mode = 2
+text = "highlight"
+
+[node name="right_botton_vbox" type="VBoxContainer" parent="main_game_holder_node3d/GUI" unique_id=1290298725]
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -76.0
+offset_top = -31.0
+grow_horizontal = 0
+grow_vertical = 0
+
+[node name="show_skills_Button" type="Button" parent="main_game_holder_node3d/GUI/right_botton_vbox" unique_id=1298625371]
+layout_mode = 2
+text = "Skills"
+
+[node name="end_turn_Button" type="Button" parent="main_game_holder_node3d/GUI/right_botton_vbox" unique_id=970683423]
+unique_name_in_owner = true
+layout_mode = 2
+text = "end turn"
+
+[node name="middle_up_HBoxContainer" type="HBoxContainer" parent="main_game_holder_node3d/GUI" unique_id=1032162955]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -58.5
+offset_right = 58.5
+offset_bottom = 40.0
+grow_horizontal = 2
+
+[node name="make_action_Button" type="Button" parent="main_game_holder_node3d/GUI/middle_up_HBoxContainer" unique_id=1189926800]
+layout_mode = 2
+text = "MAKE ACTION"
+
+[node name="char_choosing_VBoxContainer" type="VBoxContainer" parent="main_game_holder_node3d/GUI" unique_id=1672067588]
+visible = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -247.0
+offset_top = -195.0
+offset_right = 247.0
+offset_bottom = 195.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="_HBoxContainer_3" parent="main_game_holder_node3d/GUI/char_choosing_VBoxContainer" unique_id=1593347657 instance=ExtResource("4_272bh")]
+layout_mode = 2
+
+[node name="confirm_choosen_servant_Button" type="Button" parent="main_game_holder_node3d/GUI/char_choosing_VBoxContainer" unique_id=413491916]
+layout_mode = 2
+text = "Confirm"
+
+[node name="info_PanelContainer" type="PanelContainer" parent="main_game_holder_node3d/GUI" unique_id=1171360340]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -100.0
+offset_top = 56.0
+offset_right = 100.0
+offset_bottom = 82.0
+grow_horizontal = 2
+
+[node name="InfoLabel" type="Label" parent="main_game_holder_node3d/GUI/info_PanelContainer" unique_id=921772882]
+custom_minimum_size = Vector2(500, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Some text to display dasdsadsadsadddaadasddsadsaafjkds"
+horizontal_alignment = 1
+clip_text = true
+metadata/_edit_lock_ = true
+
+[node name="actions_choose_VBoxContainer" type="VBoxContainer" parent="main_game_holder_node3d/GUI" unique_id=846944636]
+visible = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -30.0
+offset_top = -68.0
+offset_right = 30.0
+offset_bottom = 68.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="move_action_Button" type="Button" parent="main_game_holder_node3d/GUI/actions_choose_VBoxContainer" unique_id=829390407]
+unique_name_in_owner = true
+layout_mode = 2
+theme = ExtResource("5_kek77")
+text = "Move"
+
+[node name="attack_action_Button" type="Button" parent="main_game_holder_node3d/GUI/actions_choose_VBoxContainer" unique_id=1467887939]
+unique_name_in_owner = true
+layout_mode = 2
+theme = ExtResource("5_kek77")
+text = "Attack"
+
+[node name="skill_action_Button" type="Button" parent="main_game_holder_node3d/GUI/actions_choose_VBoxContainer" unique_id=1974498185]
+unique_name_in_owner = true
+layout_mode = 2
+theme = ExtResource("5_kek77")
+text = "Skill"
+
+[node name="cancel_action_Button" type="Button" parent="main_game_holder_node3d/GUI/actions_choose_VBoxContainer" unique_id=879021611]
+unique_name_in_owner = true
+layout_mode = 2
+theme = ExtResource("5_kek77")
+text = "Cancel"
+
+[node name="skills_VBoxContainer" type="VBoxContainer" parent="main_game_holder_node3d/GUI" unique_id=1894467345]
+visible = false
+anchors_preset = -1
+anchor_left = 0.15104167
+anchor_top = 0.14506173
+anchor_right = 0.8715278
+anchor_bottom = 0.8611111
+offset_bottom = 3.0517578e-05
+theme_override_constants/separation = 8
+metadata/_edit_use_anchors_ = true
+
+[node name="skills_TabContainer" type="TabContainer" parent="main_game_holder_node3d/GUI/skills_VBoxContainer" unique_id=382159414]
+layout_mode = 2
+size_flags_vertical = 3
+tab_alignment = 1
+current_tab = 0
+tab_0/title = "First Skill"
+tab_1/title = "Second Skill"
+tab_2/title = "Third Skill"
+tab_3/title = "Class Skills"
+metadata/_edit_use_anchors_ = true
+metadata/_edit_lock_ = true
+
+[node name="first_skill_TextEdit" type="TextEdit" parent="main_game_holder_node3d/GUI/skills_VBoxContainer/skills_TabContainer" unique_id=614627624]
+unique_name_in_owner = true
+layout_mode = 2
+text = "dsadsad"
+editable = false
+wrap_mode = 1
+metadata/_tab_index = 0
+metadata/_edit_lock_ = true
+metadata/_tab_name = "First Skill"
+
+[node name="second_skill_TextEdit" type="TextEdit" parent="main_game_holder_node3d/GUI/skills_VBoxContainer/skills_TabContainer" unique_id=535566884]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+editable = false
+wrap_mode = 1
+metadata/_tab_index = 1
+metadata/_edit_lock_ = true
+metadata/_tab_name = "Second Skill"
+
+[node name="third_skill_TextEdit" type="TextEdit" parent="main_game_holder_node3d/GUI/skills_VBoxContainer/skills_TabContainer" unique_id=1594106606]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+editable = false
+wrap_mode = 1
+metadata/_tab_index = 2
+metadata/_edit_lock_ = true
+metadata/_tab_name = "Third Skill"
+
+[node name="class_skills_TabContainer" type="TabContainer" parent="main_game_holder_node3d/GUI/skills_VBoxContainer/skills_TabContainer" unique_id=524260738]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+tab_alignment = 1
+metadata/_tab_index = 3
+metadata/_edit_lock_ = true
+metadata/_tab_name = "Class Skills"
+
+[node name="use_skill_VBoxContainer" type="VBoxContainer" parent="main_game_holder_node3d/GUI/skills_VBoxContainer" unique_id=1015023767]
+layout_mode = 2
+size_flags_horizontal = 4
+
+[node name="skill_cooldown_Label" type="Label" parent="main_game_holder_node3d/GUI/skills_VBoxContainer/use_skill_VBoxContainer" unique_id=1671918823]
+layout_mode = 2
+text = "Cooldown: 10"
+horizontal_alignment = 1
+
+[node name="use_skill_Button" type="Button" parent="main_game_holder_node3d/GUI/skills_VBoxContainer/use_skill_VBoxContainer" unique_id=962304447]
+layout_mode = 2
+text = "USE SKILL"
+
+[node name="choose_effect_VBoxContainer" type="VBoxContainer" parent="main_game_holder_node3d/GUI" unique_id=628723442]
+visible = false
+offset_left = 177.0
+offset_top = 97.0
+offset_right = 948.0
+offset_bottom = 536.0
+theme_override_constants/separation = 8
+
+[node name="choose_effect_TabContainer" type="TabContainer" parent="main_game_holder_node3d/GUI/choose_effect_VBoxContainer" unique_id=349506803]
+layout_mode = 2
+size_flags_vertical = 3
+tab_alignment = 1
+current_tab = 0
+
+[node name="RichTextLabel" type="RichTextLabel" parent="main_game_holder_node3d/GUI/choose_effect_VBoxContainer/choose_effect_TabContainer" unique_id=1845278740]
+layout_mode = 2
+metadata/_tab_index = 0
+
+[node name="choose_effect_buttons_VBoxContainer" type="VBoxContainer" parent="main_game_holder_node3d/GUI/choose_effect_VBoxContainer" unique_id=1229681956]
+layout_mode = 2
+size_flags_vertical = 0
+
+[node name="choose_effect_cost_label" type="Label" parent="main_game_holder_node3d/GUI/choose_effect_VBoxContainer/choose_effect_buttons_VBoxContainer" unique_id=836135157]
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Cost:"
+
+[node name="choose_effect_use_button" type="Button" parent="main_game_holder_node3d/GUI/choose_effect_VBoxContainer/choose_effect_buttons_VBoxContainer" unique_id=1562675390]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 0
+text = "USE"
+
+[node name="choose_sprite_main_VBoxContainer" parent="main_game_holder_node3d/GUI" unique_id=529639285 instance=ExtResource("6_dg77c")]
+visible = false
+anchors_preset = -1
+anchor_left = 0.1310764
+anchor_top = 0.15277778
+anchor_right = 0.8793403
+anchor_bottom = 0.8055556
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+metadata/_edit_use_anchors_ = true
+
+[node name="type_of_damage_choosePanelContainer" type="PanelContainer" parent="main_game_holder_node3d/GUI" unique_id=1950883114]
+visible = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -162.0
+offset_top = -70.5
+offset_right = 162.0
+offset_bottom = 70.5
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_ycdy4")
+
+[node name="type_of_damage_choose_VBoxContainer" type="VBoxContainer" parent="main_game_holder_node3d/GUI/type_of_damage_choosePanelContainer" unique_id=1842488413]
+layout_mode = 2
+theme_override_constants/separation = 15
+
+[node name="HBoxContainer" type="HBoxContainer" parent="main_game_holder_node3d/GUI/type_of_damage_choosePanelContainer/type_of_damage_choose_VBoxContainer" unique_id=193117656]
+layout_mode = 2
+
+[node name="physical_damage_Button" type="Button" parent="main_game_holder_node3d/GUI/type_of_damage_choosePanelContainer/type_of_damage_choose_VBoxContainer/HBoxContainer" unique_id=1953367247]
+layout_mode = 2
+theme_override_font_sizes/font_size = 40
+text = "Physical"
+
+[node name="magical_damage_Button" type="Button" parent="main_game_holder_node3d/GUI/type_of_damage_choosePanelContainer/type_of_damage_choose_VBoxContainer/HBoxContainer" unique_id=1014865540]
+layout_mode = 2
+theme_override_font_sizes/font_size = 40
+text = "Magical"
+
+[node name="cancel_damage_type_Button" type="Button" parent="main_game_holder_node3d/GUI/type_of_damage_choosePanelContainer/type_of_damage_choose_VBoxContainer" unique_id=1634663685]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 40
+text = "Cancel"
+
+[node name="are_you_sure_PanelContainer" type="PanelContainer" parent="main_game_holder_node3d/GUI" unique_id=786498976]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -97.0
+offset_top = -20.0
+offset_right = 97.0
+offset_bottom = 20.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = ExtResource("7_yaehf")
+
+[node name="are_you_sure_VBoxContainer" type="VBoxContainer" parent="main_game_holder_node3d/GUI/are_you_sure_PanelContainer" unique_id=1645228317]
+layout_mode = 2
+
+[node name="are_you_sure_Label" type="Label" parent="main_game_holder_node3d/GUI/are_you_sure_PanelContainer/are_you_sure_VBoxContainer" unique_id=1704987206]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 100)
+layout_mode = 2
+text = "Are you sure you want to do this??"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="are_you_sure_buttons_HBoxContainer" type="HBoxContainer" parent="main_game_holder_node3d/GUI/are_you_sure_PanelContainer/are_you_sure_VBoxContainer" unique_id=47984933]
+layout_mode = 2
+
+[node name="are_you_sure_agree_Button" type="Button" parent="main_game_holder_node3d/GUI/are_you_sure_PanelContainer/are_you_sure_VBoxContainer/are_you_sure_buttons_HBoxContainer" unique_id=2031660463]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Yes"
+
+[node name="are_you_sure_disagree_button" type="Button" parent="main_game_holder_node3d/GUI/are_you_sure_PanelContainer/are_you_sure_VBoxContainer/are_you_sure_buttons_HBoxContainer" unique_id=1748336811]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "No"
+
+[node name="GameField" parent="main_game_holder_node3d" unique_id=643688675 instance=ExtResource("1_ig7tw")]
+unique_name_in_owner = true
+visible = false
+
+[node name="players_handler" type="Node3D" parent="main_game_holder_node3d" unique_id=1370613211]
+unique_name_in_owner = true
+script = ExtResource("6_5vw27")
+
+[node name="damage_calculation" type="Node" parent="main_game_holder_node3d/players_handler" unique_id=38417996]
+unique_name_in_owner = true
+script = ExtResource("9_2cqfq")
+
+[node name="buffs_handler" type="Node" parent="main_game_holder_node3d/players_handler" unique_id=756085432]
+unique_name_in_owner = true
+script = ExtResource("10_yaehf")
+
+[node name="stats_handler" type="Node" parent="main_game_holder_node3d/players_handler" unique_id=1710187886]
+unique_name_in_owner = true
+script = ExtResource("11_074og")
+
+[node name="turns_handler" type="Node" parent="main_game_holder_node3d/players_handler" unique_id=464295316]
+unique_name_in_owner = true
+script = ExtResource("5_7mycd")
+
+[node name="skills_handler" type="Node" parent="main_game_holder_node3d/players_handler" unique_id=1200008473]
+unique_name_in_owner = true
+script = ExtResource("9_efxa6")
+
+[node name="FSM" type="Node" parent="main_game_holder_node3d" unique_id=2087918157]
+unique_name_in_owner = true
+script = ExtResource("5_lquwl")
+
+[node name="fsm_glow_cells_id_handler" type="Node" parent="main_game_holder_node3d/FSM" unique_id=1825114915]
+unique_name_in_owner = true
+script = ExtResource("10_4c57u")
+
+[node name="fsm_fight_handler" type="Node" parent="main_game_holder_node3d/FSM" unique_id=106819989]
+unique_name_in_owner = true
+script = ExtResource("13_ycdy4")
+
+[connection signal="pressed" from="main_game_holder_node3d/GUI/left_up_VBoxContainer/regenerate_field_button" to="main_game_holder_node3d/GUI" method="_on_regenerate_field_button_pressed" flags=18]
+[connection signal="pressed" from="main_game_holder_node3d/GUI/left_up_VBoxContainer/begin_turns_button" to="main_game_holder_node3d/GUI" method="_on_begin_turns_button_pressed" flags=18]
+[connection signal="pressed" from="main_game_holder_node3d/GUI/left_up_VBoxContainer/highlight_all_Button" to="main_game_holder_node3d/GUI" method="_on_highlight_all_button_pressed"]
+[connection signal="pressed" from="main_game_holder_node3d/GUI/right_botton_vbox/show_skills_Button" to="main_game_holder_node3d/GUI" method="_on_show_skills_button_pressed"]
+[connection signal="pressed" from="main_game_holder_node3d/GUI/right_botton_vbox/end_turn_Button" to="main_game_holder_node3d/GUI" method="_on_end_turn_button_pressed"]
+[connection signal="pressed" from="main_game_holder_node3d/GUI/middle_up_HBoxContainer/make_action_Button" to="main_game_holder_node3d/GUI" method="_on_make_action_button_pressed"]
+[connection signal="pressed" from="main_game_holder_node3d/GUI/char_choosing_VBoxContainer/confirm_choosen_servant_Button" to="main_game_holder_node3d/GUI" method="_on_confirm_choosen_servant_button_pressed" flags=18]
+[connection signal="pressed" from="main_game_holder_node3d/GUI/actions_choose_VBoxContainer/move_action_Button" to="main_game_holder_node3d/GUI" method="_on_move_action_button_pressed"]
+[connection signal="pressed" from="main_game_holder_node3d/GUI/actions_choose_VBoxContainer/attack_action_Button" to="main_game_holder_node3d/GUI" method="_on_attack_action_button_pressed"]
+[connection signal="pressed" from="main_game_holder_node3d/GUI/actions_choose_VBoxContainer/cancel_action_Button" to="main_game_holder_node3d/GUI" method="_on_cancel_action_button_pressed"]
+[connection signal="pressed" from="main_game_holder_node3d/GUI/skills_VBoxContainer/use_skill_VBoxContainer/use_skill_Button" to="main_game_holder_node3d/GUI" method="_on_use_skill_button_pressed"]
+[connection signal="pressed" from="main_game_holder_node3d/GUI/type_of_damage_choosePanelContainer/type_of_damage_choose_VBoxContainer/HBoxContainer/physical_damage_Button" to="main_game_holder_node3d/GUI" method="_on_physical_damage_button_pressed"]
+[connection signal="pressed" from="main_game_holder_node3d/GUI/type_of_damage_choosePanelContainer/type_of_damage_choose_VBoxContainer/HBoxContainer/magical_damage_Button" to="main_game_holder_node3d/GUI" method="_on_magical_damage_button_pressed"]
+[connection signal="pressed" from="main_game_holder_node3d/GUI/type_of_damage_choosePanelContainer/type_of_damage_choose_VBoxContainer/cancel_damage_type_Button" to="main_game_holder_node3d/GUI" method="_on_cancel_damage_type_button_pressed"]
+[connection signal="pressed" from="main_game_holder_node3d/GUI/are_you_sure_PanelContainer/are_you_sure_VBoxContainer/are_you_sure_buttons_HBoxContainer/are_you_sure_agree_Button" to="main_game_holder_node3d/GUI" method="_on_are_you_sure_agree_button_pressed"]
+[connection signal="pressed" from="main_game_holder_node3d/GUI/are_you_sure_PanelContainer/are_you_sure_VBoxContainer/are_you_sure_buttons_HBoxContainer/are_you_sure_disagree_button" to="main_game_holder_node3d/GUI" method="_on_are_you_sure_disagree_button_pressed"]

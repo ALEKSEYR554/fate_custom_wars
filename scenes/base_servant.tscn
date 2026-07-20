@@ -1,0 +1,14 @@
+[gd_scene format=3 uid="uid://ut7ocm464vdd"]
+
+[ext_resource type="Texture2D" uid="uid://dcvxail5y3u7i" path="res://servants/gray/sprite_stage_1.png" id="1_6uqxg"]
+[ext_resource type="Texture2D" uid="uid://dfe4remggxsh" path="res://images/crosshair.png" id="2_6uqxg"]
+
+[node name="BaseServant" type="Node3D" unique_id=284976271]
+
+[node name="servant_sprite_3D" type="Sprite3D" parent="." unique_id=1838892904]
+texture = ExtResource("1_6uqxg")
+
+[node name="crosshair_Sprite3D" type="Sprite3D" parent="servant_sprite_3D" unique_id=1809748769]
+transform = Transform3D(2.9468393, 0, 0, 0, 2.9468393, 0, 0, 0, 1, 0, 0, 0)
+visible = false
+texture = ExtResource("2_6uqxg")

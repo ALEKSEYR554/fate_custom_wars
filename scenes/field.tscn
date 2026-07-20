@@ -1,0 +1,16 @@
+[gd_scene format=3 uid="uid://bw3kylhnnsaye"]
+
+[ext_resource type="Script" uid="uid://dnqepxs4sp5gp" path="res://scripts/field.gd" id="1_ujqnb"]
+[ext_resource type="PackedScene" uid="uid://bbvuq8k6n810t" path="res://scenes/cell.tscn" id="2_srqns"]
+[ext_resource type="Texture2D" uid="uid://b5jr3cvusafax" path="res://icon.svg" id="3_vm625"]
+
+[node name="field" type="Node3D" unique_id=643688675]
+script = ExtResource("1_ujqnb")
+cell_scene = ExtResource("2_srqns")
+
+[node name="Sprite3D" type="Sprite3D" parent="." unique_id=166628732]
+visible = false
+billboard = 2
+texture = ExtResource("3_vm625")
+
+[node name="servants_holder" type="Node3D" parent="." unique_id=1833878983]

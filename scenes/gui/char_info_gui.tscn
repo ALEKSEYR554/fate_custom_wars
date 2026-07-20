@@ -1,0 +1,69 @@
+[gd_scene format=3 uid="uid://bmjbjnqnssnps"]
+
+[ext_resource type="Texture2D" uid="uid://b5jr3cvusafax" path="res://icon.svg" id="1_nih23"]
+[ext_resource type="Texture2D" uid="uid://cvnnks14oy22l" path="res://np_under.png" id="2_rm4gj"]
+[ext_resource type="Texture2D" uid="uid://cemftktef7sqg" path="res://np.png" id="3_3aaxr"]
+
+[node name="char_info_gui" type="Control" unique_id=1314026406]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 186.0
+
+[node name="PanelContainer" type="PanelContainer" parent="." unique_id=1648812898]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="VBoxContainer" type="VBoxContainer" parent="PanelContainer" unique_id=1560993938]
+layout_mode = 2
+
+[node name="HBoxContainer" type="HBoxContainer" parent="PanelContainer/VBoxContainer" unique_id=1080879314]
+layout_mode = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="PanelContainer/VBoxContainer/HBoxContainer" unique_id=1524916735]
+layout_mode = 2
+
+[node name="PanelContainer" type="PanelContainer" parent="PanelContainer/VBoxContainer/HBoxContainer/VBoxContainer" unique_id=531472312]
+layout_mode = 2
+
+[node name="servant_icon_texturRect" type="TextureRect" parent="PanelContainer/VBoxContainer/HBoxContainer/VBoxContainer/PanelContainer" unique_id=1048509051]
+layout_mode = 2
+texture = ExtResource("1_nih23")
+
+[node name="VBoxContainer2" type="VBoxContainer" parent="PanelContainer/VBoxContainer/HBoxContainer" unique_id=1380250325]
+layout_mode = 2
+
+[node name="noble_phantasm_TextureProgressBar" type="TextureProgressBar" parent="PanelContainer/VBoxContainer/HBoxContainer/VBoxContainer2" unique_id=620432929]
+custom_minimum_size = Vector2(240, 40)
+layout_mode = 2
+max_value = 6.0
+value = 1.0
+rounded = true
+allow_greater = true
+nine_patch_stretch = true
+texture_under = ExtResource("2_rm4gj")
+texture_progress = ExtResource("3_3aaxr")
+
+[node name="HBoxContainer" type="HBoxContainer" parent="PanelContainer/VBoxContainer/HBoxContainer/VBoxContainer2" unique_id=594081258]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="PanelContainer/VBoxContainer/HBoxContainer/VBoxContainer2/HBoxContainer" unique_id=2125531450]
+layout_mode = 2
+text = "My name is dsadadasdas"
+
+[node name="Label2" type="Label" parent="PanelContainer/VBoxContainer/HBoxContainer/VBoxContainer2/HBoxContainer" unique_id=1496596091]
+layout_mode = 2
+text = "12/12"
+
+[node name="Label" type="Label" parent="PanelContainer/VBoxContainer/HBoxContainer/VBoxContainer2" unique_id=2100713450]
+layout_mode = 2
+text = "Command spells: 3"
+
+[node name="HP_TextureProgressBar" type="TextureProgressBar" parent="PanelContainer/VBoxContainer" unique_id=9107225]
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+max_value = 10.0
+value = 2.0
+nine_patch_stretch = true
+texture_progress = ExtResource("3_3aaxr")
+tint_progress = Color(0, 1, 0, 1)

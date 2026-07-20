@@ -1,0 +1,55 @@
+[gd_scene format=3 uid="uid://cmrr30v4qjh3b"]
+
+[ext_resource type="Script" uid="uid://c0sg7143endvs" path="res://scripts/GUI/servant_selection.gd" id="1_clfld"]
+[ext_resource type="Texture2D" uid="uid://b5jr3cvusafax" path="res://icon.svg" id="2_t2kvj"]
+
+[node name="_HBoxContainer_3" type="HBoxContainer" unique_id=1593347657]
+offset_right = 444.0
+offset_bottom = 335.0
+size_flags_horizontal = 0
+script = ExtResource("1_clfld")
+
+[node name="_Button_4" type="Button" parent="." unique_id=1466076746]
+layout_mode = 2
+text = "<"
+
+[node name="_VBoxContainer_5" type="VBoxContainer" parent="." unique_id=1037554441]
+layout_mode = 2
+
+[node name="ascensions_TabCont" type="TabContainer" parent="_VBoxContainer_5" unique_id=66871549]
+unique_name_in_owner = true
+layout_mode = 2
+current_tab = 0
+
+[node name="character_image" type="TextureRect" parent="_VBoxContainer_5/ascensions_TabCont" unique_id=486161265]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(250, 250)
+layout_mode = 2
+texture = ExtResource("2_t2kvj")
+expand_mode = 1
+stretch_mode = 5
+metadata/_tab_index = 0
+
+[node name="character_text" type="Label" parent="_VBoxContainer_5" unique_id=1789565238]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(450, 70)
+layout_mode = 2
+text = "Пример описания персонажа"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="Button" type="Button" parent="_VBoxContainer_5" unique_id=23453219]
+visible = false
+custom_minimum_size = Vector2(0, 50)
+layout_mode = 2
+text = "t"
+
+[node name="_Button_8" type="Button" parent="." unique_id=2128779168]
+layout_mode = 2
+size_flags_horizontal = 8
+text = ">"
+
+[connection signal="pressed" from="_Button_4" to="." method="_on_left_button_pressed"]
+[connection signal="tab_changed" from="_VBoxContainer_5/ascensions_TabCont" to="." method="_on_ascensions_tab_cont_tab_changed"]
+[connection signal="pressed" from="_VBoxContainer_5/Button" to="." method="_on_button_pressed"]
+[connection signal="pressed" from="_Button_8" to="." method="_on_right_button_pressed"]
