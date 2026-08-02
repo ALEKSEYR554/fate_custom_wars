@@ -11,6 +11,7 @@
 [ext_resource type="Script" uid="uid://cpps4fovp7ie1" path="res://scripts/players_handler/players_handler.gd" id="6_5vw27"]
 [ext_resource type="PackedScene" uid="uid://nx2redb2ylpj" path="res://scenes/gui/char_info_choose_scroll_container.tscn" id="6_dg77c"]
 [ext_resource type="StyleBox" uid="uid://8kdq1w8167k3" path="res://styles/are_you_sure_panel.tres" id="7_yaehf"]
+[ext_resource type="PackedScene" uid="uid://cl2gehkreqjwr" path="res://scenes/gui/dices_main_holder_v_box_container.tscn" id="8_074og"]
 [ext_resource type="Script" uid="uid://bnhigu1xig3ix" path="res://scripts/players_handler/damage_calculation.gd" id="9_2cqfq"]
 [ext_resource type="Script" uid="uid://by2waa0lxjxx8" path="res://scripts/players_handler/skills_handler.gd" id="9_efxa6"]
 [ext_resource type="Script" uid="uid://18nw4bqxwjio" path="res://scripts/fsm/fsm_glow_cells_id_handler.gd" id="10_4c57u"]
@@ -75,6 +76,10 @@ grow_vertical = 0
 [node name="show_skills_Button" type="Button" parent="main_game_holder_node3d/GUI/right_botton_vbox" unique_id=1298625371]
 layout_mode = 2
 text = "Skills"
+
+[node name="dice_show_button" type="Button" parent="main_game_holder_node3d/GUI/right_botton_vbox" unique_id=243206115]
+layout_mode = 2
+text = "Dices"
 
 [node name="end_turn_Button" type="Button" parent="main_game_holder_node3d/GUI/right_botton_vbox" unique_id=970683423]
 unique_name_in_owner = true
@@ -373,6 +378,20 @@ layout_mode = 2
 size_flags_horizontal = 3
 text = "No"
 
+[node name="dices_main_PanelContainer" parent="main_game_holder_node3d/GUI" unique_id=1237972621 instance=ExtResource("8_074og")]
+visible = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -120.0
+offset_top = -71.0
+offset_right = 120.0
+offset_bottom = 71.0
+grow_horizontal = 2
+grow_vertical = 2
+
 [node name="GameField" parent="main_game_holder_node3d" unique_id=643688675 instance=ExtResource("1_ig7tw")]
 unique_name_in_owner = true
 visible = false
@@ -417,6 +436,7 @@ script = ExtResource("13_ycdy4")
 [connection signal="pressed" from="main_game_holder_node3d/GUI/left_up_VBoxContainer/begin_turns_button" to="main_game_holder_node3d/GUI" method="_on_begin_turns_button_pressed" flags=18]
 [connection signal="pressed" from="main_game_holder_node3d/GUI/left_up_VBoxContainer/highlight_all_Button" to="main_game_holder_node3d/GUI" method="_on_highlight_all_button_pressed"]
 [connection signal="pressed" from="main_game_holder_node3d/GUI/right_botton_vbox/show_skills_Button" to="main_game_holder_node3d/GUI" method="_on_show_skills_button_pressed"]
+[connection signal="pressed" from="main_game_holder_node3d/GUI/right_botton_vbox/dice_show_button" to="main_game_holder_node3d/GUI" method="_on_dice_show_button_pressed"]
 [connection signal="pressed" from="main_game_holder_node3d/GUI/right_botton_vbox/end_turn_Button" to="main_game_holder_node3d/GUI" method="_on_end_turn_button_pressed"]
 [connection signal="pressed" from="main_game_holder_node3d/GUI/middle_up_HBoxContainer/make_action_Button" to="main_game_holder_node3d/GUI" method="_on_make_action_button_pressed"]
 [connection signal="pressed" from="main_game_holder_node3d/GUI/char_choosing_VBoxContainer/confirm_choosen_servant_Button" to="main_game_holder_node3d/GUI" method="_on_confirm_choosen_servant_button_pressed" flags=18]
@@ -429,3 +449,4 @@ script = ExtResource("13_ycdy4")
 [connection signal="pressed" from="main_game_holder_node3d/GUI/type_of_damage_choosePanelContainer/type_of_damage_choose_VBoxContainer/cancel_damage_type_Button" to="main_game_holder_node3d/GUI" method="_on_cancel_damage_type_button_pressed"]
 [connection signal="pressed" from="main_game_holder_node3d/GUI/are_you_sure_PanelContainer/are_you_sure_VBoxContainer/are_you_sure_buttons_HBoxContainer/are_you_sure_agree_Button" to="main_game_holder_node3d/GUI" method="_on_are_you_sure_agree_button_pressed"]
 [connection signal="pressed" from="main_game_holder_node3d/GUI/are_you_sure_PanelContainer/are_you_sure_VBoxContainer/are_you_sure_buttons_HBoxContainer/are_you_sure_disagree_button" to="main_game_holder_node3d/GUI" method="_on_are_you_sure_disagree_button_pressed"]
+[connection signal="roll_dices_button_pressed" from="main_game_holder_node3d/GUI/dices_main_PanelContainer" to="main_game_holder_node3d/GUI" method="_on_dices_main_panel_container_roll_dices_button_pressed"]

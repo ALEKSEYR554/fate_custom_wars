@@ -24,9 +24,13 @@ func send_status(status_name:String,net_data:Dictionary={}):
 	fsm.rpc_id(1,"char_info_changed_status_rpc",Globals.current_self_char_info.to_dictionary(),status_name,net_data)
 
 func request_cells_to_move_from_server() ->void:
-	
 	var char_info = Globals.current_self_char_info
 	rpc_id(1,"request_cells_to_move_from_server_from_char_info",char_info.to_dictionary())
+
+func request_dice_roll_result_from_server() -> void:
+	var char_info = Globals.current_self_char_info
+	rpc_id(1,"request_dice_roll_result_from_server_from_char_info",char_info.to_dictionary())
+	
 
 func send_initial_servant(choosen_servant):
 	rpc_id(1,
@@ -53,11 +57,48 @@ func request_cells_to_move_from_server_from_char_info(char_info_dic:Dictionary):
 	
 	
 	var char_info = CharInfo.from_dictionary(char_info_dic)
-	var cells_ids = field.get_cells_ids_available_to_move_to_for_char_info(char_info)
 	var peer_id = Globals.char_info_to_peer_id(char_info)
 	
 	print("request_cells_to_move_from_server_from_char_info = ",char_info)
 	
+	var cells_ids = field.get_cells_ids_available_to_move_to_for_char_info(char_info)
+	
 	Globals.unit_uniq_id_to_action[char_info.get_node().unit_unique_id] = Globals.Actions.Move
 	field.rpc_id(peer_id,"highlight_cells",cells_ids)
 	
+@rpc("any_peer","reliable","call_local")
+func request_dice_roll_result_from_server_from_char_info(char_info_dic:Dictionary):
+	if not multiplayer.is_server(): return
+	var sender_peer_id = multiplayer.get_remote_sender_id()
+	
+	var char_info = CharInfo.from_dictionary(char_info_dic)
+	var peer_id = Globals.char_info_to_peer_id(char_info)
+	
+	print("request_dice_roll_result_from_server_from_char_info = ",char_info)
+	
+	randomize()
+	var dice_roll_result_list:Dictionary={"main_dice":0,"crit_dice":0,"defence_dice":0,"additional_d6":0,"additional_d6_2":0,"additional_d100":0}
+	
+	#TODO return here after buff is done
+	#var set_dices=players_handler.char_info_has_active_buff(get_current_self_char_info(),"Faceless Moon")
+	var set_dices=false
+	if set_dices:
+		dice_roll_result_list=set_dices.get("Dices",{})
+	
+	if not set_dices:
+		dice_roll_result_list["main_dice"]=randi_range(1,6)
+		dice_roll_result_list["crit_dice"]=randi_range(1,6)
+		dice_roll_result_list["defence_dice"]=randi_range(1,4)
+		dice_roll_result_list["additional_d6"]=randi_range(1,6)
+		dice_roll_result_list["additional_d6_2"]=randi_range(1,6)
+		dice_roll_result_list["additional_d100"]=randi_range(1,100)
+	
+	match Globals.unit_uniq_id_to_action[char_info.get_node().unit_unique_id]:
+		Globals.Actions.Attack:
+			fsm.current_state = fsm.State.Waiting_for_attack_responce
+		_:
+			push_warning("no action is set for char_info=",char_info," before rolling dice")
+	
+	fsm.expecting_reaction_from_char_info = char_info
+	
+	players_handler.gui.rpc_id(peer_id,"roll_dice_from_server",dice_roll_result_list)

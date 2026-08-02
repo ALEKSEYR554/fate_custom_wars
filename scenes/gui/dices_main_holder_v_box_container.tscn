@@ -1,0 +1,53 @@
+[gd_scene format=3 uid="uid://cl2gehkreqjwr"]
+
+[ext_resource type="PackedScene" uid="uid://y8ob0xjtra4c" path="res://scenes/dice_control.tscn" id="1_8xmps"]
+[ext_resource type="StyleBox" uid="uid://8kdq1w8167k3" path="res://styles/are_you_sure_panel.tres" id="1_p8pwq"]
+[ext_resource type="Script" uid="uid://cdwi8t78077fy" path="res://scripts/GUI/dices_main_holder_v_box_container.gd" id="2_b1tds"]
+[ext_resource type="Theme" uid="uid://scq2ygio6cpb" path="res://styles/action_buttons_theme.tres" id="3_b1tds"]
+
+[node name="dices_main_PanelContainer" type="PanelContainer" unique_id=1237972621]
+offset_right = 230.0
+offset_bottom = 114.0
+theme_override_styles/panel = ExtResource("1_p8pwq")
+script = ExtResource("2_b1tds")
+
+[node name="MarginContainer" type="MarginContainer" parent="." unique_id=969874307]
+layout_mode = 2
+theme_override_constants/margin_left = 15
+theme_override_constants/margin_top = 15
+theme_override_constants/margin_right = 15
+theme_override_constants/margin_bottom = 15
+
+[node name="dices_all_holder_VBoxContainer" type="VBoxContainer" parent="MarginContainer" unique_id=2100658831]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/separation = 15
+alignment = 1
+
+[node name="dices_holder_HBoxContainer" type="HBoxContainer" parent="MarginContainer/dices_all_holder_VBoxContainer" unique_id=812522170]
+layout_mode = 2
+theme_override_constants/separation = 40
+
+[node name="main_dice" parent="MarginContainer/dices_all_holder_VBoxContainer/dices_holder_HBoxContainer" unique_id=1179567571 instance=ExtResource("1_8xmps")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="crit_dice" parent="MarginContainer/dices_all_holder_VBoxContainer/dices_holder_HBoxContainer" unique_id=1550536830 instance=ExtResource("1_8xmps")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="defence_dice" parent="MarginContainer/dices_all_holder_VBoxContainer/dices_holder_HBoxContainer" unique_id=579041801 instance=ExtResource("1_8xmps")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="dice_roll_button_holder_HBoxContainer" type="HBoxContainer" parent="MarginContainer/dices_all_holder_VBoxContainer" unique_id=1140221202]
+layout_mode = 2
+alignment = 1
+
+[node name="roll_dices_button" type="Button" parent="MarginContainer/dices_all_holder_VBoxContainer/dice_roll_button_holder_HBoxContainer" unique_id=1096927383]
+unique_name_in_owner = true
+layout_mode = 2
+theme = ExtResource("3_b1tds")
+text = "Roll Dices"
+
+[connection signal="pressed" from="MarginContainer/dices_all_holder_VBoxContainer/dice_roll_button_holder_HBoxContainer/roll_dices_button" to="." method="_on_roll_dices_button_pressed" flags=18]

@@ -8,6 +8,7 @@ extends Node
 @onready var field: Node3D = %GameField
 @onready var fsm_glow_cells_id_handler: Node = $fsm_glow_cells_id_handler
 @onready var fsm_fight_handler: Node = $fsm_fight_handler
+@onready var gui: CanvasLayer = %GUI
 
 
 enum State{
@@ -15,7 +16,8 @@ enum State{
 	CastingTurnStartBuffs,
 	TurnEnd,
 	CastingTurnEndBuffs,
-
+	
+	Waiting_for_attack_responce,
 
 	Waiting_servant_selection,
 	Waiting_for_action,
@@ -37,10 +39,19 @@ var expecting_reaction_from_char_info: CharInfo = null
 
 var actions_stack: Array[GameAction]
 
-var current_state = State.Waiting_for_action
+var current_state = State.Waiting_for_action:
+	set(value):
+		current_state=value
+		broadcast_current_state()
+	get:
+		return current_state
 
 func _ready() -> void:
 	pass
+
+func broadcast_current_state() -> void:
+	gui.rpc("show_current_state_on_client",current_state)
+
 
 func change_current_state(new_state:State):
 	current_state = new_state

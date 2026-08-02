@@ -7,6 +7,8 @@ extends Node3D
 @onready var stats_handler: Node = %stats_handler
 @onready var turns_handler: Node = %turns_handler
 @onready var fsm: Node = $"../FSM"
+
+@onready var are_you_sure_agree_button: Button = %are_you_sure_agree_Button
 const BaseServant = preload("uid://d1i4syd3nyykf")
 
 const BASE_SERVANT_NODE = preload("uid://ut7ocm464vdd")
@@ -266,5 +268,9 @@ func clear_enemies_highlight():
 	for char_info in get_all_char_infos():
 		char_info.get_node().show_crosshair(false)
 
-
+func client_pre_attack_dice_roll():
+	var data:Dictionary =  are_you_sure_agree_button.get_meta("callback_data",{})
+	if data.is_empty():
+		push_error(" callback data is empty in client_pre_attack_dice_roll")
+	
 	

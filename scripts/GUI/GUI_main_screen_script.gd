@@ -2,6 +2,7 @@ extends CanvasLayer
 
 @onready var camera_3d: Camera3D = %MainCamera
 @onready var field: Node3D = %GameField
+@onready var fsm: Node = %FSM
 
 @onready var main_menu: Node3D = %main_menu
 @onready var players_handler: Node3D = %players_handler
@@ -312,7 +313,6 @@ func show_char_infos_available_to_attack(cell_id_to_char_info_dics_available_to_
 		show_info_label_with_text("No chars to attack")
 		return
 	
-	
 	var cell_id_to_char_infos_available_to_attack:Dictionary = {}
 	var all_char_infos_to_attack = []
 	for cell_id in  cell_id_to_char_info_dics_available_to_attack.keys():
@@ -336,7 +336,7 @@ func char_info_choosen_to_attack(char_info:CharInfo,cell_id_to_char_infos_availa
 	
 	var question = str("Are you sure you want to attack ",char_info,"?")
 	var callback_data = {
-		"node_path_where_to_call_function":players_handler.get_path(),
+		"node_path_where_to_call_function":self.get_path(),
 		"agree_data":{
 			"function_name_to_call":"client_pre_attack_dice_roll",
 			"function_args":{
@@ -345,11 +345,8 @@ func char_info_choosen_to_attack(char_info:CharInfo,cell_id_to_char_infos_availa
 				}
 		},
 		"disagree_data":{
-			"function_name_to_call":"client_pre_attack_dice_roll",
-			"function_args":{
-				"char_info_dic_to_attack":char_info.to_dictionary(),
-				"cell_id_to_char_infos_available_to_attack":cell_id_to_char_infos_available_to_attack
-				}
+			"function_name_to_call":"hide_all_gui_windows",
+			#"function_args":{	}
 		}
 	}
 	ask_question_with_agree_and_disagree(question,"Yes","No",callback_data)
@@ -363,7 +360,6 @@ func ask_question_with_agree_and_disagree(question:String,agree_text:String,disa
 	are_you_sure_panel_container.visible = true
 	
 	are_you_sure_agree_button.set_meta("callback_data",callback_data)
-
 
 func _on_are_you_sure_disagree_button_pressed() -> void:
 	are_you_sure_panel_container.visible = false
@@ -379,8 +375,21 @@ func _on_are_you_sure_agree_button_pressed() -> void:
 	ask_question_with_agree_and_disagree_handler(true,callback_data)
 	pass # Replace with function body.
 
-
 func ask_question_with_agree_and_disagree_handler(agreed:bool,callback_data:Dictionary):
+	#var callback_data = {
+		#"node_path_where_to_call_function":self.get_path(),
+		#"agree_data":{
+			#"function_name_to_call":"client_pre_attack_dice_roll",
+			#"function_args":{
+				#"char_info_dic_to_attack":char_info.to_dictionary(),
+				#"cell_id_to_char_infos_available_to_attack":cell_id_to_char_infos_available_to_attack
+				#}
+		#},
+		#"disagree_data":{
+			#"function_name_to_call":"hide_all_gui_windows",
+			##"function_args":{	}
+		#}
+	#}
 	var callback_data_
 	if agreed:
 		callback_data_ = callback_data["agree_data"]
@@ -389,7 +398,30 @@ func ask_question_with_agree_and_disagree_handler(agreed:bool,callback_data:Dict
 
 	var node_path_where_to_call_function:String = callback_data_.get("node_path_where_to_call_function")
 	var function_name_to_call:String = callback_data_.get("function_name_to_call")
-	var function_args:Dictionary = callback_data_.get("function_args",{})
+	var function_args:Dictionary = callback_data_.get("function_args",null)
 	
 	var node_where_to_call_function = get_node(node_path_where_to_call_function)
 	node_where_to_call_function.call(function_name_to_call,function_args)
+
+@onready var dices_main_panel_container: PanelContainer = $dices_main_PanelContainer
+
+@rpc("authority","call_local","reliable")
+func roll_dice_from_server(data:Dictionary):
+	dices_main_panel_container.roll_dices_with_result_data(data)
+
+func client_pre_attack_dice_roll(data:Dictionary):
+	NetworkManager.send_action("Dice Rolling Before Attack")
+	#then player presses _on_dices_main_panel_container_roll_dices_button_pressed()
+
+func _on_dice_show_button_pressed() -> void:
+	dices_main_panel_container.visible = !dices_main_panel_container.visible
+	pass # Replace with function body.
+
+func _on_dices_main_panel_container_roll_dices_button_pressed() -> void:
+	NetworkManager.request_dice_roll_result_from_server()
+	pass # Replace with function body.
+
+@rpc("authority","call_local","reliable")
+func show_current_state_on_client(state:int):
+	var state_text: String = fsm.State.find_key(state)
+	info_label.text = str(state_text)

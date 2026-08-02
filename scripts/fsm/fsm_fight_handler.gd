@@ -29,7 +29,9 @@ func char_info_requested_targets_to_attack(char_info:CharInfo,net_data:Dictionar
 	var cells_ids = field.get_cells_ids_with_enemies_available_to_attack_for_char_info_in_range(char_info,attack_range)
 	print("request_cells_to_attack_from_server_from_char_info = ",char_info)
 	print('get_cells_ids_with_enemies_available_to_attack_for_char_info_in_range=',cells_ids)
+	
 	fsm.current_state = fsm.State.Waiting_for_attack_target_selection
+	fsm.expecting_reaction_from_char_info = char_info
 	Globals.unit_uniq_id_to_action[char_info.get_node().unit_unique_id] = Globals.Actions.Attack
 	
 	var cell_id_to_char_info_dics_available_to_attack:Dictionary = {}
