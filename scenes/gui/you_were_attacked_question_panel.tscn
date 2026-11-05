@@ -1,0 +1,43 @@
+[gd_scene format=3 uid="uid://bmf2w6fn6nllm"]
+
+[ext_resource type="StyleBox" uid="uid://8kdq1w8167k3" path="res://styles/are_you_sure_panel.tres" id="1_l7skw"]
+[ext_resource type="Script" uid="uid://bnao7ol8o3xjf" path="res://scripts/GUI/you_were_attacked_question_panel.gd" id="2_esp30"]
+
+[node name="you_were_attacked_question_panel" type="PanelContainer" unique_id=1031712531]
+offset_right = 145.0
+offset_bottom = 27.0
+theme_override_styles/panel = ExtResource("1_l7skw")
+script = ExtResource("2_esp30")
+
+[node name="main_VBoxContainer" type="VBoxContainer" parent="." unique_id=1685116811]
+layout_mode = 2
+
+[node name="you_were_attacked_main_Label" type="Label" parent="main_VBoxContainer" unique_id=1297448100]
+unique_name_in_owner = true
+layout_mode = 2
+text = "You were Attacked by
+What are you gonna do?"
+horizontal_alignment = 1
+
+[node name="buttons_holder_HBoxContainer" type="HBoxContainer" parent="main_VBoxContainer" unique_id=1062901862]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="evade_button" type="Button" parent="main_VBoxContainer/buttons_holder_HBoxContainer" unique_id=269261013]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Evade"
+
+[node name="parry_button" type="Button" parent="main_VBoxContainer/buttons_holder_HBoxContainer" unique_id=693339029]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Parry"
+
+[node name="defence_button" type="Button" parent="main_VBoxContainer/buttons_holder_HBoxContainer" unique_id=40071898]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Defence"
+
+[connection signal="pressed" from="main_VBoxContainer/buttons_holder_HBoxContainer/evade_button" to="." method="_on_evade_button_pressed"]
+[connection signal="pressed" from="main_VBoxContainer/buttons_holder_HBoxContainer/parry_button" to="." method="_on_parry_button_pressed"]
+[connection signal="pressed" from="main_VBoxContainer/buttons_holder_HBoxContainer/defence_button" to="." method="_on_defence_button_pressed"]

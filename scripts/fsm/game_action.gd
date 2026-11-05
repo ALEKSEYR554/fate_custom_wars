@@ -1,6 +1,6 @@
 ##[code]var source_char: CharInfo[/code][br]
-##[code]var target_char: CharInfo[/code][br]
 ##[code]var action_name: String[/code][br]
+##[code]var target_char: CharInfo[/code][br]
 ##[code]var net_data: Dictionary[/code]
 class_name GameAction
 
@@ -15,7 +15,6 @@ func _init(_source: CharInfo, _action_name: String, _target: CharInfo = null, _n
 	target_char = _target
 	net_data = _net_data
 
-# Для отправки по сети (RPC поддерживают только базовые типы, массивы и словари)
 func to_dictionary() -> Dictionary:
 	var dict = {
 		"action_name": action_name,
@@ -28,7 +27,6 @@ func to_dictionary() -> Dictionary:
 		dict["target"] = null
 	return dict
 
-# Для сборки объекта на сервере/клиенте после получения по сети
 static func from_dictionary(dict: Dictionary) -> GameAction:
 	var source = CharInfo.from_dictionary(dict["source"])
 	var target = null

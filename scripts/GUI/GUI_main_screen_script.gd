@@ -39,6 +39,9 @@ var cells_hightlighted = false
 @onready var are_you_sure_disagree_button: Button = %are_you_sure_disagree_button
 @onready var are_you_sure_label: Label = %are_you_sure_Label
 
+@onready var you_were_attacked_question_panel: PanelContainer = %you_were_attacked_question_panel
+
+
 var gui_windows_dictionary:Dictionary={}
 var blocked_previous_iteration=[]
 # Called when the node enters the scene tree for the first time.
@@ -47,6 +50,8 @@ func _ready() -> void:
 		"skill_info_tab_container":[skills_v_box_container],
 		"actions_buttons":[actions_choose_v_box_container],
 	}
+	
+	
 
 
 func _on_regenerate_field_button_pressed(_source: BaseButton=null) -> void:
@@ -335,8 +340,11 @@ func char_info_choosen_to_attack(char_info:CharInfo,cell_id_to_char_infos_availa
 	NetworkManager.send_status("are_you_sure_you_want_to_attack_choice")
 	
 	var question = str("Are you sure you want to attack ",char_info,"?")
+	
+	print(" self path = ",self.get_path())
+	var path_to_send = str("",self.get_path())
 	var callback_data = {
-		"node_path_where_to_call_function":self.get_path(),
+		"node_path_where_to_call_function":path_to_send,
 		"agree_data":{
 			"function_name_to_call":"client_pre_attack_dice_roll",
 			"function_args":{
@@ -365,6 +373,8 @@ func _on_are_you_sure_disagree_button_pressed() -> void:
 	are_you_sure_panel_container.visible = false
 	var callback_data = are_you_sure_agree_button.get_meta("callback_data")
 	are_you_sure_agree_button.remove_meta("callback_data")
+	
+	
 	ask_question_with_agree_and_disagree_handler(false,callback_data)
 	pass # Replace with function body.
 
@@ -396,11 +406,11 @@ func ask_question_with_agree_and_disagree_handler(agreed:bool,callback_data:Dict
 	else:
 		callback_data_ = callback_data["disagree_data"]
 
-	var node_path_where_to_call_function:String = callback_data_.get("node_path_where_to_call_function")
+	var node_path_where_to_call_function:String = callback_data.get("node_path_where_to_call_function")
 	var function_name_to_call:String = callback_data_.get("function_name_to_call")
 	var function_args:Dictionary = callback_data_.get("function_args",null)
 	
-	var node_where_to_call_function = get_node(node_path_where_to_call_function)
+	var node_where_to_call_function = get_node(NodePath(node_path_where_to_call_function))
 	node_where_to_call_function.call(function_name_to_call,function_args)
 
 @onready var dices_main_panel_container: PanelContainer = $dices_main_PanelContainer
@@ -410,8 +420,13 @@ func roll_dice_from_server(data:Dictionary):
 	dices_main_panel_container.roll_dices_with_result_data(data)
 
 func client_pre_attack_dice_roll(data:Dictionary):
-	NetworkManager.send_action("Dice Rolling Before Attack")
+	NetworkManager.send_status("Dice Rolling Before Attack",data)
+	_on_dice_show_button_pressed()
 	#then player presses _on_dices_main_panel_container_roll_dices_button_pressed()
+
+@rpc("authority","call_local","reliable")
+func show_dices_panel_from_server() -> void:
+	dices_main_panel_container.visible = true
 
 func _on_dice_show_button_pressed() -> void:
 	dices_main_panel_container.visible = !dices_main_panel_container.visible
@@ -425,3 +440,12 @@ func _on_dices_main_panel_container_roll_dices_button_pressed() -> void:
 func show_current_state_on_client(state:int):
 	var state_text: String = fsm.State.find_key(state)
 	info_label.text = str(state_text)
+
+func block_all_buttons():
+	pass
+
+
+@rpc("authority","call_local","reliable")
+func hide_all_windows_from_server():
+	hide_all_gui_windows("all")
+	pass

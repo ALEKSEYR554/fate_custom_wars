@@ -10,6 +10,7 @@ extends Node
 @onready var fsm_fight_handler: Node = $fsm_fight_handler
 @onready var gui: CanvasLayer = %GUI
 
+var unit_uniq_id_to_current_status:Dictionary
 
 enum State{
 	TurnStart,
@@ -38,6 +39,8 @@ var active_char_info_turn: CharInfo
 var expecting_reaction_from_char_info: CharInfo = null
 
 var actions_stack: Array[GameAction]
+
+var current_action_being_handled:GameAction = null
 
 var current_state = State.Waiting_for_action:
 	set(value):
@@ -85,6 +88,8 @@ func handle_game_action(action_data:GameAction):
 	var pu_id_submited_action = action.source_char.pu_id
 	var net_data = action.net_data
 	
+	current_action_being_handled = action_data
+	
 	if expecting_reaction_from_char_info.get_uniq_id() != source_char_info.get_uniq_id():
 		push_warning("Char info = ",source_char_info, " wanted to use action but was not expected, expecting_reaction_from_char_info= ",expecting_reaction_from_char_info)
 	
@@ -96,6 +101,8 @@ func handle_game_action(action_data:GameAction):
 		"Skill Usage Request":
 			var skill_id = net_data["skill_id"]
 			var class_skill_id = net_data["class_skill_id"]
+		"Attack Initiate":
+			fsm_fight_handler.send_attack_to_defender(action)
 		"End Turn":
 			if not (active_pu_id_turn == pu_id_submited_action):
 				return
@@ -109,7 +116,27 @@ func handle_game_action(action_data:GameAction):
 		_:
 			push_error("No handler for action_name = ",action.action_name)
 
+@rpc("any_peer","call_local","reliable")
 func char_info_changed_status_rpc(char_info_dic:Dictionary,status_name:String,net_data:Dictionary={}):
-	var char_info = CharInfo.from_dictionary(char_info_dic)
+	var char_info:CharInfo = CharInfo.from_dictionary(char_info_dic)
+	
+	var new_status:PlayerStatus = PlayerStatus.new(status_name,net_data)
+	
+	if char_info != expecting_reaction_from_char_info:
+		push_error("Not expected status sendind from ",char_info," status=",status_name)
 	
 	print("char_info = ",char_info," changed status to ",status_name," with net_data = ",net_data)
+	match status_name:
+		"Dice Rolling Before Attack":
+			unit_uniq_id_to_current_status[char_info.get_uniq_id()] = new_status
+		"Evade_button_pressed":
+			unit_uniq_id_to_current_status[char_info.get_uniq_id()] = new_status
+			fsm_fight_handler.defender_choosed_answer_action(char_info,"Evade")
+		"Parry_button_pressed":
+			unit_uniq_id_to_current_status[char_info.get_uniq_id()] = new_status
+			fsm_fight_handler.defender_choosed_answer_action(char_info,"Parry")
+		"Defence_button_pressed":
+			unit_uniq_id_to_current_status[char_info.get_uniq_id()] = new_status
+			fsm_fight_handler.defender_choosed_answer_action(char_info,"Defence")
+		_:
+			push_error("no status handler for name = ",status_name)

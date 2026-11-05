@@ -13,6 +13,7 @@
 [ext_resource type="StyleBox" uid="uid://8kdq1w8167k3" path="res://styles/are_you_sure_panel.tres" id="7_yaehf"]
 [ext_resource type="PackedScene" uid="uid://cl2gehkreqjwr" path="res://scenes/gui/dices_main_holder_v_box_container.tscn" id="8_074og"]
 [ext_resource type="Script" uid="uid://bnhigu1xig3ix" path="res://scripts/players_handler/damage_calculation.gd" id="9_2cqfq"]
+[ext_resource type="PackedScene" uid="uid://bmf2w6fn6nllm" path="res://scenes/gui/you_were_attacked_question_panel.tscn" id="9_cegan"]
 [ext_resource type="Script" uid="uid://by2waa0lxjxx8" path="res://scripts/players_handler/skills_handler.gd" id="9_efxa6"]
 [ext_resource type="Script" uid="uid://18nw4bqxwjio" path="res://scripts/fsm/fsm_glow_cells_id_handler.gd" id="10_4c57u"]
 [ext_resource type="Script" uid="uid://b8jq5bfd5wgfp" path="res://scripts/players_handler/buffs_handler.gd" id="10_yaehf"]
@@ -389,6 +390,21 @@ offset_left = -120.0
 offset_top = -71.0
 offset_right = 120.0
 offset_bottom = 71.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="you_were_attacked_question_panel" parent="main_game_holder_node3d/GUI" unique_id=1031712531 instance=ExtResource("9_cegan")]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -98.5
+offset_top = -47.0
+offset_right = 98.5
+offset_bottom = 47.0
 grow_horizontal = 2
 grow_vertical = 2
 

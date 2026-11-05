@@ -78,6 +78,9 @@ var total_dead = true
 var mounted_by_uniq_ids_array =[]
 var mounts_uniq_id_array=[]
 
+var last_rolled_dice: Dictionary = {}
+var dice_history: Array[Dictionary] = []
+
 #endregion
 
 signal image_got(image_data)
@@ -134,6 +137,11 @@ func on_script_path_set():
 	print("---on_script_path_set ENDED---\n\n")
 
 func _ready() -> void:
+	
+	servant_sprite_3d = self.get_child(0)
+	crosshair_sprite_3d = servant_sprite_3d.get_child(0)
+	
+	
 	print("baseservant _ready")
 	if self.get_parent():
 		print("applying translations")

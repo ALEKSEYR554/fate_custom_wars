@@ -71,10 +71,10 @@ func request_dice_roll_result_from_server_from_char_info(char_info_dic:Dictionar
 	if not multiplayer.is_server(): return
 	var sender_peer_id = multiplayer.get_remote_sender_id()
 	
-	var char_info = CharInfo.from_dictionary(char_info_dic)
-	var peer_id = Globals.char_info_to_peer_id(char_info)
+	var char_info_rolling_dice = CharInfo.from_dictionary(char_info_dic)
+	var peer_id = Globals.char_info_to_peer_id(char_info_rolling_dice)
 	
-	print("request_dice_roll_result_from_server_from_char_info = ",char_info)
+	print("request_dice_roll_result_from_server_from_char_info = ",char_info_rolling_dice)
 	
 	randomize()
 	var dice_roll_result_list:Dictionary={"main_dice":0,"crit_dice":0,"defence_dice":0,"additional_d6":0,"additional_d6_2":0,"additional_d100":0}
@@ -93,12 +93,40 @@ func request_dice_roll_result_from_server_from_char_info(char_info_dic:Dictionar
 		dice_roll_result_list["additional_d6_2"]=randi_range(1,6)
 		dice_roll_result_list["additional_d100"]=randi_range(1,100)
 	
-	match Globals.unit_uniq_id_to_action[char_info.get_node().unit_unique_id]:
+	match Globals.unit_uniq_id_to_action[char_info_rolling_dice.get_node().unit_unique_id]:
 		Globals.Actions.Attack:
 			fsm.current_state = fsm.State.Waiting_for_attack_responce
 		_:
-			push_warning("no action is set for char_info=",char_info," before rolling dice")
+			push_warning("no action is set for char_info=",char_info_rolling_dice," before rolling dice")
 	
-	fsm.expecting_reaction_from_char_info = char_info
+	fsm.expecting_reaction_from_char_info = char_info_rolling_dice
 	
 	players_handler.gui.rpc_id(peer_id,"roll_dice_from_server",dice_roll_result_list)
+	
+	var current_status_of_dice_roller:PlayerStatus = fsm.unit_uniq_id_to_current_status[char_info_rolling_dice.get_uniq_id()]
+	
+	print("fsm.unit_uniq_id_to_current_status[char_info.get_uniq_id()] = ",current_status_of_dice_roller)
+	match current_status_of_dice_roller:
+		"Dice Rolling Before Attack":
+			print("NetManager", )
+			#player pressed button to roll dices to attack fsm is empty
+			#{
+			#	"char_info_dic_to_attack":char_info.to_dictionary(),
+			#	"cell_id_to_char_infos_available_to_attack":cell_id_to_char_infos_available_to_attack
+			#}
+			var status_data:Dictionary = current_status_of_dice_roller.data
+			var char_info_dic_to_attack:Dictionary = status_data.get("char_info_dic_to_attack",{})
+			if char_info_dic_to_attack.is_empty():
+				assert(false,str("char_info_dic_to_attack is empty for status = ",current_status_of_dice_roller))
+				
+			var char_info_to_attack = CharInfo.from_dictionary(char_info_dic_to_attack)
+			var attack_data = {
+				"dice_roll_result_list":dice_roll_result_list
+			}
+			fsm.actions_stack.push_front(GameAction.new(char_info_rolling_dice,"Attack Initiate",char_info_to_attack,attack_data))
+			
+			field.gui.rpc_id(char_info_rolling_dice.peer_id,"hide_all_windows_from_server")
+			
+			fsm._resolve_action_stack()
+			pass
+	

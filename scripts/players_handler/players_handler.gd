@@ -151,9 +151,11 @@ func load_servant_for_pu_id(pu_id:String,servant_ascension_with_full_name:Dictio
 @rpc("authority","call_remote","reliable")
 func load_servant_rpc(servant_data):
 	var servant = BASE_SERVANT_NODE.instantiate()
-	add_child(servant,true)
 	
+	servant.name = servant_data["servant_name_just_name"]
 	servant.set_script(BaseServant)
+	
+	
 	
 	for data_to_sync_name in servant_data.keys():
 		servant.set(data_to_sync_name,servant_data[data_to_sync_name])
@@ -165,7 +167,8 @@ func load_servant_rpc(servant_data):
 	#servant.unit_id = servant_data["unit_id"]
 	#servant.unit_unique_id = servant_data["unit_unique_id"]
 	
-	servant.name = servant_data["servant_name_just_name"]
+	
+	
 	
 	if not Globals.pu_id_player_info.has(servant_data["pu_id"]):
 		Globals.pu_id_player_info[servant_data["pu_id"]] = PeerInfo.new(-1)
@@ -187,6 +190,7 @@ func load_servant_rpc(servant_data):
 	
 	servant.position = servant_data["servant_node.position"]
 	
+	add_child(servant,true)
 	pass
 
 func check_if_all_players_choosed_servants():

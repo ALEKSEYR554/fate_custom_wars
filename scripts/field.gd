@@ -29,6 +29,7 @@ var lines_mesh_instance: MeshInstance3D
 @onready var servants_holder: Node3D = $servants_holder
 @onready var fsm: Node = $"../FSM"
 @onready var players_handler: Node3D = %players_handler
+@onready var gui: CanvasLayer = %GUI
 
 func _ready():
 	if cell_scene == null:

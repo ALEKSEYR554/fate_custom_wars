@@ -2,9 +2,19 @@ class_name CharInfo
 
 var pu_id:String
 var unit_id:int
-var servant_name:String = ""
+var servant_name:String = "":
+	get:
+		if servant_name == "":
+			if Globals.is_game_started:
+				servant_name = get_node().name
+		return servant_name
 
 var dice_rolls_history:Array=[]
+
+var peer_id = -1:
+	get:
+		return Globals.pu_id_player_info[pu_id]["current_peer_id"]
+
 func _init(_pu_id:String, _unit_id:int):
 	pu_id = _pu_id
 	unit_id = _unit_id

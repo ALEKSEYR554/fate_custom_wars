@@ -1,9 +1,11 @@
 [gd_scene format=3 uid="uid://ut7ocm464vdd"]
 
 [ext_resource type="Texture2D" uid="uid://dcvxail5y3u7i" path="res://servants/gray/sprite_stage_1.png" id="1_6uqxg"]
+[ext_resource type="Script" uid="uid://d1i4syd3nyykf" path="res://scripts/types/base_servant.gd" id="1_supcg"]
 [ext_resource type="Texture2D" uid="uid://dfe4remggxsh" path="res://images/crosshair.png" id="2_6uqxg"]
 
 [node name="BaseServant" type="Node3D" unique_id=284976271]
+script = ExtResource("1_supcg")
 
 [node name="servant_sprite_3D" type="Sprite3D" parent="." unique_id=1838892904]
 texture = ExtResource("1_6uqxg")
