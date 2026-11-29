@@ -135,13 +135,11 @@ grow_horizontal = 2
 custom_minimum_size = Vector2(500, 0)
 layout_mode = 2
 theme_override_font_sizes/font_size = 18
-text = "Some text to display dasdsadsadsadddaadasddsadsaafjkds"
 horizontal_alignment = 1
 clip_text = true
 metadata/_edit_lock_ = true
 
 [node name="actions_choose_VBoxContainer" type="VBoxContainer" parent="main_game_holder_node3d/GUI" unique_id=846944636]
-visible = false
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
@@ -204,7 +202,6 @@ metadata/_edit_lock_ = true
 [node name="first_skill_TextEdit" type="TextEdit" parent="main_game_holder_node3d/GUI/skills_VBoxContainer/skills_TabContainer" unique_id=614627624]
 unique_name_in_owner = true
 layout_mode = 2
-text = "dsadsad"
 editable = false
 wrap_mode = 1
 metadata/_tab_index = 0

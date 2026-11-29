@@ -3,11 +3,14 @@ extends CanvasLayer
 @onready var camera_3d: Camera3D = %MainCamera
 @onready var field: Node3D = %GameField
 @onready var fsm: Node = %FSM
-
 @onready var main_menu: Node3D = %main_menu
 @onready var players_handler: Node3D = %players_handler
-var cells_hightlighted = false
 
+var cells_hightlighted: bool = false
+var current_input_request: InputRequest = null
+
+var game_hud: Control
+const HUD_SCENE = preload("res://scenes/gui/hud.tscn")
 @onready var info_panel_container: PanelContainer = $info_PanelContainer
 @onready var info_label: Label = $info_PanelContainer/InfoLabel
 
@@ -33,419 +36,611 @@ var cells_hightlighted = false
 @onready var end_turn_button: Button = %end_turn_Button
 @onready var choose_sprite_main_v_box_container: VBoxContainer = $choose_sprite_main_VBoxContainer
 
-
 @onready var are_you_sure_panel_container: PanelContainer = %are_you_sure_PanelContainer
 @onready var are_you_sure_agree_button: Button = %are_you_sure_agree_Button
 @onready var are_you_sure_disagree_button: Button = %are_you_sure_disagree_button
 @onready var are_you_sure_label: Label = %are_you_sure_Label
 
+@onready var dices_main_panel_container: PanelContainer = $dices_main_PanelContainer
 @onready var you_were_attacked_question_panel: PanelContainer = %you_were_attacked_question_panel
 
+@onready var choose_effect_v_box_container: VBoxContainer = $choose_effect_VBoxContainer
+@onready var choose_effect_tab_container: TabContainer = $choose_effect_VBoxContainer/choose_effect_TabContainer
+@onready var choose_effect_cost_label: Label = $choose_effect_VBoxContainer/choose_effect_buttons_VBoxContainer/choose_effect_cost_label
+@onready var choose_effect_use_button: Button = $choose_effect_VBoxContainer/choose_effect_buttons_VBoxContainer/choose_effect_use_button
 
-var gui_windows_dictionary:Dictionary={}
-var blocked_previous_iteration=[]
-# Called when the node enters the scene tree for the first time.
+@onready var magical_damage_button: Button = $type_of_damage_choosePanelContainer/type_of_damage_choose_VBoxContainer/HBoxContainer/magical_damage_Button
+@onready var cancel_damage_type_button: Button = $type_of_damage_choosePanelContainer/type_of_damage_choose_VBoxContainer/cancel_damage_type_Button
+
+var items_action_button: Button
+
+var gui_windows_dictionary: Dictionary = {}
+
+var phantasm_action_button: Button
+var unmount_action_button: Button
+
 func _ready() -> void:
-	gui_windows_dictionary={
-		"skill_info_tab_container":[skills_v_box_container],
-		"actions_buttons":[actions_choose_v_box_container],
+	gui_windows_dictionary = {
+		"skill_info_tab_container": [skills_v_box_container],
+		"actions_buttons": [actions_choose_v_box_container],
+		"choose_sprite": [choose_sprite_main_v_box_container],
+		"damage_type": [type_of_damage_choose_panel_container],
+		"are_you_sure": [are_you_sure_panel_container],
+		"dices": [dices_main_panel_container],
+		"you_were_attacked": [you_were_attacked_question_panel],
+		"choose_effect": [choose_effect_v_box_container]
 	}
 	
+	# Подключаем сигналы один раз — без утечек и дубликатов
+	field.new_cell_position_selected.connect(_on_new_cell_position_selected)
+	field.cell_selected.connect(_on_field_cell_selected)
+	choose_sprite_main_v_box_container.char_info_selected_confirmed.connect(_on_char_info_selected_confirmed)
+	you_were_attacked_question_panel.defense_action_chosen.connect(_on_defense_action_chosen)
+	choose_effect_use_button.pressed.connect(_on_choose_effect_use_button_pressed)
+	choose_effect_tab_container.tab_changed.connect(_on_choose_effect_tab_changed)
 	
-
-
-func _on_regenerate_field_button_pressed(_source: BaseButton=null) -> void:
-	field.rpc("rpc_generate_map_with_seed",randi_range(1,1000))
-
-
-func _on_begin_turns_button_pressed(_source: BaseButton) -> void:
-	var _test_teams = { 
-	   "team_1": ["puid_1", "puid_2"], 
-	   "team_2": ["puid_3", "puid_4"],
-	   "team_3": ["puid_5"] 	}
+	var skip_turn_btn := Button.new()
+	skip_turn_btn.text = "Skip Turn"
+	skip_turn_btn.add_to_group("host_ui")
+	skip_turn_btn.visible = false
+	skip_turn_btn.pressed.connect(func(): fsm.host_force_skip())
+	$left_up_VBoxContainer.add_child(skip_turn_btn)
 	
-	var teams = split_into_teams(Globals.pu_id_player_info.keys(),Globals.teams_amount,Globals.players_per_team)
-	print("teams = ",teams)
+	game_hud = HUD_SCENE.instantiate()
+	add_child(game_hud)
+	move_child(game_hud, 0) # чтобы модальные окна (actions, dices, confirm) всегда рисовались поверх HUD
+	game_hud.setup(self, players_handler)
+	
+	gui_windows_dictionary["servant_info"] = [game_hud.servant_info_panel_container]
+	skills_tab_container.tab_changed.connect(_on_skills_tab_changed)
+	class_skills_tab_container.tab_changed.connect(_on_skills_tab_changed)
+	
+	
+	skill_action_button.pressed.connect(_on_show_skills_button_pressed)
+	
+	phantasm_action_button = Button.new()
+	phantasm_action_button.text = "Phantasm"
+	phantasm_action_button.theme = move_action_button.theme
+	phantasm_action_button.pressed.connect(_on_phantasm_action_button_pressed)
+	actions_choose_v_box_container.add_child(phantasm_action_button)
+	actions_choose_v_box_container.move_child(phantasm_action_button, 3)
+	
+	unmount_action_button = Button.new()
+	unmount_action_button.text = "Unmount"
+	unmount_action_button.theme = move_action_button.theme
+	unmount_action_button.visible = false
+	unmount_action_button.pressed.connect(_on_unmount_action_button_pressed)
+	actions_choose_v_box_container.add_child(unmount_action_button)
+	actions_choose_v_box_container.move_child(unmount_action_button, 4)
+	
+	items_action_button = Button.new()
+	items_action_button.text = "Items"
+	items_action_button.theme = move_action_button.theme
+	items_action_button.visible = false
+	items_action_button.pressed.connect(func():
+		hide_all_gui_windows("all")
+		NetworkManager.send_action("Use Item Requested")
+	)
+	actions_choose_v_box_container.add_child(items_action_button)
+	actions_choose_v_box_container.move_child(items_action_button, 5)
+	
+	var lang_btn := Button.new()
+	lang_btn.text = "Lang: " + TranslationServer.get_locale().left(2).to_upper()
+	lang_btn.pressed.connect(func():
+		var next_loc: String = Globals.cycle_language()
+		lang_btn.text = "Lang: " + next_loc.to_upper()
+		if skills_v_box_container.visible:
+			show_skill_info_tab()
+			_update_selected_skill_cooldown_ui()
+		refresh_hud()
+	)
+	right_botton_vbox.add_child(lang_btn)
+	
+	if OS.has_feature("editor"):
+		var free_np_btn := Button.new()
+		free_np_btn.text = "+6 NP (Debug)"
+		free_np_btn.pressed.connect(func(): NetworkManager.send_action("Debug Add NP"))
+		$left_up_VBoxContainer.add_child(free_np_btn)
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed:
+		if event.keycode == KEY_ESCAPE:
+			cancel_active_cancellable_request()
+		elif event.keycode == KEY_TAB:
+			if is_instance_valid(game_hud):
+				game_hud.toggle_log()
+
+# ==========================================
+# ЕДИНЫЙ ДИСПЕТЧЕР ЗАПРОСОВ ОТ СЕРВЕРА
+# ==========================================
+
+@rpc("authority", "call_local", "reliable")
+func handle_input_request_from_server(request_dic: Dictionary) -> void:
+	var req: InputRequest = InputRequest.from_dictionary(request_dic)
+	current_input_request = req
+	hide_all_gui_windows("all")
+	
+	print("GUI received InputRequest: ", InputRequest.Type.find_key(req.type), " payload=", req.payload)
+	
+	match req.type:
+		InputRequest.Type.CELL_SELECT:
+			var cells: Array = req.payload.get("cells", [])
+			var prompt_text: String = Loc.resolve(req.payload.get("prompt_text", ""))
+			if prompt_text != "":
+				show_info_label_with_text(prompt_text)
+			field.highlight_cells(cells)
+		
+		InputRequest.Type.NEW_CELL_PLACE:
+			var prompt_text: String = Loc.resolve(req.payload.get("prompt_text", Loc.t("PROMPT_NEW_CELL")))
+			show_info_label_with_text(prompt_text)
+			field.start_new_cell_placement(int(req.payload.get("connections", 2)))
+		
+		InputRequest.Type.CHAR_SELECT:
+			var char_dics: Array = req.payload.get("char_info_dics", [])
+			var char_infos: Array = []
+			for dic in char_dics:
+				var ci = CharInfo.from_dictionary(dic)
+				if ci != null:
+					char_infos.append(ci)
+			var prompt_text: String = Loc.resolve(req.payload.get("prompt_text", ""))
+			if prompt_text != "":
+				show_info_label_with_text(prompt_text)
+			choose_sprite_main_v_box_container.add_char_infos(char_infos)
+			choose_sprite_main_v_box_container.visible = true
+			
+		InputRequest.Type.CONFIRM:
+			are_you_sure_label.text = Loc.resolve(req.payload.get("question", "Are you sure?"))
+			are_you_sure_agree_button.text = Loc.resolve(req.payload.get("agree_text", "Yes"))
+			are_you_sure_disagree_button.text = Loc.resolve(req.payload.get("disagree_text", "No"))
+			are_you_sure_panel_container.visible = true
+			
+		InputRequest.Type.DICE_ROLL:
+			var label_text: String = Loc.resolve(req.payload.get("label", ""))
+			if label_text != "":
+				show_info_label_with_text(label_text)
+			dices_main_panel_container.prepare_for_roll()
+			dices_main_panel_container.visible = true
+			
+		InputRequest.Type.DEFENSE_REACTION:
+			you_were_attacked_question_panel.show_for_request(req.payload)
+			
+		InputRequest.Type.DAMAGE_TYPE:
+			magical_damage_button.disabled = not req.payload.get("can_magic", false)
+			cancel_damage_type_button.visible = req.allow_cancel
+			type_of_damage_choose_panel_container.visible = true
+			
+		InputRequest.Type.CHOICE_LIST:
+			_populate_choose_effect(req.payload)
+			choose_effect_v_box_container.visible = true
+			
+		_:
+			push_error("GUI: Unhandled InputRequest type = ", req.type)
+
+func is_choice_menu_open(menu_id: String) -> bool:
+	if current_input_request == null or current_input_request.type != InputRequest.Type.CHOICE_LIST:
+		return false
+	return str(current_input_request.payload.get("menu_id", "")) == menu_id
+
+func cancel_active_cancellable_request() -> void:
+	if current_input_request != null and current_input_request.allow_cancel:
+		field.clear_highlight()
+		field.stop_new_cell_placement()
+		players_handler.clear_enemies_highlight()
+		hide_all_gui_windows("all")
+		_complete_current_input_request({"cancelled": true})
+
+func _complete_current_input_request(response_data: Dictionary) -> void:
+	if current_input_request == null:
+		return
+	var req_id: String = current_input_request.request_id
+	current_input_request = null
+	NetworkManager.send_input_response(req_id, response_data)
+
+# --- Ответы виджетов на InputRequest ---
+
+func _on_field_cell_selected(cell_id: int) -> void:
+	if current_input_request != null and current_input_request.type == InputRequest.Type.CELL_SELECT:
+		_complete_current_input_request({"cell_id": cell_id})
+
+func _on_char_info_selected_confirmed(char_info: CharInfo) -> void:
+	choose_sprite_main_v_box_container.visible = false
+	if current_input_request != null and current_input_request.type == InputRequest.Type.CHAR_SELECT:
+		_complete_current_input_request({"char_info_dic": char_info.to_dictionary()})
+
+func _on_are_you_sure_agree_button_pressed() -> void:
+	are_you_sure_panel_container.visible = false
+	if current_input_request != null and current_input_request.type == InputRequest.Type.CONFIRM:
+		_complete_current_input_request({"agreed": true})
+
+func _on_are_you_sure_disagree_button_pressed() -> void:
+	are_you_sure_panel_container.visible = false
+	if current_input_request != null and current_input_request.type == InputRequest.Type.CONFIRM:
+		_complete_current_input_request({"agreed": false})
+
+func _on_dices_main_panel_container_roll_dices_button_pressed() -> void:
+	if current_input_request != null and current_input_request.type == InputRequest.Type.DICE_ROLL:
+		_complete_current_input_request({"roll_requested": true})
+
+func _on_defense_action_chosen(action_name: String) -> void:
+	if current_input_request != null and current_input_request.type == InputRequest.Type.DEFENSE_REACTION:
+		_complete_current_input_request({"reaction": action_name})
+
+func _populate_choose_effect(payload: Dictionary) -> void:
+	for child in choose_effect_tab_container.get_children():
+		choose_effect_tab_container.remove_child(child)
+		child.queue_free()
+		
+	var choices: Array = payload.get("choices", [])
+	for choice in choices:
+		var rtl := RichTextLabel.new()
+		rtl.name = Loc.resolve(choice.get("title", "Option"))
+		rtl.text = Loc.resolve(choice.get("description", ""))
+		rtl.set_meta("choice_id", choice.get("id", rtl.name))
+		rtl.set_meta("cost_text", Loc.resolve(choice.get("cost_text", "")))
+		rtl.set_meta("can_use", bool(choice.get("can_use", true)))
+		choose_effect_tab_container.add_child(rtl)
+		
+	if choose_effect_tab_container.get_child_count() > 0:
+		choose_effect_tab_container.current_tab = 0
+		_on_choose_effect_tab_changed(0)
+
+
+func _on_choose_effect_tab_changed(tab: int) -> void:
+	if tab < 0 or tab >= choose_effect_tab_container.get_child_count():
+		return
+	var tab_node: Control = choose_effect_tab_container.get_tab_control(tab)
+	if tab_node == null:
+		return
+	choose_effect_cost_label.text = str(tab_node.get_meta("cost_text", ""))
+	choose_effect_use_button.disabled = not bool(tab_node.get_meta("can_use", true))
+
+
+func _on_choose_effect_use_button_pressed() -> void:
+	choose_effect_v_box_container.visible = false
+	if current_input_request != null and current_input_request.type == InputRequest.Type.CHOICE_LIST:
+		var current_tab_node = choose_effect_tab_container.get_current_tab_control()
+		var choice_id = current_tab_node.get_meta("choice_id", "") if current_tab_node != null else ""
+		_complete_current_input_request({"choice_id": choice_id})
+
+# ==========================================
+# RPC ОТ СЕРВЕРА ДЛЯ ОТОБРАЖЕНИЯ UI / КУБИКОВ
+# ==========================================
+
+@rpc("authority", "call_local", "reliable")
+func play_dice_roll_animation_from_server(data: Dictionary) -> void:
+	dices_main_panel_container.visible = true
+	dices_main_panel_container.roll_dices_with_result_data(data)
+
+@rpc("authority", "call_local", "reliable")
+func update_previous_roll_rpc(dice_result: Dictionary) -> void:
+	if is_instance_valid(game_hud):
+		game_hud.update_previous_roll(dice_result)
+
+@rpc("authority", "call_local", "reliable")
+func hide_dices_panel_from_server() -> void:
+	dices_main_panel_container.visible = false
+
+@rpc("authority", "call_local", "reliable")
+func show_info_label_with_text_rpc(info_text: Variant) -> void:
+	show_info_label_with_text(info_text)
+
+@rpc("authority", "call_local", "reliable")
+func show_current_state_on_client(state: int) -> void:
+	var state_text: String = fsm.State.find_key(state)
+	if is_instance_valid(game_hud):
+		game_hud.update_state_text(state_text)
+
+@rpc("authority", "call_local", "reliable")
+func add_battle_log_rpc(message: Variant) -> void:
+	if is_instance_valid(game_hud):
+		game_hud.add_log_message(message)
+
+func refresh_hud() -> void:
+	if is_instance_valid(game_hud):
+		game_hud.refresh_all()
+
+@rpc("authority", "call_local", "reliable")
+func hide_all_windows_from_server() -> void:
+	hide_all_gui_windows("all")
+
+# ==========================================
+# КНОПКИ ХОСТА И ОСНОВНОГО ИНТЕРФЕЙСА
+# ==========================================
+
+func _on_regenerate_field_button_pressed(_source: BaseButton = null) -> void:
+	field.rpc("rpc_generate_map_with_seed", randi_range(1, 1000))
+
+func _on_begin_turns_button_pressed(source: BaseButton) -> void:
+	var teams = split_into_teams(Globals.pu_id_player_info.keys(), Globals.teams_amount, Globals.players_per_team)
+	print("teams = ", teams)
 	if not field.field_generated:
 		_on_regenerate_field_button_pressed()
-		
+	
+	source.disabled = true
+	%regenerate_field_button.disabled = true
 	var teams_placement = field.distribute_players(teams)
-	print("teams_placement = ",teams_placement)
-	#field.spawn_player_placeholders(teams_placement)
+	print("teams_placement = ", teams_placement)
+	players_handler.set_initial_teams(teams)
 	players_handler.generate_servants_nodes_for_all_players(teams_placement)
 	players_handler.turns_handler.start_turns()
-	pass # Replace with function body.
 
 func split_into_teams(pu_ids: Array, num_teams: int, max_per_team: int) -> Dictionary:
 	var teams: Dictionary = {}
 	var current_index: int = 0
 	var total_ids: int = pu_ids.size()
 	pu_ids.shuffle()
-	print("max_per_team = ",max_per_team)
-	#  2          1              5
-	if num_teams*max_per_team < pu_ids.size():
-		max_per_team = ceil((pu_ids.size()*1.0/num_teams))
-	print("max_per_team2 = ",max_per_team)
+	if num_teams * max_per_team < pu_ids.size():
+		max_per_team = ceil(pu_ids.size() * 1.0 / num_teams)
 	for i in range(1, num_teams + 1):
 		var team_name = "team_" + str(i)
-		var team_members: Array =[]
-		
-		# Заполняем команду до M участников
+		var team_members: Array = []
 		for j in range(max_per_team):
 			if current_index < total_ids:
 				team_members.append(pu_ids[current_index])
 				current_index += 1
 			else:
-				break # Если игроки закончились, прерываем цикл
-				
-		# Добавляем команду в словарь (даже если она пустая, либо можно добавить условие if team_members.size() > 0:)
+				break
 		if team_members.size() > 0:
 			teams[team_name] = team_members
-		
-		# Если все игроки распределены, можно выйти из цикла раньше
 		if current_index >= total_ids:
 			break
-			
 	return teams
 
 func _on_highlight_all_button_pressed() -> void:
-	print("_on_highlight_all_button_pressed")
 	if cells_hightlighted:
 		field.clear_highlight()
 	else:
 		var cell_amount = field.cell_nodes.size()
-		var cells_id_to_higtlight:Array[int] = []
+		var cells_id_to_higtlight: Array[int] = []
 		for i in range(cell_amount):
 			cells_id_to_higtlight.append(i)
-		
 		field.highlight_cells(cells_id_to_higtlight)
-	
 	cells_hightlighted = not cells_hightlighted
-	pass # Replace with function body.
-
 
 func _on_confirm_choosen_servant_button_pressed(source: BaseButton) -> void:
 	var choosen_servant = $char_choosing_VBoxContainer/_HBoxContainer_3.get_current_servant()
 	source.disabled = true
 	NetworkManager.send_initial_servant(choosen_servant)
-	pass # Replace with function body.
 
-func show_info_label_with_text(info_text:String):
+func show_info_label_with_text(info_text: Variant) -> void:
 	info_panel_container.visible = true
-	info_label.text = info_text
-	pass
-
+	info_label.text = Loc.resolve(info_text)
 
 func _on_make_action_button_pressed() -> void:
-	actions_choose_v_box_container.visible = !actions_choose_v_box_container.visible 
-	
-	move_action_button.disabled = not Globals.is_my_turn
-	attack_action_button.disabled = not Globals.is_my_turn
-	skill_action_button.disabled = not Globals.is_my_turn
-		
-	pass # Replace with function body.
+	if not can_open_free_gui_window():
+		return
+	update_turn_ui_state()
+	hide_all_gui_windows("actions_buttons")
 
 func _on_cancel_action_button_pressed() -> void:
 	actions_choose_v_box_container.visible = false
-	pass # Replace with function body.
-
 
 func _on_move_action_button_pressed() -> void:
 	actions_choose_v_box_container.visible = false
-	NetworkManager.request_cells_to_move_from_server()
-	Globals.current_action = Globals.Actions.Move
-	pass # Replace with function body.
-
-
-func get_item_description(item)->String:
-	#print_debug("TranslationServer.get_locale()=",TranslationServer.get_locale())
-	var out=item.get("Description","")
-	if out:
-		if typeof(out)==TYPE_DICTIONARY:
-			if out.get(TranslationServer.get_locale(),""):
-				out=out.get(TranslationServer.get_locale())
-			else:
-				out=out.get("ru")
-		else:
-			return ""
-	return out
-
-func show_skill_info_tab()->void:
-	print("=====================")
-	#var servant_skills:Dictionary=Globals.pu_id_player_info[pu_id]["servant_node"].skills
-	var char_info:CharInfo = Globals.current_self_char_info
-	
-	var servant_skills:Dictionary = char_info.get_node().skills
-	
-	#print(servant_nod)
-	print("servant_skills=",servant_skills)
-	print_debug("TranslationServer.get_locale()=",TranslationServer.get_locale())
-	#first_skill_text_edit.text=servant_skills.get("First Skill").get("Description").get(TranslationServer.get_locale(),"ru")
-	#second_skill_text_edit.text=servant_skills.get("Second Skill").get("Description").get(TranslationServer.get_locale(),"ru")
-	#third_skill_text_edit.text=servant_skills.get("Third Skill").get("Description").get(TranslationServer.get_locale(),"ru")
-	
-	
-	
-	
-	first_skill_text_edit.text=get_item_description(servant_skills.get("First Skill"))
-	second_skill_text_edit.text=get_item_description(servant_skills.get("Second Skill"))
-	third_skill_text_edit.text=get_item_description(servant_skills.get("Third Skill"))
-
-
-	#print("third_skill_text_edit.text="+str(third_skill_text_edit.text))
-	var cct=1
-	for children in class_skills_tab_container.get_children():
-		class_skills_tab_container.remove_child(children)
-		children.queue_free() 
-	class_skills_tab_container.visible = false
-	#var class_skill_count=1
-	for class_skill_count in range(1,10):
-		var class_skill_name="Class Skill "+str(class_skill_count)
-		if !servant_skills.has(class_skill_name):
-			break
-		var skill_info=servant_skills[class_skill_name]
-		
-		var t_edit=TextEdit.new()
-		t_edit.editable=false
-		t_edit.name="Class skill "+str(cct)
-		t_edit.wrap_mode=TextEdit.LINE_WRAPPING_BOUNDARY
-		t_edit.text=get_item_description(skill_info)
-		class_skills_tab_container.add_child(t_edit)
-		
-		class_skills_tab_container.visible = true
-		
-		cct+=1
-	pass
-
-
-func _on_show_skills_button_pressed() -> void:
-	if skills_v_box_container.visible:
-		skills_v_box_container.visible = false
-	else:
-		skills_v_box_container.visible = true
-		show_skill_info_tab()
-	pass # Replace with function body.
-
-
-func _on_use_skill_button_pressed() -> void:
-	var class_skill_id = 0
-	var skill_id = skills_tab_container.current_tab
-	
-	if skill_id == 3:#if class skill choosen
-		class_skill_id = class_skills_tab_container.current_tab+1
-	
-	if skill_id >= 4:
-		push_error("wrong skill id = ",skill_id)
-	
-	NetworkManager.send_action("Skill Usage Request",null,{"skill_id":skill_id,"class_skill_id":class_skill_id})
-	pass # Replace with function body.
-
-
-func _on_end_turn_button_pressed() -> void:
-	NetworkManager.send_action("End Turn")
-	pass # Replace with function body.
-
+	NetworkManager.send_action("Move Requested")
 
 func _on_attack_action_button_pressed() -> void:
-	type_of_damage_choose_panel_container.visible = true
-	actions_choose_v_box_container.visible = false
-	pass # Replace with function body.
-
+	if not can_open_free_gui_window():
+		return
+	var can_magic: bool = false
+	if Globals.current_self_char_info != null and Globals.current_self_char_info.is_valid():
+		can_magic = players_handler.stats_handler.can_char_info_use_magic_attack(Globals.current_self_char_info)
+	magical_damage_button.disabled = not can_magic
+	cancel_damage_type_button.visible = true
+	hide_all_gui_windows("damage_type")
 
 func _on_physical_damage_button_pressed() -> void:
 	type_of_damage_choose_panel_container.visible = false
-	NetworkManager.send_action("Attack Pressed",null,{"damage_type":Globals.DAMAGE_TYPE.PHYSICAL})
-	pass # Replace with function body.
-
+	if current_input_request != null and current_input_request.type == InputRequest.Type.DAMAGE_TYPE:
+		_complete_current_input_request({"damage_type": Globals.DAMAGE_TYPE.PHYSICAL})
+	else:
+		NetworkManager.send_action("Attack Requested", null, {"damage_type": Globals.DAMAGE_TYPE.PHYSICAL})
 
 func _on_magical_damage_button_pressed() -> void:
 	type_of_damage_choose_panel_container.visible = false
-	NetworkManager.send_action("Attack Pressed",null,{"damage_type":Globals.DAMAGE_TYPE.MAGICAL})
-	pass # Replace with function body.
+	if current_input_request != null and current_input_request.type == InputRequest.Type.DAMAGE_TYPE:
+		_complete_current_input_request({"damage_type": Globals.DAMAGE_TYPE.MAGICAL})
+	else:
+		NetworkManager.send_action("Attack Requested", null, {"damage_type": Globals.DAMAGE_TYPE.MAGICAL})
 
 func _on_cancel_damage_type_button_pressed() -> void:
 	type_of_damage_choose_panel_container.visible = false
-	pass # Replace with function body.
+	if current_input_request != null and current_input_request.type == InputRequest.Type.DAMAGE_TYPE and current_input_request.allow_cancel:
+		_complete_current_input_request({"cancelled": true})
 
-func get_all_children(in_node,arr:=[]):
-	arr.push_back(in_node)
-	for child in in_node.get_children():
-		arr = get_all_children(child,arr)
-	return arr
-
-func disable_every_button(block=true):
-	hide_all_gui_windows("all")
-	var blocked_this_iteration=[]
-	if block:
-		for child in get_all_children(%GUI):
-			if "Button" in str(child.get_class()):
-				if child.is_visible_in_tree():
-					child.disabled=block
-					blocked_this_iteration.append(child)
-	else:
-		for button in blocked_previous_iteration:
-			button.disabled=false
-		if players_handler.current_player_pu_id_turn==Globals.self_pu_id:
-			end_turn_button.disabled=false
-	#%Chat_send_button.disabled=false
-	
-	blocked_previous_iteration=blocked_this_iteration
-	pass
-	
-func hide_all_gui_windows(except_name="all"):
-	if except_name!="servant_info_main_container":
-		players_handler.player_info_button_current_pu_id=""
-	print("hide_all_gui_windows= "+str(except_name))
-	var dictio=gui_windows_dictionary
-	
-	var did_changed=false
-	for key in dictio:
-		if key==except_name:
-			did_changed=true
-			for item in dictio[key]:
-				item.visible=!item.visible
-		else:
-			for item in dictio[key]:
-				item.visible=false
-	if not did_changed and except_name!="all":
-		push_error("wrong hide_all_gui_windows=",except_name)
-
-
-@rpc("authority","call_local","reliable")
-func show_char_infos_available_to_attack(cell_id_to_char_info_dics_available_to_attack:Dictionary):
-	print("cell_id_to_char_info_dics_available_to_attack = ",cell_id_to_char_info_dics_available_to_attack)
-	if cell_id_to_char_info_dics_available_to_attack.is_empty():
-		show_info_label_with_text("No chars to attack")
-		return
-	
-	var cell_id_to_char_infos_available_to_attack:Dictionary = {}
-	var all_char_infos_to_attack = []
-	for cell_id in  cell_id_to_char_info_dics_available_to_attack.keys():
-		cell_id_to_char_infos_available_to_attack[cell_id] = []
-		for char_info_dic in cell_id_to_char_info_dics_available_to_attack[cell_id]:
-			var char_info = CharInfo.from_dictionary(char_info_dic)
-			all_char_infos_to_attack.append(char_info)
-			cell_id_to_char_infos_available_to_attack[cell_id].append(char_info)
-	
-	choose_sprite_main_v_box_container.char_info_selected_confirmed.connect(char_info_choosen_to_attack.bind(cell_id_to_char_infos_available_to_attack))
-	
-	print("all_char_infos_to_attack = ",all_char_infos_to_attack)
-	choose_sprite_main_v_box_container.add_char_infos(all_char_infos_to_attack)
-	choose_sprite_main_v_box_container.visible = true
-
-
-func char_info_choosen_to_attack(char_info:CharInfo,cell_id_to_char_infos_available_to_attack):
-	print("char info presed to attack = ",char_info)
-	players_handler.highlight_enemies([char_info])
-	NetworkManager.send_status("are_you_sure_you_want_to_attack_choice")
-	
-	var question = str("Are you sure you want to attack ",char_info,"?")
-	
-	print(" self path = ",self.get_path())
-	var path_to_send = str("",self.get_path())
-	var callback_data = {
-		"node_path_where_to_call_function":path_to_send,
-		"agree_data":{
-			"function_name_to_call":"client_pre_attack_dice_roll",
-			"function_args":{
-				"char_info_dic_to_attack":char_info.to_dictionary(),
-				"cell_id_to_char_infos_available_to_attack":cell_id_to_char_infos_available_to_attack
-				}
-		},
-		"disagree_data":{
-			"function_name_to_call":"hide_all_gui_windows",
-			#"function_args":{	}
-		}
-	}
-	ask_question_with_agree_and_disagree(question,"Yes","No",callback_data)
-
-func ask_question_with_agree_and_disagree(question:String,agree_text:String,disagree_text:String,callback_data:Dictionary):
-	
-	are_you_sure_label.text = question
-	are_you_sure_agree_button.text = agree_text
-	are_you_sure_disagree_button.text = disagree_text
-	
-	are_you_sure_panel_container.visible = true
-	
-	are_you_sure_agree_button.set_meta("callback_data",callback_data)
-
-func _on_are_you_sure_disagree_button_pressed() -> void:
-	are_you_sure_panel_container.visible = false
-	var callback_data = are_you_sure_agree_button.get_meta("callback_data")
-	are_you_sure_agree_button.remove_meta("callback_data")
-	
-	
-	ask_question_with_agree_and_disagree_handler(false,callback_data)
-	pass # Replace with function body.
-
-func _on_are_you_sure_agree_button_pressed() -> void:
-	are_you_sure_panel_container.visible = false
-	var callback_data = are_you_sure_agree_button.get_meta("callback_data")
-	are_you_sure_agree_button.remove_meta("callback_data")
-	ask_question_with_agree_and_disagree_handler(true,callback_data)
-	pass # Replace with function body.
-
-func ask_question_with_agree_and_disagree_handler(agreed:bool,callback_data:Dictionary):
-	#var callback_data = {
-		#"node_path_where_to_call_function":self.get_path(),
-		#"agree_data":{
-			#"function_name_to_call":"client_pre_attack_dice_roll",
-			#"function_args":{
-				#"char_info_dic_to_attack":char_info.to_dictionary(),
-				#"cell_id_to_char_infos_available_to_attack":cell_id_to_char_infos_available_to_attack
-				#}
-		#},
-		#"disagree_data":{
-			#"function_name_to_call":"hide_all_gui_windows",
-			##"function_args":{	}
-		#}
-	#}
-	var callback_data_
-	if agreed:
-		callback_data_ = callback_data["agree_data"]
-	else:
-		callback_data_ = callback_data["disagree_data"]
-
-	var node_path_where_to_call_function:String = callback_data.get("node_path_where_to_call_function")
-	var function_name_to_call:String = callback_data_.get("function_name_to_call")
-	var function_args:Dictionary = callback_data_.get("function_args",null)
-	
-	var node_where_to_call_function = get_node(NodePath(node_path_where_to_call_function))
-	node_where_to_call_function.call(function_name_to_call,function_args)
-
-@onready var dices_main_panel_container: PanelContainer = $dices_main_PanelContainer
-
-@rpc("authority","call_local","reliable")
-func roll_dice_from_server(data:Dictionary):
-	dices_main_panel_container.roll_dices_with_result_data(data)
-
-func client_pre_attack_dice_roll(data:Dictionary):
-	NetworkManager.send_status("Dice Rolling Before Attack",data)
-	_on_dice_show_button_pressed()
-	#then player presses _on_dices_main_panel_container_roll_dices_button_pressed()
-
-@rpc("authority","call_local","reliable")
-func show_dices_panel_from_server() -> void:
-	dices_main_panel_container.visible = true
+func _on_end_turn_button_pressed() -> void:
+	NetworkManager.send_action("End Turn")
 
 func _on_dice_show_button_pressed() -> void:
-	dices_main_panel_container.visible = !dices_main_panel_container.visible
-	pass # Replace with function body.
+	if not can_open_free_gui_window():
+		return
+	hide_all_gui_windows("dices")
 
-func _on_dices_main_panel_container_roll_dices_button_pressed() -> void:
-	NetworkManager.request_dice_roll_result_from_server()
-	pass # Replace with function body.
+# ==========================================
+# ВКЛАДКА НАВЫКОВ
+# ==========================================
 
-@rpc("authority","call_local","reliable")
-func show_current_state_on_client(state:int):
-	var state_text: String = fsm.State.find_key(state)
-	info_label.text = str(state_text)
+func get_item_description(item) -> String:
+	if item == null:
+		return ""
+	if typeof(item) == TYPE_STRING:
+		return Loc.resolve(item)
+	if typeof(item) == TYPE_DICTIONARY:
+		if item.has("Description"):
+			return Loc.resolve(item["Description"])
+		return Loc.resolve(item)
+	return str(item)
 
-func block_all_buttons():
-	pass
+func show_skill_info_tab() -> void:
+	var char_info: CharInfo = Globals.current_self_char_info
+	if char_info == null or not char_info.is_valid():
+		return
+	var servant_skills: Dictionary = char_info.get_node().skills
+	
+	first_skill_text_edit.text = get_item_description(servant_skills.get("First Skill"))
+	second_skill_text_edit.text = get_item_description(servant_skills.get("Second Skill"))
+	third_skill_text_edit.text = get_item_description(servant_skills.get("Third Skill"))
 
+	var cct: int = 1
+	for children in class_skills_tab_container.get_children():
+		class_skills_tab_container.remove_child(children)
+		children.queue_free()
+	
+	
+	
+	for class_skill_count in range(1, 10):
+		var class_skill_name = "Class Skill " + str(class_skill_count)
+		if not servant_skills.has(class_skill_name):
+			break
+		var skill_info = servant_skills[class_skill_name]
+		var t_edit = TextEdit.new()
+		t_edit.editable = false
+		t_edit.name = "Class skill " + str(cct)
+		t_edit.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
+		t_edit.text = get_item_description(skill_info)
+		class_skills_tab_container.add_child(t_edit)
+		cct += 1
+	
+	var has_class_skills: bool = (class_skills_tab_container.get_child_count() > 0)
+	skills_tab_container.set_tab_hidden(3, not has_class_skills)
+	if not has_class_skills and skills_tab_container.current_tab == 3:
+		skills_tab_container.current_tab = 0
 
-@rpc("authority","call_local","reliable")
-func hide_all_windows_from_server():
+func _on_skills_tab_changed(_tab: int) -> void:
+	_update_selected_skill_cooldown_ui()
+
+func _update_selected_skill_cooldown_ui() -> void:
+	var char_info: CharInfo = Globals.current_self_char_info
+	if char_info == null or not char_info.is_valid():
+		use_skill_button.disabled = true
+		skill_cooldown_label.text = Loc.resolve(Loc.t("UI_COOLDOWN", {"cooldown": "-"}))
+		return
+	var node = char_info.get_node()
+	var skill_id: int = skills_tab_container.current_tab
+	var class_skill_id: int = (class_skills_tab_container.current_tab + 1) if skill_id == 3 else 0
+	var skill_name: String = ""
+	match skill_id:
+		0: skill_name = "First Skill"
+		1: skill_name = "Second Skill"
+		2: skill_name = "Third Skill"
+		3: skill_name = "Class Skill " + str(class_skill_id)
+	var skill_info: Dictionary = node.skills.get(skill_name, {}) if node.skills != null else {}
+	var cd_idx: int = (2 + class_skill_id) if skill_id == 3 else skill_id
+	if skill_info.is_empty() or cd_idx < 0 or cd_idx >= node.skill_cooldowns.size():
+		use_skill_button.disabled = true
+		skill_cooldown_label.text = Loc.resolve(Loc.t("UI_COOLDOWN", {"cooldown": "-"}))
+		return
+	var cd = node.skill_cooldowns[cd_idx]
+	var cd_str: String = Loc.resolve("UI_COOLDOWN_USED") if is_nan(cd) else str(cd)
+	skill_cooldown_label.text = Loc.resolve(Loc.t("UI_COOLDOWN", {"cooldown": cd_str}))
+	var free_unequip: bool = (skill_info.get("Type", "") == "Weapon Change" and skill_info.get("free_unequip", false))
+	var needs_ap: bool = skill_info.get("Consume Action", true)
+	var ap_ok: bool = (not needs_ap) or (Globals.self_action_points >= 1)
+	var cd_ok: bool = free_unequip or (not is_nan(cd) and cd <= 0)
+	use_skill_button.disabled = (not Globals.is_my_turn) or (not node.skills_enabled) or (not ap_ok) or (not cd_ok)
+
+func _on_show_skills_button_pressed() -> void:
+	if not can_open_free_gui_window():
+		return
+	if not skills_v_box_container.visible:
+		show_skill_info_tab()
+		_update_selected_skill_cooldown_ui()
+	hide_all_gui_windows("skill_info_tab_container")
+
+func _on_use_skill_button_pressed() -> void:
+	var class_skill_id: int = 0
+	var skill_id: int = skills_tab_container.current_tab
+	if skill_id == 3:
+		class_skill_id = class_skills_tab_container.current_tab + 1
+	if skill_id >= 4:
+		push_error("wrong skill id = ", skill_id)
+		return
+	NetworkManager.send_action("Skill Usage Request", null, {"skill_id": skill_id, "class_skill_id": class_skill_id})
+
+# ==========================================
+# ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ GUI
+# ==========================================
+
+func get_all_children(in_node, arr := []):
+	arr.push_back(in_node)
+	for child in in_node.get_children():
+		arr = get_all_children(child, arr)
+	return arr
+
+func hide_all_gui_windows(except_name: String = "all") -> void:
+	if except_name != "servant_info" and is_instance_valid(game_hud):
+		game_hud.inspected_char_info = null
+	var did_changed: bool = false
+	for key in gui_windows_dictionary:
+		if key == except_name:
+			did_changed = true
+			for item in gui_windows_dictionary[key]:
+				item.visible = not item.visible
+		else:
+			for item in gui_windows_dictionary[key]:
+				item.visible = false
+	if not did_changed and except_name != "all":
+		push_error("wrong hide_all_gui_windows=", except_name)
+
+@rpc("authority", "call_local", "reliable")
+func cancel_current_input_request_from_server() -> void:
+	current_input_request = null
+	field.clear_highlight()
+	players_handler.clear_enemies_highlight()
 	hide_all_gui_windows("all")
-	pass
+	field.stop_new_cell_placement()
+
+func _on_new_cell_position_selected(pos_2d: Vector2) -> void:
+	if current_input_request != null and current_input_request.type == InputRequest.Type.NEW_CELL_PLACE:
+		_complete_current_input_request({"pos_x": pos_2d.x, "pos_y": pos_2d.y})
+
+
+func update_turn_ui_state() -> void:
+	var can_act_turn: bool = Globals.is_my_turn and not Globals.is_game_over
+	end_turn_button.disabled = not can_act_turn
+	
+	var has_ap: bool = Globals.self_action_points > 0
+	var extra_moves: bool = false
+	var extra_attacks: bool = false
+	var can_phantasm: bool = false
+	var is_mounted: bool = false
+	var has_items: bool = false
+	
+	if Globals.current_self_char_info != null and Globals.current_self_char_info.is_valid():
+		var node = Globals.current_self_char_info.get_node()
+		extra_moves = node.additional_moves > 0
+		extra_attacks = node.additional_attack > 0
+		can_phantasm = node.can_use_phantasm and (node.phantasms != null and not node.phantasms.is_empty())
+		is_mounted = not node.mounts_uniq_id_array.is_empty()
+		has_items = not node.items_owned.is_empty()
+		
+	move_action_button.disabled = not (can_act_turn and (has_ap or extra_moves))
+	attack_action_button.disabled = not (can_act_turn and (has_ap or extra_attacks))
+	# Навыки и Фантазмы открываются в свой ход даже при 0 AP (внутри проверяются Consume Action: false и free_unequip)
+	skill_action_button.disabled = not can_act_turn
+	
+	if is_instance_valid(phantasm_action_button):
+		phantasm_action_button.disabled = not (can_act_turn and can_phantasm)
+	if is_instance_valid(unmount_action_button):
+		unmount_action_button.visible = is_mounted
+		unmount_action_button.disabled = not (can_act_turn and has_ap)
+	if is_instance_valid(items_action_button):
+		items_action_button.visible = has_items
+		items_action_button.disabled = not can_act_turn
+
+func _on_phantasm_action_button_pressed() -> void:
+	hide_all_gui_windows("all")
+	NetworkManager.send_action("Phantasm Menu Requested")
+
+func _on_unmount_action_button_pressed() -> void:
+	hide_all_gui_windows("all")
+	NetworkManager.send_action("Unmount Requested")
+
+func can_open_free_gui_window() -> bool:
+	if current_input_request == null:
+		return true
+	if current_input_request.allow_cancel:
+		cancel_active_cancellable_request()
+		return true
+	# Обязательное окно (защита, бросок кубика, подтверждение) — не даём его перекрыть!
+	return false

@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://bmjbjnqnssnps"]
 
 [ext_resource type="Texture2D" uid="uid://b5jr3cvusafax" path="res://icon.svg" id="1_nih23"]
+[ext_resource type="Script" uid="uid://cv0sjh4n1kvbv" path="res://scripts/GUI/char_info_gui.gd" id="1_rm4gj"]
 [ext_resource type="Texture2D" uid="uid://cvnnks14oy22l" path="res://np_under.png" id="2_rm4gj"]
 [ext_resource type="Texture2D" uid="uid://cemftktef7sqg" path="res://np.png" id="3_3aaxr"]
 
@@ -8,6 +9,7 @@
 layout_mode = 3
 anchors_preset = 0
 offset_right = 186.0
+script = ExtResource("1_rm4gj")
 
 [node name="PanelContainer" type="PanelContainer" parent="." unique_id=1648812898]
 layout_mode = 0

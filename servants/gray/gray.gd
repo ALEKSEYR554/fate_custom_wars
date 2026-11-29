@@ -31,7 +31,7 @@ var TTTTTTTTTTTTTTTTT='''
 
 var default_stats={
 	"hp":26,
-	"servant_class":"Assasin",
+	"servant_class":"Assassin",
 	"ideology":["Lawful","Good"],
 	"gender":"Female",
 	"attack_range":1,
@@ -140,8 +140,7 @@ var skills={
 				},
 				{
 					"Name":"Debuff Immune",
-					"Duration":1,
-					"Power":3
+					"Duration":3
 				}
 			],
 			"Cast":"Self"}
@@ -160,23 +159,19 @@ var skills={
 			"Is One Hit Per Turn":false,
 			"Damage":4,
 			"Range":1,
-			"Buff":
-				{
-					"Name":"Magical Damage Get + Attack",
-					"Trigger": "Magical Damage Taken",
-					"Effect On Trigger":
-						{
-							"Buffs":[
-								{
-									"Name":"ATK Up",
-									"Duration":2,
-									"Power":1
-								}
-							],
-							"Cast":"Self"},
-					"Type":"Passive",
-					"Power":1
-				},
+			"Buff": 
+				[
+					{"Name": "Magical Defence Set", "Type": "Passive", "Power": 6},
+					{
+						"Name": "Magical Damage Get + Attack",
+						"Trigger": "Magical Damage Taken",
+						"Effect On Trigger": {
+							"Buffs": 
+								[{"Name": "ATK Up", "Duration": 2, "Power": 1}], "Cast": "Self"},
+						"Type": "Passive",
+						"Power": 1
+					}
+				]
 		},
 		"Hammer":{
 			"Description ID":"Weapon Hammer",
@@ -213,7 +208,7 @@ var skills={
 			"Description ID":"Weapon Bow",
 			"Is One Hit Per Turn":false,
 			"Damage":2,
-			"Range":2
+			"Range":3
 		},
 		"Alebard":{
 			"Description ID":"Weapon Alebard",
@@ -237,7 +232,7 @@ var phantasms={
 		"Overcharges":
 			{"Default":
 				{"Cost":6,"Attack Type":"Line","Range":5,"Damage":6,
-				"Ignore":["Buff Increase Defence","Defence"],
+				"Ignore": ["Buff Increase Defence", "Defence", "Buff Invincible"],
 				"effect_after_attack":[
 						{"Buffs":[
 							{"Name":"NP Charge",
@@ -249,7 +244,7 @@ var phantasms={
 					},
 			"Overcharge":
 				{"Cost":12,"Attack Type":"Line","Range":5,"Damage":12,
-				"ignore":["Defence","defensive_buffs"],
+				"Ignore": ["Buff Increase Defence", "Defence", "Buff Invincible"],
 				"effect_after_attack":[
 						{"Buffs":
 							[

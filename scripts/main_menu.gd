@@ -4,64 +4,200 @@ extends Node3D
 @onready var host_scene_node_3d: Node3D = %host_scene_node3d
 
 @onready var main_menu_gui: CanvasLayer = %main_menu_gui
-@onready var host_gui: CanvasLayer = %HOST_GUI
-@onready var connect_gui: CanvasLayer = %CONNECT_GUI
+@onready var logo_texture_rect: TextureRect = %logo_TextureRect
+@onready var start_screen: VBoxContainer = %start_screen
+@onready var host_gui: Control = %HOST_GUI
+@onready var connect_gui: Control = %CONNECT_GUI
+@onready var settings_screen: Control = %Settings_screen
+@onready var back_button: Button = %back_Button
 
-@onready var regenerate_field_button: Button = %regenerate_field_button
+@onready var players_h_box_container: HBoxContainer = %players_HBoxContainer
+@onready var players_count_spin_box: SpinBox = %players_count_SpinBox
+@onready var teams_count_spin_box: SpinBox = %teams_count_SpinBox
+@onready var host_port_line_edit: LineEdit = %host_port_LineEdit
+@onready var host_nickname_line_edit: LineEdit = %host_nickname_LineEdit
+@onready var server_start_button: Button = %server_start_button
+@onready var start_game_button: Button = %start_game_button
 
 @onready var game_field: Node3D = %GameField
 @onready var gui: CanvasLayer = %GUI
 
-# Called when the node enters the scene tree for the first time.
+@onready var bot_difficulty_option_button: OptionButton = %bot_difficulty_OptionButton
+@onready var add_bot_button: Button = %add_bot_Button
+@onready var remove_bot_button: Button = %remove_bot_Button
+
+var _tex_datafound: Texture2D = null
+var _tex_datalost: Texture2D = null
+var _slot_nodes: Array[Control] = []
+
 func _ready() -> void:
-	var host_ui = get_tree().get_nodes_in_group("host_ui")
-	for node in host_ui:
+	gui.visible = false
+	for node in get_tree().get_nodes_in_group("host_ui"):
 		node.visible = false
+		
+	_load_optional_textures()
+	for child in players_h_box_container.get_children():
+		_slot_nodes.append(child)
+		
+	host_nickname_line_edit.max_length = Globals.MAX_NICKNAME_SIZE
+	%connect_nickname_LineEdit.max_length = Globals.MAX_NICKNAME_SIZE
+	
+	bot_difficulty_option_button.clear()
+	for diff_item in [["BOT_EASY", "Easy"], ["BOT_NORMAL", "Normal"], ["BOT_HARD", "Hard"]]:
+		bot_difficulty_option_button.add_item(diff_item[0])
+		bot_difficulty_option_button.set_item_metadata(bot_difficulty_option_button.item_count - 1, diff_item[1])
+	bot_difficulty_option_button.select(1) # Normal по умолчанию
+	
+	
+	_show_screen("start")
+	update_lobby_slots()
+
+func _load_optional_textures() -> void:
+	if ResourceLoader.exists("res://images/logo.png"):
+		logo_texture_rect.texture = load("res://images/logo.png")
+	else:
+		logo_texture_rect.visible = false
+	if ResourceLoader.exists("res://images/datafound.png"):
+		_tex_datafound = load("res://images/datafound.png")
+	if ResourceLoader.exists("res://images/datalost.png"):
+		_tex_datalost = load("res://images/datalost.png")
+
+func _show_screen(screen_name: String) -> void:
 	main_menu_gui.visible = true
-	connect_gui.visible = false
-	host_gui.visible = false
-	pass # Replace with function body.
-
-
-func game_start_button_pressed_by_host() -> void:
-	rpc("hide_host_and_user_gui_and_show_main_gui")
-	pass
-
-@rpc("authority","reliable","call_local")
-func hide_host_and_user_gui_and_show_main_gui():
-	connect_gui.visible = false
-	host_gui.visible = false
-	gui.visible = true
-
-func _on_connect_button_pressed() -> void:
-	Globals.host_or_user = "user"
-	main_menu_gui.visible = false
-	connect_gui.visible = true
-	host_gui.visible = false
-	pass # Replace with function body.
-
+	start_screen.visible = (screen_name == "start")
+	logo_texture_rect.visible = (screen_name == "start" and logo_texture_rect.texture != null)
+	host_gui.visible = (screen_name == "host")
+	connect_gui.visible = (screen_name == "connect")
+	settings_screen.visible = (screen_name == "settings")
+	back_button.visible = (screen_name != "start")
 
 func _on_host_button_pressed() -> void:
 	Globals.host_or_user = "host"
-	main_menu_gui.visible = false
-	connect_gui.visible = false
-	host_gui.visible = true
-	pass # Replace with function body.
+	_show_screen("host")
+	update_lobby_slots()
 
+func _on_connect_button_pressed() -> void:
+	Globals.host_or_user = "user"
+	_show_screen("connect")
+
+func _on_settings_button_pressed() -> void:
+	_show_screen("settings")
+
+func _on_open_folder_button_pressed() -> void:
+	var dir_path: String = ProjectSettings.globalize_path(Globals.user_folder) if Globals.user_folder.begins_with("res:") else Globals.user_folder
+	OS.shell_open(dir_path)
+
+func _on_back_button_pressed() -> void:
+	_show_screen("start")
+
+func _on_players_count_spin_box_value_changed(value: float) -> void:
+	if teams_count_spin_box.value > value:
+		teams_count_spin_box.value = value
+	_sync_team_settings()
+	update_lobby_slots()
+
+func _on_teams_count_spin_box_value_changed(value: float) -> void:
+	if value > players_count_spin_box.value:
+		teams_count_spin_box.value = players_count_spin_box.value
+	_sync_team_settings()
+
+func _sync_team_settings() -> void:
+	var p_count: int = max(1, int(players_count_spin_box.value))
+	var t_count: int = clamp(int(teams_count_spin_box.value), 1, p_count)
+	Globals.teams_amount = t_count
+	Globals.players_per_team = max(1, int(ceil(float(p_count) / float(t_count))))
+
+func update_lobby_slots() -> void:
+	var max_visible: int = int(players_count_spin_box.value)
+	var ordered_puids: Array[String] = []
+	if Globals.pu_id_player_info.has(Globals.self_pu_id):
+		ordered_puids.append(Globals.self_pu_id)
+	for puid in Globals.pu_id_player_info.keys():
+		if puid != Globals.self_pu_id:
+			ordered_puids.append(puid)
+			
+	for i in range(_slot_nodes.size()):
+		var slot: Control = _slot_nodes[i]
+		slot.visible = (i < max_visible)
+		if not slot.visible:
+			continue
+		var tex_rect: TextureRect = slot.get_node("TextureRect")
+		var lbl: Label = slot.get_node("Label")
+		
+		if i < ordered_puids.size():
+			var puid: String = ordered_puids[i]
+			var info: PeerInfo = Globals.pu_id_player_info[puid]
+			var is_connected: bool = (info.current_peer_id > 0) or info.is_bot
+			var nick: String = info.nickname if info.nickname != "" else puid.substr(0, 6)
+			lbl.text = ("%s (Host)" % nick) if puid == Globals.self_pu_id else nick
+			tex_rect.texture = _tex_datafound if is_connected else _tex_datalost
+		elif i == 0 and ordered_puids.is_empty():
+			var preview_nick: String = host_nickname_line_edit.text.strip_edges()
+			lbl.text = "%s (Host)" % (preview_nick if preview_nick != "" else "Host")
+			tex_rect.texture = _tex_datafound
+		else:
+			lbl.text = Loc.resolve("LOBBY_SLOT_EMPTY")
+			tex_rect.texture = _tex_datalost
 
 func _on_server_start_button_pressed() -> void:
-	$main_menu_gui/HOST_GUI/HOST_GUI_vbox/server_start_button.visible = false
-	$main_menu_gui/HOST_GUI/HOST_GUI_vbox/start_game_button.visible = true
-	pass # Replace with function body.
+	var port: int = host_scene_node_3d.PORT
+	if host_port_line_edit.text.strip_edges().is_valid_int():
+		port = clamp(int(host_port_line_edit.text.strip_edges()), 1, 65535)
+	var nick: String = host_nickname_line_edit.text.strip_edges()
+	if nick.is_empty():
+		nick = "Host"
+		host_nickname_line_edit.text = nick
+		
+	_sync_team_settings()
+	if not host_scene_node_3d.start_host(port, nick):
+		return
+		
+	host_port_line_edit.editable = false
+	host_nickname_line_edit.editable = false
+	back_button.visible = false
+	server_start_button.disabled = true
+	server_start_button.text = "PORT: %d" % port
+	start_game_button.visible = true
+	add_bot_button.disabled = false
+	remove_bot_button.disabled = false
+	update_lobby_slots()
 
 func _on_start_game_button_pressed() -> void:
-	var host_ui = get_tree().get_nodes_in_group("host_ui")
-	for node in host_ui:
+	_sync_team_settings()
+	for node in get_tree().get_nodes_in_group("host_ui"):
 		node.visible = true
+	Globals.is_in_char_select = true
+	game_start_button_pressed_by_host()
 	rpc("show_game_field")
-	pass # Replace with function body.
 
-@rpc("authority","reliable","call_local")
-func show_game_field():
+func game_start_button_pressed_by_host() -> void:
+	rpc("hide_host_and_user_gui_and_show_main_gui")
+
+@rpc("authority", "reliable", "call_local")
+func hide_host_and_user_gui_and_show_main_gui() -> void:
+	main_menu_gui.visible = false
+	connect_gui.visible = false
+	host_gui.visible = false
+	settings_screen.visible = false
+	gui.visible = true
+
+@rpc("authority", "reliable", "call_local")
+func show_game_field() -> void:
 	game_field.visible = true
 	$"../main_game_holder_node3d/GUI/char_choosing_VBoxContainer".visible = true
+
+func _on_add_bot_button_pressed() -> void:
+	if Globals.pu_id_player_info.size() >= 6:
+		return
+	var sel_idx: int = max(0, bot_difficulty_option_button.selected)
+	var diff: String = str(bot_difficulty_option_button.get_item_metadata(sel_idx))
+	if diff == "":
+		diff = "Normal"
+	if host_scene_node_3d.add_bot(diff):
+		if int(players_count_spin_box.value) < Globals.pu_id_player_info.size():
+			players_count_spin_box.value = Globals.pu_id_player_info.size()
+		update_lobby_slots()
+
+func _on_remove_bot_button_pressed() -> void:
+	if host_scene_node_3d.remove_last_bot():
+		update_lobby_slots()

@@ -20,22 +20,28 @@ func _ready():
 	# Убедимся, что глобальный pu_id загружен (на случай если хост тоже играет)
 	Globals._load_or_generate_persistent_id()
 
-func start_host():
+func start_host(port: int = PORT, host_nickname: String = "Host") -> bool:
 	var peer = ENetMultiplayerPeer.new()
-	var error = peer.create_server(PORT, MAX_PLAYERS)
+	var error = peer.create_server(port, MAX_PLAYERS)
 	if error != OK:
 		print("Ошибка создания сервера: ", error)
-		return
+		return false
 		
 	multiplayer.multiplayer_peer = peer
-	multiplayer.peer_connected.connect(_on_peer_connected)
-	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
+	if not multiplayer.peer_connected.is_connected(_on_peer_connected):
+		multiplayer.peer_connected.connect(_on_peer_connected)
+	if not multiplayer.peer_disconnected.is_connected(_on_peer_disconnected):
+		multiplayer.peer_disconnected.connect(_on_peer_disconnected)
 	
-	print("Сервер запущен на порту ", PORT)
+	print("Сервер запущен на порту ", port)
 	
-	# Добавляем самого хоста в базу
-	Globals.pu_id_player_info[Globals.self_pu_id] = PeerInfo.new(1)
-	Globals.pu_id_player_info[Globals.self_pu_id].action_points = 0
+	Globals.self_nickname = host_nickname
+	var host_info := PeerInfo.new(1)
+	host_info.nickname = host_nickname
+	host_info.action_points = 0
+	Globals.pu_id_player_info[Globals.self_pu_id] = host_info
+	Globals.peer_id_to_pu_id[1] = Globals.self_pu_id
+	return true
 
 # Срабатывает при любом физическом подключении (но мы еще не знаем pu_id игрока)
 func _on_peer_connected(id: int):
@@ -45,18 +51,21 @@ func _on_peer_connected(id: int):
 func _on_peer_disconnected(id: int):
 	print("Игрок отключился. peer_id: ", id)
 	var disconnected_puid = ""
+	Globals.peer_id_to_pu_id.erase(id)
 	
-	# Ищем pu_id по отвалившемуся peer_id
 	for puid in Globals.pu_id_player_info.keys():
 		if Globals.pu_id_player_info[puid].current_peer_id == id:
 			disconnected_puid = puid
 			break
 			
 	if disconnected_puid != "":
-		# Обнуляем текущий peer_id
-		Globals.pu_id_player_info[disconnected_puid].current_peer_id = 0
+		Globals.pu_id_player_info[disconnected_puid].current_peer_id = -1
+		if not Globals.is_game_started and not Globals.is_in_char_select:
+			main_menu.update_lobby_slots()
+			return
 		print("Потеряна связь с pu_id: ", disconnected_puid, ". Запускаем таймер.")
 		_start_disconnect_timer(disconnected_puid)
+		gui.rpc("add_battle_log_rpc", "Player %s disconnected (2 min timer started)" % Globals.pu_id_player_info[disconnected_puid].nickname)
 
 # Запуск таймера на 2 минуты
 func _start_disconnect_timer(puid: String):
@@ -92,10 +101,24 @@ func _on_disconnect_timeout(puid: String):
 
 # Хост подтвердил удаление
 func _on_kick_confirmed(dialog: ConfirmationDialog):
-	var puid = dialog.get_meta("pu_id")
+	var puid: String = dialog.get_meta("pu_id")
 	print("Игрок кикнут окончательно: ", puid)
-	#Globals.pu_id_player_info.erase(puid)
-	
+	if not Globals.is_game_started:
+		Globals.pu_id_player_info.erase(puid)
+		main_menu.game_field.players_handler.check_if_all_players_choosed_servants()
+	else:
+		var ph = main_menu.game_field.players_handler
+		if Globals.pu_id_player_info.has(puid):
+			for unit_id in Globals.pu_id_player_info[puid].units.keys():
+				var ci := CharInfo.new(puid, int(unit_id))
+				if ci.is_valid() and not ci.get_node().total_dead:
+					ph.damage_calculation.handle_unit_death(ci, null, true)
+		var fsm = ph.fsm
+		if not ph.turns_handler.is_game_over:
+			if fsm.active_input_request != null and fsm.active_input_request.target_char.pu_id == puid:
+				fsm.host_force_skip()
+			elif fsm.active_pu_id_turn == puid and fsm.active_char_info_turn != null:
+				ph.turns_handler.finish_unit_turn(fsm.active_char_info_turn)
 	active_dialogs.erase(puid)
 	dialog.queue_free()
 
@@ -112,35 +135,44 @@ func _on_kick_canceled(dialog: ConfirmationDialog):
 
 # Эту функцию вызывает КЛИЕНТ у ХОСТА сразу после подключения
 @rpc("any_peer", "call_remote", "reliable")
-func rpc_register_client_puid(client_puid: String):
+func rpc_register_client_puid(client_puid: String, client_nickname: String = "Player"):
 	var sender_id = multiplayer.get_remote_sender_id()
+	var clean_nick: String = client_nickname.strip_edges()
+	if clean_nick.is_empty():
+		clean_nick = "Player"
 	
 	if not Globals.pu_id_player_info.has(client_puid):
-		print("Новый игрок присоединился: ", client_puid)
-		Globals.pu_id_player_info[client_puid] = PeerInfo.new(sender_id)
-		Globals.pu_id_player_info[client_puid].action_points = 0
-		
+		if Globals.is_game_started:
+			print("Отклонён новый игрок ", client_puid, ": матч уже идёт.")
+			multiplayer.multiplayer_peer.disconnect_peer(sender_id)
+			return
+		print("Новый игрок присоединился: ", client_puid, " (", clean_nick, ")")
+		var new_info := PeerInfo.new(sender_id)
+		new_info.nickname = clean_nick
+		new_info.action_points = 0
+		Globals.pu_id_player_info[client_puid] = new_info
 		Globals.peer_id_to_pu_id[sender_id] = client_puid
+		main_menu.update_lobby_slots()
+		
+		if Globals.is_in_char_select:
+			main_menu.rpc_id(sender_id, "hide_host_and_user_gui_and_show_main_gui")
+			main_menu.rpc_id(sender_id, "show_game_field")
+			main_menu.game_field.players_handler.check_if_all_players_choosed_servants()
 	else:
 		print("Игрок ПЕРЕПОДКЛЮЧИЛСЯ: ", client_puid)
 		Globals.pu_id_player_info[client_puid].current_peer_id = sender_id
+		Globals.pu_id_player_info[client_puid].nickname = clean_nick
 		Globals.peer_id_to_pu_id[sender_id] = client_puid
-		# 1. Отменяем таймер отключения, если он еще идет
 		if disconnect_timers.has(client_puid):
 			disconnect_timers[client_puid].queue_free()
 			disconnect_timers.erase(client_puid)
-			print("Таймер отключения отменен.")
-			
-		# 2. Если таймер уже вышел и окно висит на экране хоста - закрываем его автоматически!
 		if active_dialogs.has(client_puid):
 			active_dialogs[client_puid].queue_free()
 			active_dialogs.erase(client_puid)
-			print("Окно кика автоматически закрыто (игрок вернулся).")
-			
-		# ОТПРАВЛЯЕМ ИГРОКУ ТЕКУЩЕЕ СОСТОЯНИЕ КАРТЫ (для переподключения после полного вылета)
-		# Вызываем функцию на стороне конкретно этого игрока
-		rpc_id(sender_id, "rpc_receive_game_state", field.map_seed)
-
+		main_menu.update_lobby_slots()
+		if Globals.is_game_started or Globals.is_in_char_select:
+			NetworkManager.send_reconnect_snapshot_to_peer(sender_id, client_puid)
+		gui.rpc("add_battle_log_rpc", "Player %s reconnected!" % clean_nick)
 
 func _on_host_button_pressed() -> void:
 	start_host()
@@ -149,3 +181,51 @@ func _on_host_button_pressed() -> void:
 
 func _on_start_game_button_pressed() -> void:
 	main_menu.game_start_button_pressed_by_host()
+
+func add_bot(difficulty: String = "Normal") -> bool:
+	if not multiplayer.is_server() or Globals.is_game_started:
+		return false
+	if Globals.pu_id_player_info.size() >= MAX_PLAYERS:
+		return false
+		
+	var bot_count: int = 0
+	for p_info: PeerInfo in Globals.pu_id_player_info.values():
+		if p_info.is_bot:
+			bot_count += 1
+			
+	var bot_puid: String = "bot_" + Globals.UUID.v4()
+	var bot_info := PeerInfo.new(-1, true)
+	bot_info.bot_difficulty = difficulty
+	bot_info.nickname = "Bot %d (%s)" % [bot_count + 1, difficulty]
+	bot_info.action_points = 0
+	bot_info.starting_servant_info = _pick_random_servant_for_bot()
+	Globals.pu_id_player_info[bot_puid] = bot_info
+	print("Добавлен бот: ", bot_info.nickname, " -> ", bot_info.starting_servant_info)
+	return true
+
+func remove_last_bot() -> bool:
+	if not multiplayer.is_server() or Globals.is_game_started:
+		return false
+	var keys: Array = Globals.pu_id_player_info.keys()
+	for i in range(keys.size() - 1, -1, -1):
+		var puid: String = keys[i]
+		if Globals.pu_id_player_info[puid].is_bot:
+			Globals.pu_id_player_info.erase(puid)
+			return true
+	return false
+
+func _pick_random_servant_for_bot() -> Dictionary:
+	var playable: Array = []
+	if Globals.characters != null:
+		for ch in Globals.characters:
+			if not str(ch.get("Name", "")).contains("/"):
+				playable.append(ch)
+	if playable.is_empty():
+		return {"name": "gray", "ascension": 1, "costume": 0}
+	var picked: Dictionary = playable[randi() % playable.size()]
+	var asc_count: int = max(1, picked.get("ascensions", []).size())
+	return {
+		"name": str(picked["Name"]),
+		"ascension": randi_range(1, asc_count),
+		"costume": 0
+	}

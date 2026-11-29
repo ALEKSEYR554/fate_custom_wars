@@ -1,0 +1,78 @@
+[gd_scene format=3 uid="uid://bu2lsgbqqor4b"]
+
+[ext_resource type="Script" uid="uid://cl3wayf61ewqc" path="res://scripts/GUI/settings_screen.gd" id="1_settings"]
+
+[node name="Settings_screen" type="Control" unique_id=1055575565]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_settings")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=1885005842]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -200.0
+offset_top = -120.0
+offset_right = 200.0
+offset_bottom = 120.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 16
+
+[node name="ResolutionHBox" type="HBoxContainer" parent="VBoxContainer" unique_id=2119871919]
+layout_mode = 2
+alignment = 1
+
+[node name="resolution_Label" type="Label" parent="VBoxContainer/ResolutionHBox" unique_id=329823181]
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "SETTINGS_RESOLUTION_LABEL"
+
+[node name="resolution_choice" type="OptionButton" parent="VBoxContainer/ResolutionHBox" unique_id=1733366759]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+
+[node name="FullscreenHBox" type="HBoxContainer" parent="VBoxContainer" unique_id=1456267944]
+layout_mode = 2
+alignment = 1
+
+[node name="fullscreen_Label" type="Label" parent="VBoxContainer/FullscreenHBox" unique_id=1550394996]
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "SETTINGS_FULLSCREEN_LABEL"
+
+[node name="full_screen_toggle" type="CheckButton" parent="VBoxContainer/FullscreenHBox" unique_id=1616605687]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="LanguageHBox" type="HBoxContainer" parent="VBoxContainer" unique_id=1029719477]
+layout_mode = 2
+alignment = 1
+
+[node name="language_Label" type="Label" parent="VBoxContainer/LanguageHBox" unique_id=1437902332]
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "SETTINGS_LANGUAGE_LABEL"
+
+[node name="language_OptionButton" type="OptionButton" parent="VBoxContainer/LanguageHBox" unique_id=871987526]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+
+[node name="apply_button" type="Button" parent="VBoxContainer" unique_id=1090804018]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 32
+text = "SETTINGS_APPLY_BUTTON"
+
+[connection signal="toggled" from="VBoxContainer/FullscreenHBox/full_screen_toggle" to="." method="_on_full_screen_toggle_toggled"]
+[connection signal="item_selected" from="VBoxContainer/LanguageHBox/language_OptionButton" to="." method="_on_language_option_button_item_selected"]
+[connection signal="pressed" from="VBoxContainer/apply_button" to="." method="_on_apply_button_pressed"]

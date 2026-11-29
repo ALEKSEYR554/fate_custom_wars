@@ -41,6 +41,9 @@ func roll_dices_with_result_data(data:Dictionary)->void:
 	
 	
 
-func _on_roll_dices_button_pressed(source: BaseButton) -> void:
+func _on_roll_dices_button_pressed(_source: BaseButton) -> void:
+	roll_dices_button.disabled = true
 	roll_dices_button_pressed.emit()
 	
+func prepare_for_roll() -> void:
+	roll_dices_button.disabled = false

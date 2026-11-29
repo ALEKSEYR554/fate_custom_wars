@@ -2,105 +2,410 @@
 
 [ext_resource type="PackedScene" uid="uid://c2hn0rxsd0nim" path="res://scenes/connect_scene_node_3d.tscn" id="1_7vrkn"]
 [ext_resource type="Script" uid="uid://dwgnxra05i0nm" path="res://scripts/main_menu.gd" id="1_bqqt6"]
+[ext_resource type="Texture2D" uid="uid://dxxp37djsqjly" path="res://images/logo.png" id="2_8ln24"]
 [ext_resource type="PackedScene" uid="uid://dtj8ra2qucsrd" path="res://scenes/host_scene_node_3d.tscn" id="2_fu7sn"]
+[ext_resource type="PackedScene" path="res://scenes/gui/settings_screen.tscn" id="3_settings"]
 
 [node name="main_menu" type="Node3D" unique_id=807708361]
 script = ExtResource("1_bqqt6")
 
 [node name="main_menu_gui" type="CanvasLayer" parent="." unique_id=655521619]
 unique_name_in_owner = true
-visible = false
 
-[node name="VBoxContainer" type="VBoxContainer" parent="main_menu_gui" unique_id=1823100051]
+[node name="logo_TextureRect" type="TextureRect" parent="main_menu_gui" unique_id=1918219775]
+unique_name_in_owner = true
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -420.0
+offset_top = 20.0
+offset_right = 420.0
+offset_bottom = 120.0
+grow_horizontal = 2
+texture = ExtResource("2_8ln24")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="start_screen" type="VBoxContainer" parent="main_menu_gui" unique_id=1823100051]
+unique_name_in_owner = true
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -36.0
-offset_top = -33.0
-offset_right = 36.0
-offset_bottom = 33.0
+offset_left = -210.0
+offset_top = -140.0
+offset_right = 210.0
+offset_bottom = 180.0
 grow_horizontal = 2
 grow_vertical = 2
+theme_override_constants/separation = 12
 
-[node name="connect_Button" type="Button" parent="main_menu_gui/VBoxContainer" unique_id=1808380070]
+[node name="host_Button" type="Button" parent="main_menu_gui/start_screen" unique_id=58035566]
 layout_mode = 2
-text = "Connect"
+theme_override_font_sizes/font_size = 48
+text = "MAIN_MENU_HOST_BUTTON"
 
-[node name="host_Button" type="Button" parent="main_menu_gui/VBoxContainer" unique_id=58035566]
+[node name="connect_Button" type="Button" parent="main_menu_gui/start_screen" unique_id=1808380070]
 layout_mode = 2
-text = "host"
+theme_override_font_sizes/font_size = 48
+text = "MAIN_MENU_CONNECT_BUTTON"
 
-[node name="HOST_GUI" type="CanvasLayer" parent="main_menu_gui" unique_id=1699001018]
+[node name="settings_Button" type="Button" parent="main_menu_gui/start_screen" unique_id=1367292157]
+layout_mode = 2
+theme_override_font_sizes/font_size = 38
+text = "MAIN_MENU_SETTINGS_BUTTON"
+
+[node name="open_folder_Button" type="Button" parent="main_menu_gui/start_screen" unique_id=40870541]
+layout_mode = 2
+theme_override_font_sizes/font_size = 38
+text = "MAIN_MENU_FOLDER_BUTTON"
+
+[node name="HOST_GUI" type="Control" parent="main_menu_gui" unique_id=1699001018]
 unique_name_in_owner = true
 visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="players_HBoxContainer" type="HBoxContainer" parent="main_menu_gui/HOST_GUI" unique_id=714917674]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -450.0
+offset_top = 20.0
+offset_right = 450.0
+offset_bottom = 175.0
+grow_horizontal = 2
+theme_override_constants/separation = 18
+alignment = 1
+
+[node name="slot_0" type="VBoxContainer" parent="main_menu_gui/HOST_GUI/players_HBoxContainer" unique_id=1018322660]
+layout_mode = 2
+alignment = 1
+
+[node name="TextureRect" type="TextureRect" parent="main_menu_gui/HOST_GUI/players_HBoxContainer/slot_0" unique_id=187470225]
+custom_minimum_size = Vector2(110, 110)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Label" type="Label" parent="main_menu_gui/HOST_GUI/players_HBoxContainer/slot_0" unique_id=1243151302]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Host"
+horizontal_alignment = 1
+
+[node name="slot_1" type="VBoxContainer" parent="main_menu_gui/HOST_GUI/players_HBoxContainer" unique_id=1795252055]
+layout_mode = 2
+alignment = 1
+
+[node name="TextureRect" type="TextureRect" parent="main_menu_gui/HOST_GUI/players_HBoxContainer/slot_1" unique_id=1305690147]
+custom_minimum_size = Vector2(110, 110)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Label" type="Label" parent="main_menu_gui/HOST_GUI/players_HBoxContainer/slot_1" unique_id=778999504]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "LOBBY_SLOT_EMPTY"
+horizontal_alignment = 1
+
+[node name="slot_2" type="VBoxContainer" parent="main_menu_gui/HOST_GUI/players_HBoxContainer" unique_id=207112540]
+visible = false
+layout_mode = 2
+alignment = 1
+
+[node name="TextureRect" type="TextureRect" parent="main_menu_gui/HOST_GUI/players_HBoxContainer/slot_2" unique_id=1387865931]
+custom_minimum_size = Vector2(110, 110)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Label" type="Label" parent="main_menu_gui/HOST_GUI/players_HBoxContainer/slot_2" unique_id=567296301]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "LOBBY_SLOT_EMPTY"
+horizontal_alignment = 1
+
+[node name="slot_3" type="VBoxContainer" parent="main_menu_gui/HOST_GUI/players_HBoxContainer" unique_id=1254890615]
+visible = false
+layout_mode = 2
+alignment = 1
+
+[node name="TextureRect" type="TextureRect" parent="main_menu_gui/HOST_GUI/players_HBoxContainer/slot_3" unique_id=169277530]
+custom_minimum_size = Vector2(110, 110)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Label" type="Label" parent="main_menu_gui/HOST_GUI/players_HBoxContainer/slot_3" unique_id=545613623]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "LOBBY_SLOT_EMPTY"
+horizontal_alignment = 1
+
+[node name="slot_4" type="VBoxContainer" parent="main_menu_gui/HOST_GUI/players_HBoxContainer" unique_id=1169781848]
+visible = false
+layout_mode = 2
+alignment = 1
+
+[node name="TextureRect" type="TextureRect" parent="main_menu_gui/HOST_GUI/players_HBoxContainer/slot_4" unique_id=1887701611]
+custom_minimum_size = Vector2(110, 110)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Label" type="Label" parent="main_menu_gui/HOST_GUI/players_HBoxContainer/slot_4" unique_id=1998065912]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "LOBBY_SLOT_EMPTY"
+horizontal_alignment = 1
+
+[node name="slot_5" type="VBoxContainer" parent="main_menu_gui/HOST_GUI/players_HBoxContainer" unique_id=884606592]
+visible = false
+layout_mode = 2
+alignment = 1
+
+[node name="TextureRect" type="TextureRect" parent="main_menu_gui/HOST_GUI/players_HBoxContainer/slot_5" unique_id=1660957703]
+custom_minimum_size = Vector2(110, 110)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Label" type="Label" parent="main_menu_gui/HOST_GUI/players_HBoxContainer/slot_5" unique_id=1800520749]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "LOBBY_SLOT_EMPTY"
+horizontal_alignment = 1
 
 [node name="HOST_GUI_vbox" type="VBoxContainer" parent="main_menu_gui/HOST_GUI" unique_id=1204259747]
+layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -48.0
-offset_top = -33.0
-offset_right = 48.0
-offset_bottom = 33.0
+offset_left = -160.0
+offset_top = -70.0
+offset_right = 160.0
+offset_bottom = 110.0
 grow_horizontal = 2
 grow_vertical = 2
+theme_override_constants/separation = 14
+
+[node name="PortHBox" type="HBoxContainer" parent="main_menu_gui/HOST_GUI/HOST_GUI_vbox" unique_id=1030049708]
+layout_mode = 2
+alignment = 1
+
+[node name="Label" type="Label" parent="main_menu_gui/HOST_GUI/HOST_GUI_vbox/PortHBox" unique_id=1617021555]
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "PORT:"
+
+[node name="host_port_LineEdit" type="LineEdit" parent="main_menu_gui/HOST_GUI/HOST_GUI_vbox/PortHBox" unique_id=209507830]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "1234"
+max_length = 5
 
 [node name="server_start_button" type="Button" parent="main_menu_gui/HOST_GUI/HOST_GUI_vbox" unique_id=180690978]
+unique_name_in_owner = true
 layout_mode = 2
+theme_override_font_sizes/font_size = 42
 text = "HOST"
 
 [node name="start_game_button" type="Button" parent="main_menu_gui/HOST_GUI/HOST_GUI_vbox" unique_id=1595394259]
-visible = false
-layout_mode = 2
-text = "Start Game"
-
-[node name="CONNECT_GUI" type="CanvasLayer" parent="main_menu_gui" unique_id=318461356]
 unique_name_in_owner = true
 visible = false
-
-[node name="CONNECT_GUI_HBoxContainer" type="HBoxContainer" parent="main_menu_gui/CONNECT_GUI" unique_id=627224725]
-offset_left = 375.0
-offset_top = 161.0
-offset_right = 885.0
-offset_bottom = 230.0
-
-[node name="IP_Label" type="Label" parent="main_menu_gui/CONNECT_GUI/CONNECT_GUI_HBoxContainer" unique_id=361007167]
 layout_mode = 2
-theme_override_font_sizes/font_size = 50
-text = "IP:"
+theme_override_font_sizes/font_size = 38
+text = "Start Game"
 
-[node name="IP_LineEdit" type="LineEdit" parent="main_menu_gui/CONNECT_GUI/CONNECT_GUI_HBoxContainer" unique_id=824041532]
-custom_minimum_size = Vector2(200, 0)
+[node name="game_settings_VBoxContainer" type="VBoxContainer" parent="main_menu_gui/HOST_GUI" unique_id=860146071]
+layout_mode = 1
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -220.0
+offset_top = -90.0
+offset_right = -30.0
+offset_bottom = 110.0
+grow_horizontal = 0
+grow_vertical = 2
+theme_override_constants/separation = 8
+
+[node name="players_count_Label" type="Label" parent="main_menu_gui/HOST_GUI/game_settings_VBoxContainer" unique_id=1770455695]
 layout_mode = 2
-text = "127.0.0.1"
+text = "LOBBY_PLAYERS_COUNT"
+horizontal_alignment = 1
 
-[node name="PORT_Label" type="Label" parent="main_menu_gui/CONNECT_GUI/CONNECT_GUI_HBoxContainer" unique_id=1647658967]
+[node name="players_count_SpinBox" type="SpinBox" parent="main_menu_gui/HOST_GUI/game_settings_VBoxContainer" unique_id=1701272949]
+unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 50
-text = "  PORT:"
+min_value = 1.0
+max_value = 6.0
+value = 2.0
 
-[node name="PORT_LineEdit" type="LineEdit" parent="main_menu_gui/CONNECT_GUI/CONNECT_GUI_HBoxContainer" unique_id=105860884]
+[node name="teams_count_Label" type="Label" parent="main_menu_gui/HOST_GUI/game_settings_VBoxContainer" unique_id=1328082276]
 layout_mode = 2
-text = "1234"
+text = "LOBBY_TEAMS_COUNT"
+horizontal_alignment = 1
 
-[node name="connect_button" type="Button" parent="main_menu_gui/CONNECT_GUI" unique_id=789475446]
+[node name="teams_count_SpinBox" type="SpinBox" parent="main_menu_gui/HOST_GUI/game_settings_VBoxContainer" unique_id=1929661550]
+unique_name_in_owner = true
+layout_mode = 2
+min_value = 1.0
+max_value = 6.0
+value = 2.0
+
+[node name="bot_difficulty_Label" type="Label" parent="main_menu_gui/HOST_GUI/game_settings_VBoxContainer"]
+layout_mode = 2
+text = "LOBBY_BOT_DIFFICULTY"
+horizontal_alignment = 1
+
+[node name="bot_difficulty_OptionButton" type="OptionButton" parent="main_menu_gui/HOST_GUI/game_settings_VBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="add_bot_Button" type="Button" parent="main_menu_gui/HOST_GUI/game_settings_VBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+disabled = true
+text = "LOBBY_ADD_BOT"
+
+[node name="remove_bot_Button" type="Button" parent="main_menu_gui/HOST_GUI/game_settings_VBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+disabled = true
+text = "LOBBY_REMOVE_BOT"
+
+[node name="host_nickname_LineEdit" type="LineEdit" parent="main_menu_gui/HOST_GUI" unique_id=1013714103]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 30.0
+offset_top = -90.0
+offset_right = 330.0
+offset_bottom = -30.0
+grow_vertical = 0
+theme_override_font_sizes/font_size = 28
+text = "Host"
+placeholder_text = "LOBBY_NICKNAME_PLACEHOLDER"
+max_length = 20
+
+[node name="CONNECT_GUI" type="Control" parent="main_menu_gui" unique_id=318461356]
+unique_name_in_owner = true
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="CONNECT_GUI_VBoxContainer" type="VBoxContainer" parent="main_menu_gui/CONNECT_GUI" unique_id=77285321]
+layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -87.5
-offset_top = -55.0
-offset_right = 87.5
-offset_bottom = 55.0
+offset_left = -310.0
+offset_top = -110.0
+offset_right = 310.0
+offset_bottom = 110.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_font_sizes/font_size = 60
+theme_override_constants/separation = 24
+
+[node name="CONNECT_GUI_HBoxContainer" type="HBoxContainer" parent="main_menu_gui/CONNECT_GUI/CONNECT_GUI_VBoxContainer" unique_id=627224725]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="IP_Label" type="Label" parent="main_menu_gui/CONNECT_GUI/CONNECT_GUI_VBoxContainer/CONNECT_GUI_HBoxContainer" unique_id=361007167]
+layout_mode = 2
+theme_override_font_sizes/font_size = 38
+text = "IP:"
+
+[node name="IP_LineEdit" type="LineEdit" parent="main_menu_gui/CONNECT_GUI/CONNECT_GUI_VBoxContainer/CONNECT_GUI_HBoxContainer" unique_id=824041532]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(260, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 38
+text = "127.0.0.1"
+placeholder_text = "127.0.0.1"
+
+[node name="PORT_Label" type="Label" parent="main_menu_gui/CONNECT_GUI/CONNECT_GUI_VBoxContainer/CONNECT_GUI_HBoxContainer" unique_id=1647658967]
+layout_mode = 2
+theme_override_font_sizes/font_size = 38
+text = "PORT:"
+
+[node name="PORT_LineEdit" type="LineEdit" parent="main_menu_gui/CONNECT_GUI/CONNECT_GUI_VBoxContainer/CONNECT_GUI_HBoxContainer" unique_id=105860884]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(130, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 38
+text = "1234"
+placeholder_text = "1234"
+max_length = 5
+
+[node name="connect_button" type="Button" parent="main_menu_gui/CONNECT_GUI/CONNECT_GUI_VBoxContainer" unique_id=789475446]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 48
 text = "CONNECT"
+
+[node name="connect_nickname_LineEdit" type="LineEdit" parent="main_menu_gui/CONNECT_GUI" unique_id=153673619]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 30.0
+offset_top = -90.0
+offset_right = 330.0
+offset_bottom = -30.0
+grow_vertical = 0
+theme_override_font_sizes/font_size = 28
+text = "Player"
+placeholder_text = "LOBBY_NICKNAME_PLACEHOLDER"
+max_length = 20
+
+[node name="Settings_screen" parent="main_menu_gui" unique_id=1498885068 instance=ExtResource("3_settings")]
+unique_name_in_owner = true
+visible = false
+
+[node name="back_Button" type="Button" parent="main_menu_gui" unique_id=1549408593]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -210.0
+offset_top = -95.0
+offset_right = -25.0
+offset_bottom = -25.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_font_sizes/font_size = 40
+text = "BACK"
 
 [node name="connect_scene_node3d" parent="." unique_id=1096608042 instance=ExtResource("1_7vrkn")]
 unique_name_in_owner = true
@@ -108,10 +413,15 @@ unique_name_in_owner = true
 [node name="host_scene_node3d" parent="." unique_id=335934017 instance=ExtResource("2_fu7sn")]
 unique_name_in_owner = true
 
-[connection signal="pressed" from="main_menu_gui/VBoxContainer/connect_Button" to="." method="_on_connect_button_pressed"]
-[connection signal="pressed" from="main_menu_gui/VBoxContainer/host_Button" to="." method="_on_host_button_pressed"]
+[connection signal="pressed" from="main_menu_gui/start_screen/host_Button" to="." method="_on_host_button_pressed"]
+[connection signal="pressed" from="main_menu_gui/start_screen/connect_Button" to="." method="_on_connect_button_pressed"]
+[connection signal="pressed" from="main_menu_gui/start_screen/settings_Button" to="." method="_on_settings_button_pressed"]
+[connection signal="pressed" from="main_menu_gui/start_screen/open_folder_Button" to="." method="_on_open_folder_button_pressed"]
 [connection signal="pressed" from="main_menu_gui/HOST_GUI/HOST_GUI_vbox/server_start_button" to="." method="_on_server_start_button_pressed"]
-[connection signal="pressed" from="main_menu_gui/HOST_GUI/HOST_GUI_vbox/server_start_button" to="host_scene_node3d" method="_on_host_button_pressed"]
 [connection signal="pressed" from="main_menu_gui/HOST_GUI/HOST_GUI_vbox/start_game_button" to="." method="_on_start_game_button_pressed"]
-[connection signal="pressed" from="main_menu_gui/HOST_GUI/HOST_GUI_vbox/start_game_button" to="host_scene_node3d" method="_on_start_game_button_pressed"]
-[connection signal="pressed" from="main_menu_gui/CONNECT_GUI/connect_button" to="connect_scene_node3d" method="_on_connect_button_pressed"]
+[connection signal="value_changed" from="main_menu_gui/HOST_GUI/game_settings_VBoxContainer/players_count_SpinBox" to="." method="_on_players_count_spin_box_value_changed"]
+[connection signal="value_changed" from="main_menu_gui/HOST_GUI/game_settings_VBoxContainer/teams_count_SpinBox" to="." method="_on_teams_count_spin_box_value_changed"]
+[connection signal="pressed" from="main_menu_gui/CONNECT_GUI/CONNECT_GUI_VBoxContainer/connect_button" to="connect_scene_node3d" method="_on_connect_button_pressed"]
+[connection signal="pressed" from="main_menu_gui/back_Button" to="." method="_on_back_button_pressed"]
+[connection signal="pressed" from="main_menu_gui/HOST_GUI/game_settings_VBoxContainer/add_bot_Button" to="." method="_on_add_bot_button_pressed"]
+[connection signal="pressed" from="main_menu_gui/HOST_GUI/game_settings_VBoxContainer/remove_bot_Button" to="." method="_on_remove_bot_button_pressed"]

@@ -1,0 +1,228 @@
+[gd_scene format=3 uid="uid://c2ljxuw8vp6f6"]
+
+[ext_resource type="Script" uid="uid://cej60bfq5y524" path="res://scripts/GUI/hud.gd" id="1_hud"]
+[ext_resource type="PackedScene" uid="uid://bmjbjnqnssnps" path="res://scenes/gui/char_info_gui.tscn" id="2_char_card"]
+[ext_resource type="Texture2D" uid="uid://cr4kj8gduuvgn" path="res://images/sun.png" id="3_sun"]
+
+[node name="HUD" type="Control" unique_id=453490232]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_hud")
+
+[node name="left_bottom_tools_VBoxContainer" type="VBoxContainer" parent="." unique_id=646801531]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = -315.0
+offset_right = 190.0
+offset_bottom = -185.0
+grow_vertical = 0
+
+[node name="flip_sprite_Button" type="Button" parent="left_bottom_tools_VBoxContainer" unique_id=1824341172]
+layout_mode = 2
+text = "Flip Sprite"
+
+[node name="previous_roll_PanelContainer" type="PanelContainer" parent="left_bottom_tools_VBoxContainer" unique_id=1255724805]
+layout_mode = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="left_bottom_tools_VBoxContainer/previous_roll_PanelContainer" unique_id=1945403409]
+layout_mode = 2
+
+[node name="prev_roll_header_Label" type="Label" parent="left_bottom_tools_VBoxContainer/previous_roll_PanelContainer/VBoxContainer" unique_id=932750715]
+layout_mode = 2
+text = "Previous Roll:"
+
+[node name="prev_roll_base_Label" type="Label" parent="left_bottom_tools_VBoxContainer/previous_roll_PanelContainer/VBoxContainer" unique_id=1749024828]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Base: -"
+
+[node name="prev_roll_crit_Label" type="Label" parent="left_bottom_tools_VBoxContainer/previous_roll_PanelContainer/VBoxContainer" unique_id=768757073]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Crit: -"
+
+[node name="prev_roll_def_Label" type="Label" parent="left_bottom_tools_VBoxContainer/previous_roll_PanelContainer/VBoxContainer" unique_id=1711354273]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Def: -"
+
+[node name="char_info_gui" parent="." unique_id=255234679 instance=ExtResource("2_char_card")]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = -175.0
+offset_right = 380.0
+offset_bottom = -10.0
+grow_vertical = 0
+
+[node name="top_right_VBoxContainer" type="VBoxContainer" parent="." unique_id=381942263]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -200.0
+offset_top = 10.0
+offset_right = -10.0
+offset_bottom = 140.0
+grow_horizontal = 0
+mouse_filter = 2
+
+[node name="turn_info_PanelContainer" type="PanelContainer" parent="top_right_VBoxContainer" unique_id=156709027]
+layout_mode = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="top_right_VBoxContainer/turn_info_PanelContainer" unique_id=410006738]
+layout_mode = 2
+
+[node name="HBoxContainer" type="HBoxContainer" parent="top_right_VBoxContainer/turn_info_PanelContainer/VBoxContainer" unique_id=1805891070]
+layout_mode = 2
+
+[node name="day_night_TextureRect" type="TextureRect" parent="top_right_VBoxContainer/turn_info_PanelContainer/VBoxContainer/HBoxContainer" unique_id=2128275609]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+texture = ExtResource("3_sun")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="round_Label" type="Label" parent="top_right_VBoxContainer/turn_info_PanelContainer/VBoxContainer/HBoxContainer" unique_id=1152486924]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Turn: 1 (Day)"
+
+[node name="ap_Label" type="Label" parent="top_right_VBoxContainer/turn_info_PanelContainer/VBoxContainer" unique_id=616386200]
+unique_name_in_owner = true
+layout_mode = 2
+text = "AP: 0"
+
+[node name="active_turn_Label" type="Label" parent="top_right_VBoxContainer/turn_info_PanelContainer/VBoxContainer" unique_id=237500715]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Active: -"
+
+[node name="state_Label" type="Label" parent="top_right_VBoxContainer/turn_info_PanelContainer/VBoxContainer" unique_id=912812129]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Waiting_for_action"
+
+[node name="teams_Button" type="Button" parent="top_right_VBoxContainer" unique_id=1730079324]
+layout_mode = 2
+text = "Teams"
+
+[node name="command_spells_TextureButton" type="TextureButton" parent="top_right_VBoxContainer" unique_id=752556560]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+size_flags_horizontal = 4
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="command_spells_fallback_Label" type="Label" parent="top_right_VBoxContainer/command_spells_TextureButton" unique_id=257750197]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "CS: 3"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="players_buttons_VBoxContainer" type="VBoxContainer" parent="top_right_VBoxContainer" unique_id=1246741670]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="servant_info_PanelContainer" type="PanelContainer" parent="." unique_id=1833052720]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -300.0
+offset_top = -200.0
+offset_right = 300.0
+offset_bottom = 200.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="servant_info_PanelContainer" unique_id=1967574671]
+layout_mode = 2
+
+[node name="HBoxContainer" type="HBoxContainer" parent="servant_info_PanelContainer/VBoxContainer" unique_id=1295352698]
+layout_mode = 2
+
+[node name="inspector_portrait_TextureRect" type="TextureRect" parent="servant_info_PanelContainer/VBoxContainer/HBoxContainer" unique_id=1686812296]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(140, 140)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="inspector_stats_TextEdit" type="TextEdit" parent="servant_info_PanelContainer/VBoxContainer/HBoxContainer" unique_id=219196093]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 150)
+layout_mode = 2
+size_flags_horizontal = 3
+editable = false
+
+[node name="inspector_details_TextEdit" type="TextEdit" parent="servant_info_PanelContainer/VBoxContainer" unique_id=974572961]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+editable = false
+wrap_mode = 1
+
+[node name="inspector_buttons_HBoxContainer" type="HBoxContainer" parent="servant_info_PanelContainer/VBoxContainer" unique_id=1835083973]
+layout_mode = 2
+
+[node name="show_buffs_advanced_CheckButton" type="CheckButton" parent="servant_info_PanelContainer/VBoxContainer/inspector_buttons_HBoxContainer" unique_id=1180743726]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Advanced buffs"
+
+[node name="inspector_close_Button" type="Button" parent="servant_info_PanelContainer/VBoxContainer/inspector_buttons_HBoxContainer" unique_id=811999011]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Close"
+
+[node name="battle_log_PanelContainer" type="PanelContainer" parent="." unique_id=821786707]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -450.0
+offset_top = -200.0
+offset_right = -100.0
+offset_bottom = -10.0
+grow_horizontal = 0
+grow_vertical = 0
+
+[node name="battle_log_TextEdit" type="TextEdit" parent="battle_log_PanelContainer" unique_id=222230728]
+unique_name_in_owner = true
+layout_mode = 2
+editable = false
+wrap_mode = 1
+
+[connection signal="pressed" from="left_bottom_tools_VBoxContainer/flip_sprite_Button" to="." method="_on_flip_sprite_button_pressed"]
+[connection signal="pressed" from="top_right_VBoxContainer/teams_Button" to="." method="_on_teams_button_pressed"]
+[connection signal="pressed" from="top_right_VBoxContainer/command_spells_TextureButton" to="." method="_on_command_spells_button_pressed"]
+[connection signal="toggled" from="servant_info_PanelContainer/VBoxContainer/inspector_buttons_HBoxContainer/show_buffs_advanced_CheckButton" to="." method="_on_show_buffs_advanced_check_button_toggled"]
+[connection signal="pressed" from="servant_info_PanelContainer/VBoxContainer/inspector_buttons_HBoxContainer/inspector_close_Button" to="." method="_on_inspector_close_button_pressed"]

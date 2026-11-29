@@ -51,5 +51,4 @@ text = ">"
 
 [connection signal="pressed" from="_Button_4" to="." method="_on_left_button_pressed"]
 [connection signal="tab_changed" from="_VBoxContainer_5/ascensions_TabCont" to="." method="_on_ascensions_tab_cont_tab_changed"]
-[connection signal="pressed" from="_VBoxContainer_5/Button" to="." method="_on_button_pressed"]
 [connection signal="pressed" from="_Button_8" to="." method="_on_right_button_pressed"]

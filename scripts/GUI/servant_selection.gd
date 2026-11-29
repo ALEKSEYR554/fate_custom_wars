@@ -25,6 +25,7 @@ func _ready():
 	_update_character_display()
 
 func _update_character_display():
+	if characters_without_summons.is_empty(): return
 	var character = characters_without_summons[current_character_index]
 	#print_debug("character=", character)
 	
@@ -111,7 +112,8 @@ func _update_costume_tab():
 		if current_tab is TabContainer:
 			current_tab.current_tab = current_costume_index
 
-func get_current_servant() ->Dictionary:
+func get_current_servant() -> Dictionary:
+	if characters_without_summons.is_empty(): return {}
 	var char_name = characters_without_summons[current_character_index]["Name"]
 	return {
 		"name": char_name,
@@ -120,12 +122,14 @@ func get_current_servant() ->Dictionary:
 	}
 
 func _on_left_button_pressed():
+	if characters_without_summons.is_empty(): return
 	current_character_index = (current_character_index - 1 + characters_without_summons.size()) % characters_without_summons.size()
 	current_ascension_index = 0
 	current_costume_index = 0
 	_update_character_display()
 
 func _on_right_button_pressed():
+	if characters_without_summons.is_empty(): return
 	current_character_index = (current_character_index + 1) % characters_without_summons.size()
 	current_ascension_index = 0
 	current_costume_index = 0
