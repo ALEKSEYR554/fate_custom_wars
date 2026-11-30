@@ -1,0 +1,581 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/GUI/servant_creator.gd" id="1_creator"]
+
+[node name="Servant_creator" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_creator")
+
+[node name="MarginContainer" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 15
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 95
+
+[node name="MainVBox" type="VBoxContainer" parent="MarginContainer"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="TopBarHBox" type="HBoxContainer" parent="MarginContainer/MainVBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="existing_Label" type="Label" parent="MarginContainer/MainVBox/TopBarHBox"]
+layout_mode = 2
+text = "CREATOR_LOAD_EXISTING"
+
+[node name="existing_servants_OptionButton" type="OptionButton" parent="MarginContainer/MainVBox/TopBarHBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(190, 0)
+layout_mode = 2
+
+[node name="load_existing_Button" type="Button" parent="MarginContainer/MainVBox/TopBarHBox"]
+layout_mode = 2
+text = "CREATOR_LOAD_BTN"
+
+[node name="folder_Label" type="Label" parent="MarginContainer/MainVBox/TopBarHBox"]
+layout_mode = 2
+text = "CREATOR_FOLDER_LABEL"
+
+[node name="folder_name_LineEdit" type="LineEdit" parent="MarginContainer/MainVBox/TopBarHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "nobunaga_berserker"
+
+[node name="save_servant_Button" type="Button" parent="MarginContainer/MainVBox/TopBarHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "CREATOR_SAVE_BTN"
+
+[node name="creator_TabContainer" type="TabContainer" parent="MarginContainer/MainVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+current_tab = 0
+
+[node name="AtlasImportTab" type="VBoxContainer" parent="MarginContainer/MainVBox/creator_TabContainer"]
+layout_mode = 2
+theme_override_constants/separation = 8
+metadata/_tab_index = 0
+
+[node name="SearchHBox" type="HBoxContainer" parent="MarginContainer/MainVBox/creator_TabContainer/AtlasImportTab"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="region_OptionButton" type="OptionButton" parent="MarginContainer/MainVBox/creator_TabContainer/AtlasImportTab/SearchHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="atlas_query_LineEdit" type="LineEdit" parent="MarginContainer/MainVBox/creator_TabContainer/AtlasImportTab/SearchHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "CREATOR_ATLAS_PLACEHOLDER"
+
+[node name="atlas_search_Button" type="Button" parent="MarginContainer/MainVBox/creator_TabContainer/AtlasImportTab/SearchHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "CREATOR_ATLAS_SEARCH"
+
+[node name="atlas_fetch_id_Button" type="Button" parent="MarginContainer/MainVBox/creator_TabContainer/AtlasImportTab/SearchHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "CREATOR_ATLAS_FETCH_ID"
+
+[node name="atlas_results_ItemList" type="ItemList" parent="MarginContainer/MainVBox/creator_TabContainer/AtlasImportTab"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="AtlasActionsHBox" type="HBoxContainer" parent="MarginContainer/MainVBox/creator_TabContainer/AtlasImportTab"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="atlas_import_selected_Button" type="Button" parent="MarginContainer/MainVBox/creator_TabContainer/AtlasImportTab/AtlasActionsHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+disabled = true
+text = "CREATOR_ATLAS_IMPORT"
+
+[node name="atlas_status_Label" type="Label" parent="MarginContainer/MainVBox/creator_TabContainer/AtlasImportTab/AtlasActionsHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = ""
+
+[node name="atlas_notes_TextEdit" type="TextEdit" parent="MarginContainer/MainVBox/creator_TabContainer/AtlasImportTab"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 90)
+layout_mode = 2
+editable = false
+wrap_mode = 1
+placeholder_text = "Import log / unmapped FGO effects will appear here..."
+
+[node name="ProfileStatsTab" type="ScrollContainer" parent="MarginContainer/MainVBox/creator_TabContainer"]
+visible = false
+layout_mode = 2
+metadata/_tab_index = 1
+
+[node name="StatsVBox" type="VBoxContainer" parent="MarginContainer/MainVBox/creator_TabContainer/ProfileStatsTab"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="Row1" type="HBoxContainer" parent="MarginContainer/MainVBox/creator_TabContainer/ProfileStatsTab/StatsVBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="class_Label" type="Label" parent="MarginContainer/MainVBox/creator_TabContainer/ProfileStatsTab/StatsVBox/Row1"]
+layout_mode = 2
+text = "Class:"
+
+[node name="class_OptionButton" type="OptionButton" parent="MarginContainer/MainVBox/creator_TabContainer/ProfileStatsTab/StatsVBox/Row1"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="attr_Label" type="Label" parent="MarginContainer/MainVBox/creator_TabContainer/ProfileStatsTab/StatsVBox/Row1"]
+layout_mode = 2
+text = "Attribute:"
+
+[node name="attribute_OptionButton" type="OptionButton" parent="MarginContainer/MainVBox/creator_TabContainer/ProfileStatsTab/StatsVBox/Row1"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="gender_Label" type="Label" parent="MarginContainer/MainVBox/creator_TabContainer/ProfileStatsTab/StatsVBox/Row1"]
+layout_mode = 2
+text = "Gender:"
+
+[node name="gender_OptionButton" type="OptionButton" parent="MarginContainer/MainVBox/creator_TabContainer/ProfileStatsTab/StatsVBox/Row1"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Row2" type="HBoxContainer" parent="MarginContainer/MainVBox/creator_TabContainer/ProfileStatsTab/StatsVBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="ideology_Label" type="Label" parent="MarginContainer/MainVBox/creator_TabContainer/ProfileStatsTab/StatsVBox/Row2"]
+layout_mode = 2
+text = "Ideology:"
+
+[node name="ideology_1_OptionButton" type="OptionButton" parent="MarginContainer/MainVBox/creator_TabContainer/ProfileStatsTab/StatsVBox/Row2"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="ideology_2_OptionButton" type="OptionButton" parent="MarginContainer/MainVBox/creator_TabContainer/ProfileStatsTab/StatsVBox/Row2"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="can_magic_CheckBox" type="CheckBox" parent="MarginContainer/MainVBox/creator_TabContainer/ProfileStatsTab/StatsVBox/Row2"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Can Magic Attack"
+
+[node name="RanksHBox" type="HBoxContainer" parent="MarginContainer/MainVBox/creator_TabContainer/ProfileStatsTab/StatsVBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="str_Label" type="Label" parent="MarginContainer/MainVBox/creator_TabContainer/ProfileStatsTab/StatsVBox/RanksHBox"]
+layout_mode = 2
+text = "STR:"
+
+[node name="str_OptionButton" type="OptionButton" parent="MarginContainer/MainVBox/creator_TabContainer/ProfileStatsTab/StatsVBox/RanksHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="end_Label" type="Label" parent="MarginContainer/MainVBox/creator_TabContainer/ProfileStatsTab/StatsVBox/RanksHBox"]
+layout_mode = 2
+text = "END:"
+
+[node name="end_OptionButton" type="OptionButton" parent="MarginContainer/MainVBox/creator_TabContainer/ProfileStatsTab/StatsVBox/RanksHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="agi_Label" type="Label" parent="MarginContainer/MainVBox/creator_TabContainer/ProfileStatsTab/StatsVBox/RanksHBox"]
+layout_mode = 2
+text = "AGI:"
+
+[node name="agi_OptionButton" type="OptionButton" parent="MarginContainer/MainVBox/creator_TabContainer/ProfileStatsTab/StatsVBox/RanksHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="mag_Label" type="Label" parent="MarginContainer/MainVBox/creator_TabContainer/ProfileStatsTab/StatsVBox/RanksHBox"]
+layout_mode = 2
+text = "MAG:"
+
+[node name="mag_OptionButton" type="OptionButton" parent="MarginContainer/MainVBox/creator_TabContainer/ProfileStatsTab/StatsVBox/RanksHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="lck_Label" type="Label" parent="MarginContainer/MainVBox/creator_TabContainer/ProfileStatsTab/StatsVBox/RanksHBox"]
+layout_mode = 2
+text = "LCK:"
+
+[node name="lck_OptionButton" type="OptionButton" parent="MarginContainer/MainVBox/creator_TabContainer/ProfileStatsTab/StatsVBox/RanksHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="resolved_preview_Label" type="Label" parent="MarginContainer/MainVBox/creator_TabContainer/ProfileStatsTab/StatsVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Resolved stats preview"
+
+[node name="traits_Label" type="Label" parent="MarginContainer/MainVBox/creator_TabContainer/ProfileStatsTab/StatsVBox"]
+layout_mode = 2
+text = "Traits (comma-separated):"
+
+[node name="traits_LineEdit" type="LineEdit" parent="MarginContainer/MainVBox/creator_TabContainer/ProfileStatsTab/StatsVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+placeholder_text = "Humanoid, Servant, Divinity, Weak to Enuma Elish"
+
+[node name="SkillsTab" type="VBoxContainer" parent="MarginContainer/MainVBox/creator_TabContainer"]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 8
+metadata/_tab_index = 2
+
+[node name="SkillSlotHBox" type="HBoxContainer" parent="MarginContainer/MainVBox/creator_TabContainer/SkillsTab"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="skill_slot_OptionButton" type="OptionButton" parent="MarginContainer/MainVBox/creator_TabContainer/SkillsTab/SkillSlotHBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(180, 0)
+layout_mode = 2
+
+[node name="add_class_skill_Button" type="Button" parent="MarginContainer/MainVBox/creator_TabContainer/SkillsTab/SkillSlotHBox"]
+layout_mode = 2
+text = "+ Class Skill"
+
+[node name="skill_rank_Label" type="Label" parent="MarginContainer/MainVBox/creator_TabContainer/SkillsTab/SkillSlotHBox"]
+layout_mode = 2
+text = "Rank:"
+
+[node name="skill_rank_LineEdit" type="LineEdit" parent="MarginContainer/MainVBox/creator_TabContainer/SkillsTab/SkillSlotHBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(70, 0)
+layout_mode = 2
+text = "A"
+
+[node name="skill_cd_Label" type="Label" parent="MarginContainer/MainVBox/creator_TabContainer/SkillsTab/SkillSlotHBox"]
+layout_mode = 2
+text = "CD:"
+
+[node name="skill_cd_SpinBox" type="SpinBox" parent="MarginContainer/MainVBox/creator_TabContainer/SkillsTab/SkillSlotHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+max_value = 30.0
+value = 7.0
+
+[node name="skill_once_CheckBox" type="CheckBox" parent="MarginContainer/MainVBox/creator_TabContainer/SkillsTab/SkillSlotHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "1/game (NAN)"
+
+[node name="skill_consume_ap_CheckBox" type="CheckBox" parent="MarginContainer/MainVBox/creator_TabContainer/SkillsTab/SkillSlotHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+button_pressed = true
+text = "Costs 1 AP"
+
+[node name="SkillDescHBox" type="HBoxContainer" parent="MarginContainer/MainVBox/creator_TabContainer/SkillsTab"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="skill_desc_ru_TextEdit" type="TextEdit" parent="MarginContainer/MainVBox/creator_TabContainer/SkillsTab/SkillDescHBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+size_flags_horizontal = 3
+wrap_mode = 1
+placeholder_text = "Описание навыка (RU)"
+
+[node name="skill_desc_en_TextEdit" type="TextEdit" parent="MarginContainer/MainVBox/creator_TabContainer/SkillsTab/SkillDescHBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+size_flags_horizontal = 3
+wrap_mode = 1
+placeholder_text = "Skill description (EN)"
+
+[node name="BuffBuilderHBox" type="HBoxContainer" parent="MarginContainer/MainVBox/creator_TabContainer/SkillsTab"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="buff_name_OptionButton" type="OptionButton" parent="MarginContainer/MainVBox/creator_TabContainer/SkillsTab/BuffBuilderHBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+
+[node name="buff_cast_OptionButton" type="OptionButton" parent="MarginContainer/MainVBox/creator_TabContainer/SkillsTab/BuffBuilderHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="pwr_Label" type="Label" parent="MarginContainer/MainVBox/creator_TabContainer/SkillsTab/BuffBuilderHBox"]
+layout_mode = 2
+text = "Pwr:"
+
+[node name="buff_power_SpinBox" type="SpinBox" parent="MarginContainer/MainVBox/creator_TabContainer/SkillsTab/BuffBuilderHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+max_value = 99.0
+value = 2.0
+
+[node name="dur_Label" type="Label" parent="MarginContainer/MainVBox/creator_TabContainer/SkillsTab/BuffBuilderHBox"]
+layout_mode = 2
+text = "Dur:"
+
+[node name="buff_duration_SpinBox" type="SpinBox" parent="MarginContainer/MainVBox/creator_TabContainer/SkillsTab/BuffBuilderHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+max_value = 20.0
+step = 0.5
+value = 3.0
+
+[node name="buff_extra_LineEdit" type="LineEdit" parent="MarginContainer/MainVBox/creator_TabContainer/SkillsTab/BuffBuilderHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "Trait / Field (e.g. Burning)"
+
+[node name="buff_cond_OptionButton" type="OptionButton" parent="MarginContainer/MainVBox/creator_TabContainer/SkillsTab/BuffBuilderHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="add_buff_Button" type="Button" parent="MarginContainer/MainVBox/creator_TabContainer/SkillsTab/BuffBuilderHBox"]
+layout_mode = 2
+text = "+ Buff"
+
+[node name="remove_buff_Button" type="Button" parent="MarginContainer/MainVBox/creator_TabContainer/SkillsTab/BuffBuilderHBox"]
+layout_mode = 2
+text = "- Buff"
+
+[node name="skill_buffs_ItemList" type="ItemList" parent="MarginContainer/MainVBox/creator_TabContainer/SkillsTab"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="PhantasmsTab" type="VBoxContainer" parent="MarginContainer/MainVBox/creator_TabContainer"]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 8
+metadata/_tab_index = 3
+
+[node name="NPSelectHBox" type="HBoxContainer" parent="MarginContainer/MainVBox/creator_TabContainer/PhantasmsTab"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="np_select_OptionButton" type="OptionButton" parent="MarginContainer/MainVBox/creator_TabContainer/PhantasmsTab/NPSelectHBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(220, 0)
+layout_mode = 2
+
+[node name="np_name_LineEdit" type="LineEdit" parent="MarginContainer/MainVBox/creator_TabContainer/PhantasmsTab/NPSelectHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "Noble Phantasm name"
+
+[node name="add_np_Button" type="Button" parent="MarginContainer/MainVBox/creator_TabContainer/PhantasmsTab/NPSelectHBox"]
+layout_mode = 2
+text = "+ NP"
+
+[node name="del_np_Button" type="Button" parent="MarginContainer/MainVBox/creator_TabContainer/PhantasmsTab/NPSelectHBox"]
+layout_mode = 2
+text = "- NP"
+
+[node name="NPParamsHBox" type="HBoxContainer" parent="MarginContainer/MainVBox/creator_TabContainer/PhantasmsTab"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="np_type_OptionButton" type="OptionButton" parent="MarginContainer/MainVBox/creator_TabContainer/PhantasmsTab/NPParamsHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="np_rng_Label" type="Label" parent="MarginContainer/MainVBox/creator_TabContainer/PhantasmsTab/NPParamsHBox"]
+layout_mode = 2
+text = "Rng:"
+
+[node name="np_range_SpinBox" type="SpinBox" parent="MarginContainer/MainVBox/creator_TabContainer/PhantasmsTab/NPParamsHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+max_value = 999.0
+value = 3.0
+
+[node name="np_dmg_Label" type="Label" parent="MarginContainer/MainVBox/creator_TabContainer/PhantasmsTab/NPParamsHBox"]
+layout_mode = 2
+text = "Dmg:"
+
+[node name="np_dmg_def_SpinBox" type="SpinBox" parent="MarginContainer/MainVBox/creator_TabContainer/PhantasmsTab/NPParamsHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+max_value = 50.0
+value = 7.0
+
+[node name="np_oc_Label" type="Label" parent="MarginContainer/MainVBox/creator_TabContainer/PhantasmsTab/NPParamsHBox"]
+layout_mode = 2
+text = "OC Dmg:"
+
+[node name="np_dmg_oc_SpinBox" type="SpinBox" parent="MarginContainer/MainVBox/creator_TabContainer/PhantasmsTab/NPParamsHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+max_value = 99.0
+value = 14.0
+
+[node name="np_cost_Label" type="Label" parent="MarginContainer/MainVBox/creator_TabContainer/PhantasmsTab/NPParamsHBox"]
+layout_mode = 2
+text = "Cost:"
+
+[node name="np_cost_def_SpinBox" type="SpinBox" parent="MarginContainer/MainVBox/creator_TabContainer/PhantasmsTab/NPParamsHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+max_value = 12.0
+value = 6.0
+
+[node name="NPPierceHBox" type="HBoxContainer" parent="MarginContainer/MainVBox/creator_TabContainer/PhantasmsTab"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="np_ig_def_CheckBox" type="CheckBox" parent="MarginContainer/MainVBox/creator_TabContainer/PhantasmsTab/NPPierceHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Ignore Defence"
+
+[node name="np_ig_buffs_CheckBox" type="CheckBox" parent="MarginContainer/MainVBox/creator_TabContainer/PhantasmsTab/NPPierceHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Ignore DEF Buffs"
+
+[node name="np_ig_inv_CheckBox" type="CheckBox" parent="MarginContainer/MainVBox/creator_TabContainer/PhantasmsTab/NPPierceHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Ignore Invincible"
+
+[node name="np_ig_ap_CheckBox" type="CheckBox" parent="MarginContainer/MainVBox/creator_TabContainer/PhantasmsTab/NPPierceHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Ignore Anti-Purge (T5)"
+
+[node name="np_ig_evade_CheckBox" type="CheckBox" parent="MarginContainer/MainVBox/creator_TabContainer/PhantasmsTab/NPPierceHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Ignore Evade"
+
+[node name="NPDescHBox" type="HBoxContainer" parent="MarginContainer/MainVBox/creator_TabContainer/PhantasmsTab"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="np_desc_ru_TextEdit" type="TextEdit" parent="MarginContainer/MainVBox/creator_TabContainer/PhantasmsTab/NPDescHBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 70)
+layout_mode = 2
+size_flags_horizontal = 3
+wrap_mode = 1
+placeholder_text = "Описание НФ (RU)"
+
+[node name="np_desc_en_TextEdit" type="TextEdit" parent="MarginContainer/MainVBox/creator_TabContainer/PhantasmsTab/NPDescHBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 70)
+layout_mode = 2
+size_flags_horizontal = 3
+wrap_mode = 1
+placeholder_text = "NP Description (EN)"
+
+[node name="np_effects_ItemList" type="ItemList" parent="MarginContainer/MainVBox/creator_TabContainer/PhantasmsTab"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="NPFieldHBox" type="HBoxContainer" parent="MarginContainer/MainVBox/creator_TabContainer/PhantasmsTab"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="np_add_field_LineEdit" type="LineEdit" parent="MarginContainer/MainVBox/creator_TabContainer/PhantasmsTab/NPFieldHBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(180, 0)
+layout_mode = 2
+placeholder_text = "Field name (e.g. Burning)"
+
+[node name="np_add_field_Button" type="Button" parent="MarginContainer/MainVBox/creator_TabContainer/PhantasmsTab/NPFieldHBox"]
+layout_mode = 2
+text = "+ Field Change (3t)"
+
+[node name="np_clear_after_Button" type="Button" parent="MarginContainer/MainVBox/creator_TabContainer/PhantasmsTab/NPFieldHBox"]
+layout_mode = 2
+text = "Clear NP Effects"
+
+[node name="SpriteToolsTab" type="VBoxContainer" parent="MarginContainer/MainVBox/creator_TabContainer"]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 10
+metadata/_tab_index = 4
+
+[node name="sprite_stats_Label" type="Label" parent="MarginContainer/MainVBox/creator_TabContainer/SpriteToolsTab"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Sprite memory stats"
+
+[node name="generate_1024_Button" type="Button" parent="MarginContainer/MainVBox/creator_TabContainer/SpriteToolsTab"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 0
+text = "CREATOR_GEN_1024_BTN"
+
+[node name="sprite_tools_ProgressBar" type="ProgressBar" parent="MarginContainer/MainVBox/creator_TabContainer/SpriteToolsTab"]
+unique_name_in_owner = true
+layout_mode = 2
+max_value = 100.0
+
+[node name="sprite_tools_log_TextEdit" type="TextEdit" parent="MarginContainer/MainVBox/creator_TabContainer/SpriteToolsTab"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 80)
+layout_mode = 2
+editable = false
+wrap_mode = 1
+
+[node name="preview_gd_Label" type="Label" parent="MarginContainer/MainVBox/creator_TabContainer/SpriteToolsTab"]
+layout_mode = 2
+text = "Generated GDScript preview:"
+
+[node name="gdscript_preview_TextEdit" type="TextEdit" parent="MarginContainer/MainVBox/creator_TabContainer/SpriteToolsTab"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+editable = false
+
+[node name="status_footer_Label" type="Label" parent="MarginContainer/MainVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = ""
+
+[node name="http_request" type="HTTPRequest" parent="."]
+unique_name_in_owner = true
+
+[connection signal="pressed" from="MarginContainer/MainVBox/TopBarHBox/load_existing_Button" to="." method="_on_load_existing_button_pressed"]
+[connection signal="pressed" from="MarginContainer/MainVBox/TopBarHBox/save_servant_Button" to="." method="_on_save_servant_button_pressed"]
+[connection signal="pressed" from="MarginContainer/MainVBox/creator_TabContainer/AtlasImportTab/SearchHBox/atlas_search_Button" to="." method="_on_atlas_search_button_pressed"]
+[connection signal="pressed" from="MarginContainer/MainVBox/creator_TabContainer/AtlasImportTab/SearchHBox/atlas_fetch_id_Button" to="." method="_on_atlas_fetch_id_button_pressed"]
+[connection signal="item_selected" from="MarginContainer/MainVBox/creator_TabContainer/AtlasImportTab/atlas_results_ItemList" to="." method="_on_atlas_results_item_selected"]
+[connection signal="pressed" from="MarginContainer/MainVBox/creator_TabContainer/AtlasImportTab/AtlasActionsHBox/atlas_import_selected_Button" to="." method="_on_atlas_import_selected_button_pressed"]
+[connection signal="item_selected" from="MarginContainer/MainVBox/creator_TabContainer/SkillsTab/SkillSlotHBox/skill_slot_OptionButton" to="." method="_on_skill_slot_selected"]
+[connection signal="pressed" from="MarginContainer/MainVBox/creator_TabContainer/SkillsTab/SkillSlotHBox/add_class_skill_Button" to="." method="_on_add_class_skill_button_pressed"]
+[connection signal="pressed" from="MarginContainer/MainVBox/creator_TabContainer/SkillsTab/BuffBuilderHBox/add_buff_Button" to="." method="_on_add_buff_button_pressed"]
+[connection signal="pressed" from="MarginContainer/MainVBox/creator_TabContainer/SkillsTab/BuffBuilderHBox/remove_buff_Button" to="." method="_on_remove_buff_button_pressed"]
+[connection signal="item_selected" from="MarginContainer/MainVBox/creator_TabContainer/PhantasmsTab/NPSelectHBox/np_select_OptionButton" to="." method="_on_np_selected"]
+[connection signal="pressed" from="MarginContainer/MainVBox/creator_TabContainer/PhantasmsTab/NPSelectHBox/add_np_Button" to="." method="_on_add_np_button_pressed"]
+[connection signal="pressed" from="MarginContainer/MainVBox/creator_TabContainer/PhantasmsTab/NPSelectHBox/del_np_Button" to="." method="_on_del_np_button_pressed"]
+[connection signal="pressed" from="MarginContainer/MainVBox/creator_TabContainer/PhantasmsTab/NPFieldHBox/np_add_field_Button" to="." method="_on_np_add_field_button_pressed"]
+[connection signal="pressed" from="MarginContainer/MainVBox/creator_TabContainer/PhantasmsTab/NPFieldHBox/np_clear_after_Button" to="." method="_on_np_clear_after_button_pressed"]
+[connection signal="pressed" from="MarginContainer/MainVBox/creator_TabContainer/SpriteToolsTab/generate_1024_Button" to="." method="_on_generate_1024_button_pressed"]

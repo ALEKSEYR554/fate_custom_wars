@@ -220,16 +220,88 @@ func preload_all_servant_sprites() -> void:
 	preload_sprites_to_memory()
 
 func preload_sprites_to_memory() -> void:
+	preload_sprites_to_memory_async()
+
+func preload_sprites_to_memory_async(progress_cb: Callable = Callable()) -> void:
 	local_path_to_servant_sprite.clear()
 	if choosen_store_type == Servants_store_type.Disk:
 		return
 	var max_dim: int = SPRITE_COMPRESSED_MAX_DIM if choosen_store_type == Servants_store_type.Memory_Compressed else 0
+	var all_paths: Array[String] = []
 	for ch in characters:
 		for asc in ch.get("ascensions", []):
 			for local_path in asc:
-				var img: Image = _load_image_from_disk(local_path, max_dim)
-				if img != null:
-					local_path_to_servant_sprite[local_path] = img
+				all_paths.append(str(local_path))
+				
+	var total: int = all_paths.size()
+	for i in range(total):
+		var local_path: String = all_paths[i]
+		var img: Image = _load_image_from_disk(local_path, max_dim)
+		if img != null:
+			local_path_to_servant_sprite[local_path] = img
+		if progress_cb.is_valid():
+			progress_cb.call(i + 1, total, local_path)
+		# Отдаём кадр движку, чтобы GUI не фризился
+		if i % 2 == 1:
+			await get_tree().process_frame
+
+func generate_1024_variants_for_all_sprites_async(progress_cb: Callable = Callable()) -> Dictionary:
+	var all_paths: Array[String] = []
+	for ch in characters:
+		for asc in ch.get("ascensions", []):
+			for local_path in asc:
+				all_paths.append(str(local_path))
+				
+	var generated: int = 0
+	var skipped_small: int = 0
+	var skipped_exists: int = 0
+	var failed: int = 0
+	var total: int = all_paths.size()
+	
+	for i in range(total):
+		var local_path: String = all_paths[i]
+		var src_full: String = Globals.servants_folder + local_path
+		var src_disk: String = ProjectSettings.globalize_path(src_full) if src_full.begins_with("res://") else src_full
+		var dst_local: String = get_1024_local_path(local_path)
+		var dst_full: String = Globals.servants_folder + dst_local
+		var dst_disk: String = ProjectSettings.globalize_path(dst_full) if dst_full.begins_with("res://") else dst_full
+		
+		var dims: Vector2i = _read_png_dimensions(src_disk)
+		if dims.x <= 0 or dims.y <= 0:
+			failed += 1
+		elif max(dims.x, dims.y) <= SPRITE_COMPRESSED_MAX_DIM:
+			# Маленькие спрайты НИКОГДА не увеличиваем
+			skipped_small += 1
+		elif FileAccess.file_exists(dst_disk):
+			skipped_exists += 1
+		else:
+			var img: Image = Image.load_from_file(src_disk)
+			if img != null:
+				var ratio: float = float(SPRITE_COMPRESSED_MAX_DIM) / float(max(img.get_width(), img.get_height()))
+				img.resize(
+					max(1, int(round(img.get_width() * ratio))),
+					max(1, int(round(img.get_height() * ratio))),
+					Image.INTERPOLATE_LANCZOS
+				)
+				if img.save_png(dst_disk) == OK:
+					generated += 1
+				else:
+					failed += 1
+			else:
+				failed += 1
+				
+		if progress_cb.is_valid():
+			progress_cb.call(i + 1, total, local_path)
+		await get_tree().process_frame
+		
+	return {
+		"total": total,
+		"generated": generated,
+		"skipped_small": skipped_small,
+		"skipped_exists": skipped_exists,
+		"failed": failed
+	}
+
 
 func optimize_servant_png_files_on_disk(max_dim: int = SPRITE_COMPRESSED_MAX_DIM) -> int:
 	var resized_count: int = 0
@@ -266,7 +338,7 @@ func apply_store_type(new_type: Servants_store_type, mark_confirmed: bool = true
 	if new_type == Servants_store_type.Disk:
 		local_path_to_servant_sprite.clear()
 	else:
-		preload_sprites_to_memory()
+		preload_sprites_to_memory_async()
 
 func get_servant_image(local_path: String) -> Image:
 	if choosen_store_type != Servants_store_type.Disk and local_path_to_servant_sprite.has(local_path):
@@ -284,8 +356,20 @@ func get_servant_texture(local_path: String) -> Texture2D:
 		return null
 	return ImageTexture.create_from_image(img)
 
+func get_1024_local_path(local_path: String) -> String:
+	return local_path.get_basename() + "_1024." + local_path.get_extension()
+
 func _load_image_from_disk(local_path: String, max_dim: int = 0) -> Image:
-	var full_path: String = Globals.servants_folder + local_path
+	# Если нужен 1024px и заранее сгенерированный *_1024.png уже есть — грузим его напрямую (0% CPU на ресайз!)
+	var target_local: String = local_path
+	var need_resize: bool = (max_dim > 0)
+	if max_dim == SPRITE_COMPRESSED_MAX_DIM:
+		var cached_1024_local: String = get_1024_local_path(local_path)
+		if _servant_file_exists(Globals.servants_folder + cached_1024_local):
+			target_local = cached_1024_local
+			need_resize = false
+			
+	var full_path: String = Globals.servants_folder + target_local
 	var img: Image = null
 	if full_path.begins_with("res://") and ResourceLoader.exists(full_path):
 		var res = ResourceLoader.load(full_path)
@@ -299,7 +383,7 @@ func _load_image_from_disk(local_path: String, max_dim: int = 0) -> Image:
 		return null
 	if img.is_compressed():
 		img.decompress()
-	if max_dim > 0:
+	if need_resize:
 		var largest: int = max(img.get_width(), img.get_height())
 		if largest > max_dim:
 			var ratio: float = float(max_dim) / float(largest)

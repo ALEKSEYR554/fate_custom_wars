@@ -238,5 +238,24 @@
 	"SETTINGS_STORAGE_LABEL": "Хранение спрайтов:",
 	"SETTINGS_STORAGE_MEMORY": "В ОЗУ (оригинал)",
 	"SETTINGS_STORAGE_MEMORY_COMPRESSED": "В ОЗУ (1024px)",
-	"SETTINGS_STORAGE_DISK": "С диска (по требованию)"
+	"SETTINGS_STORAGE_DISK": "С диска (по требованию)",
+	
+	"MAIN_MENU_CREATOR_BUTTON": "КОНСТРУКТОР СЛУГ",
+	"CREATOR_LOAD_EXISTING": "Готовый слуга:",
+	"CREATOR_LOAD_BTN": "Загрузить",
+	"CREATOR_FOLDER_LABEL": "Папка:",
+	"CREATOR_SAVE_BTN": "Сохранить .gd",
+	"CREATOR_TAB_ATLAS": "Импорт Atlas Academy",
+	"CREATOR_TAB_PROFILE": "Профиль и статы",
+	"CREATOR_TAB_SPRITES": "Спрайты (1024px)",
+	"CREATOR_ATLAS_PLACEHOLDER": "Имя слуги (напр. Artoria) или ID (напр. 37)",
+	"CREATOR_ATLAS_SEARCH": "Поиск",
+	"CREATOR_ATLAS_FETCH_ID": "По ID",
+	"CREATOR_ATLAS_IMPORT": "Импортировать",
+	"CREATOR_ATLAS_DOWNLOAD_SPRITES": "Скачать спрайты",
+	"CREATOR_GEN_1024_BTN": "Сгенерировать 1024px-вариации (без увеличения мелких)",
+	"CREATOR_SPRITE_STATS": "Всего спрайтов: {count} | Полный RAM: ~{mb_full} МБ | 1024px RAM: ~{mb_small} МБ",
+	
+	"CREATOR_TAB_SKILLS": "Навыки и баффы",
+	"CREATOR_TAB_NP": "Небесные Фантазмы"
 }

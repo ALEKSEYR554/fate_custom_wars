@@ -26,6 +26,8 @@ extends Node3D
 @onready var add_bot_button: Button = %add_bot_Button
 @onready var remove_bot_button: Button = %remove_bot_Button
 
+@onready var servant_creator: Control = %Servant_creator
+
 var _tex_datafound: Texture2D = null
 var _tex_datalost: Texture2D = null
 var _slot_nodes: Array[Control] = []
@@ -72,6 +74,7 @@ func _show_screen(screen_name: String) -> void:
 	connect_gui.visible = (screen_name == "connect")
 	settings_screen.visible = (screen_name == "settings")
 	back_button.visible = (screen_name != "start")
+	servant_creator.visible = (screen_name == "creator")
 
 func _on_host_button_pressed() -> void:
 	Globals.host_or_user = "host"
@@ -182,6 +185,13 @@ func hide_host_and_user_gui_and_show_main_gui() -> void:
 	host_gui.visible = false
 	settings_screen.visible = false
 	gui.visible = true
+	servant_creator.visible = false
+
+func _on_creator_button_pressed() -> void:
+	servant_creator.refresh_tab_titles()
+	servant_creator.refresh_existing_servants()
+	servant_creator.refresh_sprite_stats()
+	_show_screen("creator")
 
 @rpc("authority", "reliable", "call_local")
 func show_game_field() -> void:

@@ -5,6 +5,7 @@
 [ext_resource type="Texture2D" uid="uid://dxxp37djsqjly" path="res://images/logo.png" id="2_8ln24"]
 [ext_resource type="PackedScene" uid="uid://dtj8ra2qucsrd" path="res://scenes/host_scene_node_3d.tscn" id="2_fu7sn"]
 [ext_resource type="PackedScene" path="res://scenes/gui/settings_screen.tscn" id="3_settings"]
+[ext_resource type="PackedScene" path="res://scenes/gui/servant_creator.tscn" id="4_creator"]
 
 [node name="main_menu" type="Node3D" unique_id=807708361]
 script = ExtResource("1_bqqt6")
@@ -55,6 +56,11 @@ text = "MAIN_MENU_CONNECT_BUTTON"
 layout_mode = 2
 theme_override_font_sizes/font_size = 38
 text = "MAIN_MENU_SETTINGS_BUTTON"
+
+[node name="creator_Button" type="Button" parent="main_menu_gui/start_screen"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 38
+text = "MAIN_MENU_CREATOR_BUTTON"
 
 [node name="open_folder_Button" type="Button" parent="main_menu_gui/start_screen" unique_id=40870541]
 layout_mode = 2
@@ -386,6 +392,10 @@ text = "Player"
 placeholder_text = "LOBBY_NICKNAME_PLACEHOLDER"
 max_length = 20
 
+[node name="Servant_creator" parent="main_menu_gui" instance=ExtResource("4_creator")]
+unique_name_in_owner = true
+visible = false
+
 [node name="Settings_screen" parent="main_menu_gui" unique_id=1498885068 instance=ExtResource("3_settings")]
 unique_name_in_owner = true
 visible = false
@@ -425,3 +435,4 @@ unique_name_in_owner = true
 [connection signal="pressed" from="main_menu_gui/back_Button" to="." method="_on_back_button_pressed"]
 [connection signal="pressed" from="main_menu_gui/HOST_GUI/game_settings_VBoxContainer/add_bot_Button" to="." method="_on_add_bot_button_pressed"]
 [connection signal="pressed" from="main_menu_gui/HOST_GUI/game_settings_VBoxContainer/remove_bot_Button" to="." method="_on_remove_bot_button_pressed"]
+[connection signal="pressed" from="main_menu_gui/start_screen/creator_Button" to="." method="_on_creator_button_pressed"]

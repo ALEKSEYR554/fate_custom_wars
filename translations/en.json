@@ -238,5 +238,24 @@
 	"SETTINGS_STORAGE_LABEL": "Sprite storage:",
 	"SETTINGS_STORAGE_MEMORY": "Memory (Full)",
 	"SETTINGS_STORAGE_MEMORY_COMPRESSED": "Memory (1024px)",
-	"SETTINGS_STORAGE_DISK": "Disk (On demand)"
+	"SETTINGS_STORAGE_DISK": "Disk (On demand)",
+	
+	"MAIN_MENU_CREATOR_BUTTON": "SERVANT CREATOR",
+	"CREATOR_LOAD_EXISTING": "Existing:",
+	"CREATOR_LOAD_BTN": "Load",
+	"CREATOR_FOLDER_LABEL": "Folder:",
+	"CREATOR_SAVE_BTN": "Save .gd",
+	"CREATOR_TAB_ATLAS": "Atlas Academy Import",
+	"CREATOR_TAB_PROFILE": "Profile & Stats",
+	"CREATOR_TAB_SPRITES": "Sprites (1024px)",
+	"CREATOR_ATLAS_PLACEHOLDER": "Servant name (e.g. Artoria) or ID (e.g. 37)",
+	"CREATOR_ATLAS_SEARCH": "Search",
+	"CREATOR_ATLAS_FETCH_ID": "Fetch by ID",
+	"CREATOR_ATLAS_IMPORT": "Import Selected",
+	"CREATOR_ATLAS_DOWNLOAD_SPRITES": "Download Sprites",
+	"CREATOR_GEN_1024_BTN": "Generate 1024px variants for all sprites (no upscale)",
+	"CREATOR_SPRITE_STATS": "Total sprites: {count} | Full RAM: ~{mb_full} MB | 1024px RAM: ~{mb_small} MB",
+	
+	"CREATOR_TAB_SKILLS": "Skills & Buffs",
+	"CREATOR_TAB_NP": "Noble Phantasms"
 }
