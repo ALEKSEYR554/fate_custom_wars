@@ -257,5 +257,25 @@
 	"CREATOR_SPRITE_STATS": "Total sprites: {count} | Full RAM: ~{mb_full} MB | 1024px RAM: ~{mb_small} MB",
 	
 	"CREATOR_TAB_SKILLS": "Skills & Buffs",
-	"CREATOR_TAB_NP": "Noble Phantasms"
+	"CREATOR_TAB_NP": "Noble Phantasms",
+	
+	"MAIN_MENU_QUIT_BUTTON": "QUIT",
+	"LOBBY_COPY_ADDRESS": "Copy IP:Port",
+	"LOBBY_COPIED_ADDRESS": "Copied: {address}",
+	"LOBBY_UPNP_CHECK": "Auto port-forward (UPnP)",
+	"LOBBY_HOST_STARTED": "Server listening on port {port}",
+	"LOBBY_HOST_FAILED": "Failed to start server on port {port} (port in use)",
+	"LOBBY_UPNP_OK": "UPnP active: {address}",
+	"LOBBY_UPNP_FAILED": "UPnP unavailable (use Radmin VPN / LAN or forward UDP port manually)",
+	"CONNECTING_SCREEN_CANCELLED": "Connection cancelled",
+	"ERR_VERSION_MISMATCH": "Version mismatch! Host: v{server}, Yours: v{client}",
+	"ERR_NO_SERVANTS_TITLE": "No Servants Found",
+	"ERR_NO_SERVANTS_TEXT": "No servant folders were found in:\n{path}\nMake sure the 'servants' folder is placed next to the game executable.",
+	
+	"UI_RETURN_MENU": "Main Menu",
+	"UI_RETURN_MENU_CONFIRM": "Leave the current match and return to the main menu?",
+	"HUD_TAG_YOU": "[You]",
+	"HUD_TAG_ALLY": "[Ally]",
+	"HUD_TAG_ENEMY": "[Enemy]",
+	"HUD_TAG_NEUTRAL": "[Neutral]"
 }

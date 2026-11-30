@@ -27,7 +27,11 @@ func add_char_infos(char_info_array:Array):
 	char_info_selected=char_info_array[0]
 	for char_info:CharInfo in char_info_array:
 		var node = char_info.get_node()
-		var char_name = node.name if is_instance_valid(node) else "Unknown"
+		var char_name: String = node.name if is_instance_valid(node) else "Unknown"
+		var gui_parent = get_parent()
+		if gui_parent != null and "game_hud" in gui_parent and is_instance_valid(gui_parent.game_hud):
+			char_name = gui_parent.game_hud._format_char_display_name(char_info)
+		
 		var texture = char_info.get_texture()
 		
 		var char_info_vbox:VBoxContainer=VBoxContainer.new()

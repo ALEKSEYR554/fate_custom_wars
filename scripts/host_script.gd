@@ -14,18 +14,36 @@ const DISCONNECT_TIMEOUT = 120.0 # 2 минуты в секундах
 var disconnect_timers: Dictionary = {} 
 var active_dialogs: Dictionary = {}
 
+var _upnp: UPNP = null
+var _upnp_mapped_port: int = -1
+
 func _ready():
 	field = main_menu.game_field
 	gui = main_menu.gui
 	# Убедимся, что глобальный pu_id загружен (на случай если хост тоже играет)
 	Globals._load_or_generate_persistent_id()
 
-func start_host(port: int = PORT, host_nickname: String = "Host") -> bool:
-	var peer = ENetMultiplayerPeer.new()
-	var error = peer.create_server(port, MAX_PLAYERS)
+func _exit_tree() -> void:
+	if _upnp != null and _upnp_mapped_port > 0:
+		_upnp.delete_port_mapping(_upnp_mapped_port, "UDP")
+		_upnp = null
+		_upnp_mapped_port = -1
+
+func start_host(port: int = PORT, host_nickname: String = "Host", use_upnp: bool = false) -> int:
+	var peer := ENetMultiplayerPeer.new()
+	var chosen_port: int = port
+	var error: Error = peer.create_server(chosen_port, MAX_PLAYERS)
+	
+	# Если порт занят (в релизе) — пробуем до 5 свободных случайных портов
+	var retries: int = 0
+	while error != OK and not OS.has_feature("editor") and retries < 5:
+		chosen_port = randi_range(10000, 60000)
+		error = peer.create_server(chosen_port, MAX_PLAYERS)
+		retries += 1
+		
 	if error != OK:
-		print("Ошибка создания сервера: ", error)
-		return false
+		print("Ошибка создания сервера на порту ", chosen_port, ": ", error)
+		return -1
 		
 	multiplayer.multiplayer_peer = peer
 	if not multiplayer.peer_connected.is_connected(_on_peer_connected):
@@ -33,7 +51,7 @@ func start_host(port: int = PORT, host_nickname: String = "Host") -> bool:
 	if not multiplayer.peer_disconnected.is_connected(_on_peer_disconnected):
 		multiplayer.peer_disconnected.connect(_on_peer_disconnected)
 	
-	print("Сервер запущен на порту ", port)
+	print("Сервер запущен на порту ", chosen_port)
 	
 	Globals.self_nickname = host_nickname
 	var host_info := PeerInfo.new(1)
@@ -41,7 +59,34 @@ func start_host(port: int = PORT, host_nickname: String = "Host") -> bool:
 	host_info.action_points = 0
 	Globals.pu_id_player_info[Globals.self_pu_id] = host_info
 	Globals.peer_id_to_pu_id[1] = Globals.self_pu_id
-	return true
+	
+	if use_upnp:
+		WorkerThreadPool.add_task(_setup_upnp_worker.bind(chosen_port))
+	return chosen_port
+
+func _setup_upnp_worker(port: int) -> void:
+	var u := UPNP.new()
+	var disc: int = u.discover()
+	if disc != UPNP.UPNP_RESULT_SUCCESS or u.get_gateway() == null or not u.get_gateway().is_valid_gateway():
+		call_deferred("_on_upnp_result", false, "", port, null)
+		return
+	var map_res: int = u.add_port_mapping(port, port, "FateCustomWars", "UDP")
+	if map_res != UPNP.UPNP_RESULT_SUCCESS:
+		call_deferred("_on_upnp_result", false, "", port, null)
+		return
+	var ext_ip: String = u.query_external_address()
+	call_deferred("_on_upnp_result", true, ext_ip, port, u)
+
+func _on_upnp_result(success: bool, ext_ip: String, port: int, upnp_obj: UPNP) -> void:
+	if success:
+		_upnp = upnp_obj
+		_upnp_mapped_port = port
+		if ext_ip != "" and main_menu.host_ip_option_button != null:
+			main_menu.host_ip_option_button.add_item(ext_ip)
+			main_menu.host_ip_option_button.select(main_menu.host_ip_option_button.item_count - 1)
+		main_menu.host_status_label.text = Loc.resolve(Loc.t("LOBBY_UPNP_OK", {"address": "%s:%d" % [ext_ip, port]}))
+	else:
+		main_menu.host_status_label.text = Loc.resolve("LOBBY_UPNP_FAILED")
 
 # Срабатывает при любом физическом подключении (но мы еще не знаем pu_id игрока)
 func _on_peer_connected(id: int):
@@ -136,8 +181,18 @@ func _on_kick_canceled(dialog: ConfirmationDialog):
 
 # Эту функцию вызывает КЛИЕНТ у ХОСТА сразу после подключения
 @rpc("any_peer", "call_remote", "reliable")
-func rpc_register_client_puid(client_puid: String, client_nickname: String = "Player"):
+func rpc_register_client_puid(client_puid: String, client_nickname: String = "Player", client_version: String = ""):
 	var sender_id = multiplayer.get_remote_sender_id()
+	
+	if client_version != Globals.GAME_VERSION:
+		print("Отклонён клиент ", sender_id, ": несовпадение версий (", client_version, " vs ", Globals.GAME_VERSION, ")")
+		main_menu.connect_scene_node_3d.rpc_id(sender_id, "rpc_version_mismatch", Globals.GAME_VERSION)
+		get_tree().create_timer(0.25).timeout.connect(func():
+			if multiplayer.multiplayer_peer != null:
+				multiplayer.multiplayer_peer.disconnect_peer(sender_id)
+		)
+		return
+		
 	var clean_nick: String = client_nickname.strip_edges()
 	if clean_nick.is_empty():
 		clean_nick = "Player"

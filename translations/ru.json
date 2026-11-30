@@ -257,5 +257,25 @@
 	"CREATOR_SPRITE_STATS": "Всего спрайтов: {count} | Полный RAM: ~{mb_full} МБ | 1024px RAM: ~{mb_small} МБ",
 	
 	"CREATOR_TAB_SKILLS": "Навыки и баффы",
-	"CREATOR_TAB_NP": "Небесные Фантазмы"
+	"CREATOR_TAB_NP": "Небесные Фантазмы",
+	
+	"MAIN_MENU_QUIT_BUTTON": "ВЫХОД",
+	"LOBBY_COPY_ADDRESS": "Копировать IP:Порт",
+	"LOBBY_COPIED_ADDRESS": "Скопировано: {address}",
+	"LOBBY_UPNP_CHECK": "Автопроброс порта (UPnP)",
+	"LOBBY_HOST_STARTED": "Сервер запущен на порту {port}",
+	"LOBBY_HOST_FAILED": "Не удалось запустить сервер на порту {port} (порт занят)",
+	"LOBBY_UPNP_OK": "UPnP активен: {address}",
+	"LOBBY_UPNP_FAILED": "UPnP недоступен (используйте Radmin VPN / LAN или откройте UDP-порт вручную)",
+	"CONNECTING_SCREEN_CANCELLED": "Подключение отменено",
+	"ERR_VERSION_MISMATCH": "Версии игры не совпадают! Хост: v{server}, у вас: v{client}",
+	"ERR_NO_SERVANTS_TITLE": "Слуги не найдены",
+	"ERR_NO_SERVANTS_TEXT": "Папка со слугами пуста или не найдена по пути:\n{path}\nУбедитесь, что папка 'servants' лежит рядом с .exe игры.",
+	
+	"UI_RETURN_MENU": "В главное меню",
+	"UI_RETURN_MENU_CONFIRM": "Покинуть текущий матч и вернуться в главное меню?",
+	"HUD_TAG_YOU": "[Вы]",
+	"HUD_TAG_ALLY": "[Союзник]",
+	"HUD_TAG_ENEMY": "[Враг]",
+	"HUD_TAG_NEUTRAL": "[Нейтрал]"
 }

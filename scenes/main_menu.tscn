@@ -67,6 +67,11 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 38
 text = "MAIN_MENU_FOLDER_BUTTON"
 
+[node name="quit_Button" type="Button" parent="main_menu_gui/start_screen"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 38
+text = "MAIN_MENU_QUIT_BUTTON"
+
 [node name="HOST_GUI" type="Control" parent="main_menu_gui" unique_id=1699001018]
 unique_name_in_owner = true
 visible = false
@@ -223,6 +228,26 @@ theme_override_font_sizes/font_size = 28
 text = "1234"
 max_length = 5
 
+[node name="HostIpHBox" type="HBoxContainer" parent="main_menu_gui/HOST_GUI/HOST_GUI_vbox"]
+layout_mode = 2
+alignment = 1
+
+[node name="host_ip_OptionButton" type="OptionButton" parent="main_menu_gui/HOST_GUI/HOST_GUI_vbox/HostIpHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="copy_ip_Button" type="Button" parent="main_menu_gui/HOST_GUI/HOST_GUI_vbox/HostIpHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "LOBBY_COPY_ADDRESS"
+
+[node name="upnp_CheckBox" type="CheckBox" parent="main_menu_gui/HOST_GUI/HOST_GUI_vbox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 4
+text = "LOBBY_UPNP_CHECK"
+
 [node name="server_start_button" type="Button" parent="main_menu_gui/HOST_GUI/HOST_GUI_vbox" unique_id=180690978]
 unique_name_in_owner = true
 layout_mode = 2
@@ -235,6 +260,12 @@ visible = false
 layout_mode = 2
 theme_override_font_sizes/font_size = 38
 text = "Start Game"
+
+[node name="host_status_Label" type="Label" parent="main_menu_gui/HOST_GUI/HOST_GUI_vbox"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 1
+autowrap_mode = 3
 
 [node name="game_settings_VBoxContainer" type="VBoxContainer" parent="main_menu_gui/HOST_GUI" unique_id=860146071]
 layout_mode = 1
@@ -376,6 +407,20 @@ size_flags_horizontal = 4
 theme_override_font_sizes/font_size = 48
 text = "CONNECT"
 
+[node name="cancel_connect_Button" type="Button" parent="main_menu_gui/CONNECT_GUI/CONNECT_GUI_VBoxContainer"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 32
+text = "Cancel"
+
+[node name="connect_status_Label" type="Label" parent="main_menu_gui/CONNECT_GUI/CONNECT_GUI_VBoxContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 1
+autowrap_mode = 3
+
 [node name="connect_nickname_LineEdit" type="LineEdit" parent="main_menu_gui/CONNECT_GUI" unique_id=153673619]
 unique_name_in_owner = true
 layout_mode = 1
@@ -399,6 +444,18 @@ visible = false
 [node name="Settings_screen" parent="main_menu_gui" unique_id=1498885068 instance=ExtResource("3_settings")]
 unique_name_in_owner = true
 visible = false
+
+[node name="version_Label" type="Label" parent="main_menu_gui"]
+unique_name_in_owner = true
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 15.0
+offset_top = -35.0
+offset_right = 260.0
+offset_bottom = -10.0
+grow_vertical = 0
+text = "v0.1.0"
 
 [node name="back_Button" type="Button" parent="main_menu_gui" unique_id=1549408593]
 unique_name_in_owner = true
@@ -436,3 +493,6 @@ unique_name_in_owner = true
 [connection signal="pressed" from="main_menu_gui/HOST_GUI/game_settings_VBoxContainer/add_bot_Button" to="." method="_on_add_bot_button_pressed"]
 [connection signal="pressed" from="main_menu_gui/HOST_GUI/game_settings_VBoxContainer/remove_bot_Button" to="." method="_on_remove_bot_button_pressed"]
 [connection signal="pressed" from="main_menu_gui/start_screen/creator_Button" to="." method="_on_creator_button_pressed"]
+[connection signal="pressed" from="main_menu_gui/start_screen/quit_Button" to="." method="_on_quit_button_pressed"]
+[connection signal="pressed" from="main_menu_gui/HOST_GUI/HOST_GUI_vbox/HostIpHBox/copy_ip_Button" to="." method="_on_copy_ip_button_pressed"]
+[connection signal="pressed" from="main_menu_gui/CONNECT_GUI/CONNECT_GUI_VBoxContainer/cancel_connect_Button" to="connect_scene_node3d" method="_on_cancel_connect_button_pressed"]

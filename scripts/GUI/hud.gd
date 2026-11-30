@@ -97,9 +97,9 @@ func _refresh_players_buttons() -> void:
 			continue
 		var node = char_info.get_node()
 		var max_hp: int = players_handler.stats_handler.get_char_info_max_hp(char_info)
-		var dead_tag: String = " [DEAD]" if node.total_dead else ""
+		var dead_tag: String = (" " + Loc.resolve("HUD_DEAD_TAG")) if node.total_dead else ""
 		var btn := Button.new()
-		btn.text = "%s%s (%d/%d HP, %d NP)" % [node.name, dead_tag, int(node.hp), max_hp, int(node.phantasm_charge)]
+		btn.text = "%s%s (%d/%d HP, %d NP)" % [_format_char_display_name(char_info), dead_tag, int(node.hp), max_hp, int(node.phantasm_charge)]
 		btn.pressed.connect(_on_player_button_pressed.bind(char_info.to_dictionary()))
 		players_buttons_v_box_container.add_child(btn)
 
@@ -266,3 +266,22 @@ func _on_command_spells_button_pressed() -> void:
 func _on_flip_sprite_button_pressed() -> void:
 	if Globals.current_self_char_info != null and Globals.current_self_char_info.is_valid():
 		players_handler.rpc_id(1, "request_flip_sprite_rpc", Globals.current_self_char_info.to_dictionary())
+
+
+func _format_char_display_name(char_info: CharInfo) -> String:
+	var node = char_info.get_node()
+	var base_name: String = node.name if is_instance_valid(node) else char_info.servant_name
+	var owner_nick: String = char_info.pu_id.substr(0, 6)
+	if Globals.pu_id_player_info.has(char_info.pu_id) and Globals.pu_id_player_info[char_info.pu_id].nickname != "":
+		owner_nick = Globals.pu_id_player_info[char_info.pu_id].nickname
+		
+	var rel_key: String = "HUD_TAG_ENEMY"
+	if char_info.pu_id == Globals.self_pu_id:
+		rel_key = "HUD_TAG_YOU"
+	elif is_instance_valid(players_handler) and is_instance_valid(players_handler.teams_handler):
+		var my_rel: Dictionary = players_handler.teams_handler.get_full_relations().get(Globals.self_pu_id, {})
+		if char_info.pu_id in my_rel.get("allies", []):
+			rel_key = "HUD_TAG_ALLY"
+		elif char_info.pu_id in my_rel.get("neutral", []):
+			rel_key = "HUD_TAG_NEUTRAL"
+	return "%s (%s) %s" % [base_name, owner_nick, Loc.resolve(rel_key)]

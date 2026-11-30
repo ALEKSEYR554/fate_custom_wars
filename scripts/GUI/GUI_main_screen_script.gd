@@ -142,8 +142,34 @@ func _ready() -> void:
 		free_np_btn.pressed.connect(func(): NetworkManager.send_action("Debug Add NP"))
 		$left_up_VBoxContainer.add_child(free_np_btn)
 	
+	if not OS.has_feature("editor"):
+		var hl_btn: Node = $left_up_VBoxContainer.get_node_or_null("highlight_all_Button")
+		if hl_btn != null:
+			hl_btn.remove_from_group("host_ui")
+			hl_btn.visible = false
+			
+	var return_menu_btn := Button.new()
+	return_menu_btn.text = "UI_RETURN_MENU"
+	return_menu_btn.pressed.connect(_on_return_to_menu_button_pressed)
+	$left_up_VBoxContainer.add_child(return_menu_btn)
+	
 	hide_all_gui_windows("all")
 	info_panel_container.visible = false
+
+func _on_return_to_menu_button_pressed() -> void:
+	if Globals.is_game_over:
+		main_menu.return_to_main_menu()
+		return
+	var dlg := ConfirmationDialog.new()
+	dlg.title = Loc.resolve("UI_RETURN_MENU")
+	dlg.dialog_text = Loc.resolve("UI_RETURN_MENU_CONFIRM")
+	dlg.confirmed.connect(func():
+		dlg.queue_free()
+		main_menu.return_to_main_menu()
+	)
+	dlg.canceled.connect(dlg.queue_free)
+	add_child(dlg)
+	dlg.popup_centered()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed:

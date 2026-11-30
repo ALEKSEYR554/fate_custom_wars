@@ -41,6 +41,10 @@ var current_action
 var is_game_over: bool = false
 var is_in_char_select: bool = false
 
+const GAME_VERSION: String = "0.1.0"
+var last_connect_ip: String = "127.0.0.1"
+var last_connect_port: String = "1234"
+
 enum Actions{
 	Idle,
 	Move,
@@ -396,15 +400,35 @@ func _load_image_from_disk(local_path: String, max_dim: int = 0) -> Image:
 
 func load_user_settings() -> void:
 	var cfg := ConfigFile.new()
-	if cfg.load(SETTINGS_SAVE_PATH) != OK:
+	var path: String = get_settings_path()
+	var loaded: bool = (cfg.load(path) == OK) or (cfg.load(SETTINGS_SAVE_PATH) == OK)
+	if not loaded:
+		# Пункт 9: при первом запуске выбираем язык ОС (ru / en)
+		var os_lang: String = OS.get_locale_language().to_lower()
+		set_language("ru" if os_lang == "ru" else "en")
 		return
+		
 	var saved_lang: String = str(cfg.get_value("general", "language", ""))
 	if saved_lang != "":
 		set_language(saved_lang)
+	else:
+		set_language("ru" if OS.get_locale_language().to_lower() == "ru" else "en")
+		
 	if bool(cfg.get_value("video", "fullscreen", false)):
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
 	choosen_store_type = int(cfg.get_value("memory", "store_type", int(Servants_store_type.Memory))) as Servants_store_type
 	store_type_confirmed = bool(cfg.get_value("memory", "store_type_confirmed", false))
+	
+	var saved_nick: String = str(cfg.get_value("network", "nickname", "")).strip_edges()
+	if saved_nick != "":
+		self_nickname = saved_nick.substr(0, MAX_NICKNAME_SIZE)
+	var saved_ip: String = str(cfg.get_value("network", "last_ip", "")).strip_edges()
+	if saved_ip != "":
+		last_connect_ip = saved_ip
+	var saved_port: String = str(cfg.get_value("network", "last_port", "")).strip_edges()
+	if saved_port.is_valid_int():
+		last_connect_port = saved_port
+
 
 func save_user_settings() -> void:
 	var cfg := ConfigFile.new()
@@ -412,8 +436,24 @@ func save_user_settings() -> void:
 	cfg.set_value("video", "fullscreen", DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN)
 	cfg.set_value("memory", "store_type", int(choosen_store_type))
 	cfg.set_value("memory", "store_type_confirmed", store_type_confirmed)
-	cfg.save(SETTINGS_SAVE_PATH)
+	cfg.set_value("network", "nickname", self_nickname)
+	cfg.set_value("network", "last_ip", last_connect_ip)
+	cfg.set_value("network", "last_port", last_connect_port)
+	if cfg.save(get_settings_path()) != OK:
+		cfg.save(SETTINGS_SAVE_PATH)
 
+func reset_match_state() -> void:
+	pu_id_player_info.clear()
+	peer_id_to_pu_id.clear()
+	unit_uniq_id_to_action.clear()
+	current_self_char_info = null
+	is_game_started = false
+	is_in_char_select = false
+	is_game_over = false
+	is_my_turn = false
+	self_action_points = 0
+	current_round = 1
+	current_time_of_day = "Day"
 
 func load_character_sprites(servants_folder_path: String, folder: String) -> Array:
 	var ascensions: Array = []
@@ -518,3 +558,13 @@ func cycle_language() -> String:
 	var next_locale: String = available_locales[(idx + 1) % available_locales.size()]
 	set_language(next_locale)
 	return next_locale
+
+func get_game_root_dir() -> String:
+	if OS.has_feature("editor"):
+		return ProjectSettings.globalize_path("res://")
+	if OS.has_feature("mobile"):
+		return ProjectSettings.globalize_path("user://")
+	return OS.get_executable_path().get_base_dir()
+
+func get_settings_path() -> String:
+	return get_game_root_dir().path_join("settings.cfg")

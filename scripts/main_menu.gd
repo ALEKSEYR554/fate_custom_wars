@@ -28,6 +28,11 @@ extends Node3D
 
 @onready var servant_creator: Control = %Servant_creator
 
+@onready var version_label: Label = %version_Label
+@onready var host_ip_option_button: OptionButton = %host_ip_OptionButton
+@onready var upnp_check_box: CheckBox = %upnp_CheckBox
+@onready var host_status_label: Label = %host_status_Label
+
 var _tex_datafound: Texture2D = null
 var _tex_datalost: Texture2D = null
 var _slot_nodes: Array[Control] = []
@@ -44,6 +49,13 @@ func _ready() -> void:
 	host_nickname_line_edit.max_length = Globals.MAX_NICKNAME_SIZE
 	%connect_nickname_LineEdit.max_length = Globals.MAX_NICKNAME_SIZE
 	
+	version_label.text = "v" + Globals.GAME_VERSION
+	host_nickname_line_edit.text = Globals.self_nickname if Globals.self_nickname != "Player" else "Host"
+	%connect_nickname_LineEdit.text = Globals.self_nickname
+	%IP_LineEdit.text = Globals.last_connect_ip
+	%PORT_LineEdit.text = Globals.last_connect_port
+	_populate_host_ips()
+	
 	bot_difficulty_option_button.clear()
 	for diff_item in [["BOT_EASY", "Easy"], ["BOT_NORMAL", "Normal"], ["BOT_HARD", "Hard"]]:
 		bot_difficulty_option_button.add_item(diff_item[0])
@@ -55,6 +67,25 @@ func _ready() -> void:
 	
 	_show_screen("start")
 	update_lobby_slots()
+	
+	if Globals.characters == null or Globals.characters.is_empty():
+		call_deferred("_show_no_servants_dialog")
+
+func _show_no_servants_dialog() -> void:
+	var dlg := AcceptDialog.new()
+	dlg.title = Loc.resolve("ERR_NO_SERVANTS_TITLE")
+	dlg.dialog_text = Loc.resolve(Loc.t("ERR_NO_SERVANTS_TEXT", {"path": Globals.get_game_root_dir().path_join("servants")}))
+	dlg.confirmed.connect(dlg.queue_free)
+	dlg.canceled.connect(dlg.queue_free)
+	main_menu_gui.add_child(dlg)
+	dlg.popup_centered()
+
+func return_to_main_menu() -> void:
+	if multiplayer.multiplayer_peer != null:
+		multiplayer.multiplayer_peer.close()
+		multiplayer.multiplayer_peer = null
+	Globals.reset_match_state()
+	get_tree().reload_current_scene()
 
 func _load_optional_textures() -> void:
 	if ResourceLoader.exists("res://images/logo.png"):
@@ -75,11 +106,45 @@ func _show_screen(screen_name: String) -> void:
 	settings_screen.visible = (screen_name == "settings")
 	back_button.visible = (screen_name != "start")
 	servant_creator.visible = (screen_name == "creator")
+	version_label.visible = (screen_name == "start")
+
+func _populate_host_ips() -> void:
+	host_ip_option_button.clear()
+	var ips: Array[String] = []
+	for addr in IP.get_local_addresses():
+		# Берём только IPv4 без localhost и link-local 169.254.*
+		if addr.contains(":") or addr == "127.0.0.1" or addr.begins_with("169.254."):
+			continue
+		if not (addr in ips):
+			ips.append(addr)
+	# Сортируем: VPN (26.* Radmin / 10.*) и LAN (192.168.*) выше остальных
+	ips.sort_custom(func(a: String, b: String):
+		var pa: int = 0 if a.begins_with("26.") else (1 if a.begins_with("192.168.") else 2)
+		var pb: int = 0 if b.begins_with("26.") else (1 if b.begins_with("192.168.") else 2)
+		return pa < pb
+	)
+	ips.append("127.0.0.1")
+	for ip_str in ips:
+		host_ip_option_button.add_item(ip_str)
 
 func _on_host_button_pressed() -> void:
 	Globals.host_or_user = "host"
+	if not server_start_button.disabled:
+		host_status_label.text = ""
+		if not OS.has_feature("editor"):
+			host_port_line_edit.text = str(randi_range(10000, 60000))
+		else:
+			host_port_line_edit.text = "1234"
+	_populate_host_ips()
 	_show_screen("host")
 	update_lobby_slots()
+
+func _on_copy_ip_button_pressed() -> void:
+	var ip_str: String = host_ip_option_button.get_item_text(max(0, host_ip_option_button.selected))
+	var port_str: String = host_port_line_edit.text.strip_edges()
+	var full_addr: String = "%s:%s" % [ip_str, port_str]
+	DisplayServer.clipboard_set(full_addr)
+	host_status_label.text = Loc.resolve(Loc.t("LOBBY_COPIED_ADDRESS", {"address": full_addr}))
 
 func _on_connect_button_pressed() -> void:
 	Globals.host_or_user = "user"
@@ -89,8 +154,10 @@ func _on_settings_button_pressed() -> void:
 	_show_screen("settings")
 
 func _on_open_folder_button_pressed() -> void:
-	var dir_path: String = ProjectSettings.globalize_path(Globals.user_folder) if Globals.user_folder.begins_with("res:") else Globals.user_folder
-	OS.shell_open(dir_path)
+	var dir_path: String = Globals.get_game_root_dir()
+	var err: Error = OS.shell_open(dir_path)
+	if err != OK:
+		push_warning("Failed to open folder: ", dir_path, " err=", err)
 
 func _on_back_button_pressed() -> void:
 	_show_screen("start")
@@ -147,25 +214,36 @@ func update_lobby_slots() -> void:
 func _on_server_start_button_pressed() -> void:
 	var port: int = host_scene_node_3d.PORT
 	if host_port_line_edit.text.strip_edges().is_valid_int():
-		port = clamp(int(host_port_line_edit.text.strip_edges()), 1, 65535)
+		port = clamp(int(host_port_line_edit.text.strip_edges()), 1024, 65535)
 	var nick: String = host_nickname_line_edit.text.strip_edges()
 	if nick.is_empty():
 		nick = "Host"
 		host_nickname_line_edit.text = nick
 		
 	_sync_team_settings()
-	if not host_scene_node_3d.start_host(port, nick):
+	var bound_port: int = host_scene_node_3d.start_host(port, nick, upnp_check_box.button_pressed)
+	if bound_port <= 0:
+		host_status_label.text = Loc.resolve(Loc.t("LOBBY_HOST_FAILED", {"port": port}))
 		return
 		
+	host_port_line_edit.text = str(bound_port)
+	Globals.self_nickname = nick
+	Globals.save_user_settings()
+	
 	host_port_line_edit.editable = false
 	host_nickname_line_edit.editable = false
+	upnp_check_box.disabled = true
 	back_button.visible = false
 	server_start_button.disabled = true
-	server_start_button.text = "PORT: %d" % port
+	server_start_button.text = "PORT: %d" % bound_port
 	start_game_button.visible = true
 	add_bot_button.disabled = false
 	remove_bot_button.disabled = false
+	host_status_label.text = Loc.resolve(Loc.t("LOBBY_HOST_STARTED", {"port": bound_port}))
 	update_lobby_slots()
+
+func _on_quit_button_pressed() -> void:
+	get_tree().quit()
 
 func _on_start_game_button_pressed() -> void:
 	_sync_team_settings()
