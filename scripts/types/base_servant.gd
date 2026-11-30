@@ -302,15 +302,9 @@ func _load_image_from_local_path(rel_path: String) -> Image:
 
 func on_image_path_set() -> void:
 	print("----on_image_path_set---- image_path=", image_path)
-	var img: Image = null
 	
-	if Globals.choosen_store_type == Globals.Servants_store_type.Memory and Globals.local_path_to_servant_sprite.has(image_path):
-		img = Globals.local_path_to_servant_sprite[image_path]
-	else:
-		img = _load_image_from_local_path(image_path)
-		if img != null and Globals.choosen_store_type == Globals.Servants_store_type.Memory:
-			Globals.local_path_to_servant_sprite[image_path] = img
-			
+	var img: Image = Globals.get_servant_image(image_path)
+	
 	if img == null:
 		if not is_inside_tree():
 			call_deferred("on_image_path_set")

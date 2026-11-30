@@ -45,13 +45,8 @@ func _update_character_display():
 		
 		if ascension.size() == 1:
 			# Single sprite - add directly to ascensions tab
-			var texture:ImageTexture
-			if Globals.choosen_store_type == Globals.Servants_store_type.Memory:
-				texture = ImageTexture.create_from_image(Globals.local_path_to_servant_sprite[ascension[0]])
-			else:
-				var image = Image.new()
-				image.load(Globals.servants_folder+ascension[0])
-				texture = ImageTexture.create_from_image(image)
+			var texture: Texture2D = Globals.get_servant_texture(ascension[0])
+			
 			var texture_rect = TextureRect.new()
 			texture_rect.texture = texture
 			texture_rect.custom_minimum_size = Vector2(250, 250)
@@ -72,14 +67,8 @@ func _update_character_display():
 			costume_tab.tab_alignment = TabBar.ALIGNMENT_CENTER
 			
 			for costume_index in range(ascension.size()):
-				var texture:ImageTexture
+				var texture: Texture2D = Globals.get_servant_texture(ascension[costume_index])
 				
-				if Globals.choosen_store_type == Globals.Servants_store_type.Memory:
-					texture = ImageTexture.create_from_image(Globals.local_path_to_servant_sprite[ascension[costume_index]])
-				else:
-					var image = Image.new()
-					image.load(Globals.servants_folder+ascension[costume_index])
-					texture = ImageTexture.create_from_image(image)
 				var texture_rect = TextureRect.new()
 				texture_rect.texture = texture
 				texture_rect.custom_minimum_size = Vector2(250, 250)

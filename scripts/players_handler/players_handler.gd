@@ -59,7 +59,6 @@ func load_servant_for_pu_id(pu_id:String,servant_ascension_with_full_name:Dictio
 	var ascension_id:int = servant_ascension_with_full_name["ascension"]
 	var costume_id:int = servant_ascension_with_full_name["costume"]
 	
-	var sprite:Image = Image.new()
 	var sprite_local_path = str(servant_full_name,"/sprite_stage_",ascension_id)
 	var servant_name_just_name: String = servant_full_name.get_file()
 	
@@ -67,23 +66,6 @@ func load_servant_for_pu_id(pu_id:String,servant_ascension_with_full_name:Dictio
 		sprite_local_path = sprite_local_path + "_costume_" + str(costume_id) + ".png"
 	else:
 		sprite_local_path += ".png"
-	
-	if Globals.choosen_store_type == Globals.Servants_store_type.Memory:
-		if Globals.local_path_to_servant_sprite.has(sprite_local_path):
-			sprite = Globals.local_path_to_servant_sprite[sprite_local_path]
-		else:
-			#attempting to load it from disk anyways
-			var full_sprite_path = Globals.servants_folder+sprite_local_path
-			if sprite.load(full_sprite_path) == OK:
-				pass
-			else:
-				push_error("no sprite found at path=",full_sprite_path)
-	else:
-		var full_sprite_path = Globals.servants_folder+sprite_local_path
-		if sprite.load(full_sprite_path) == OK:
-			pass
-		else:
-			push_error("no sprite found at path=",full_sprite_path)
 	
 	var servant_node = BASE_SERVANT_NODE.instantiate()
 	

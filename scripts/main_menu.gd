@@ -48,6 +48,8 @@ func _ready() -> void:
 		bot_difficulty_option_button.set_item_metadata(bot_difficulty_option_button.item_count - 1, diff_item[1])
 	bot_difficulty_option_button.select(1) # Normal по умолчанию
 	
+	if Globals.needs_memory_warning_prompt:
+		call_deferred("_show_memory_warning_dialog")
 	
 	_show_screen("start")
 	update_lobby_slots()
@@ -201,3 +203,43 @@ func _on_add_bot_button_pressed() -> void:
 func _on_remove_bot_button_pressed() -> void:
 	if host_scene_node_3d.remove_last_bot():
 		update_lobby_slots()
+
+func _show_memory_warning_dialog() -> void:
+	var dlg := AcceptDialog.new()
+	dlg.title = Loc.resolve("MEM_WARN_TITLE")
+	dlg.dialog_text = Loc.resolve(Loc.t("MEM_WARN_TEXT", {
+		"count": Globals.total_sprites_count,
+		"mb_full": int(round(Globals.estimated_sprites_ram_mb)),
+		"mb_small": int(round(Globals.estimated_compressed_ram_mb)),
+		"limit": int(Globals.SPRITE_MEMORY_WARNING_MB)
+	}))
+	dlg.ok_button_text = Loc.resolve("MEM_OPT_DISK")
+	dlg.add_button(Loc.resolve(Loc.t("MEM_OPT_RAM_RESIZE", {"mb": int(round(Globals.estimated_compressed_ram_mb))})), false, "memory_compressed")
+	dlg.add_button(Loc.resolve("MEM_OPT_SHRINK_FILES"), false, "shrink_files")
+	dlg.add_button(Loc.resolve(Loc.t("MEM_OPT_KEEP_FULL", {"mb": int(round(Globals.estimated_sprites_ram_mb))})), false, "memory_full")
+	
+	dlg.confirmed.connect(func():
+		Globals.apply_store_type(Globals.Servants_store_type.Disk, true)
+		settings_screen.refresh_ui()
+		dlg.queue_free()
+	)
+	dlg.custom_action.connect(func(action_name: String):
+		match action_name:
+			"memory_compressed":
+				Globals.apply_store_type(Globals.Servants_store_type.Memory_Compressed, true)
+			"shrink_files":
+				Globals.optimize_servant_png_files_on_disk(Globals.SPRITE_COMPRESSED_MAX_DIM)
+				Globals.apply_store_type(Globals.Servants_store_type.Memory, true)
+			"memory_full":
+				Globals.apply_store_type(Globals.Servants_store_type.Memory, true)
+		settings_screen.refresh_ui()
+		dlg.hide()
+		dlg.queue_free()
+	)
+	dlg.canceled.connect(func():
+		Globals.apply_store_type(Globals.Servants_store_type.Disk, false)
+		settings_screen.refresh_ui()
+		dlg.queue_free()
+	)
+	main_menu_gui.add_child(dlg)
+	dlg.popup_centered()

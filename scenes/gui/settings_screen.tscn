@@ -67,6 +67,20 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 24
 
+[node name="StorageHBox" type="HBoxContainer" parent="VBoxContainer" unique_id=555806766]
+layout_mode = 2
+alignment = 1
+
+[node name="storage_Label" type="Label" parent="VBoxContainer/StorageHBox" unique_id=1926026295]
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "SETTINGS_STORAGE_LABEL"
+
+[node name="storage_OptionButton" type="OptionButton" parent="VBoxContainer/StorageHBox" unique_id=1439007505]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+
 [node name="apply_button" type="Button" parent="VBoxContainer" unique_id=1090804018]
 layout_mode = 2
 size_flags_horizontal = 4
@@ -75,4 +89,5 @@ text = "SETTINGS_APPLY_BUTTON"
 
 [connection signal="toggled" from="VBoxContainer/FullscreenHBox/full_screen_toggle" to="." method="_on_full_screen_toggle_toggled"]
 [connection signal="item_selected" from="VBoxContainer/LanguageHBox/language_OptionButton" to="." method="_on_language_option_button_item_selected"]
+[connection signal="item_selected" from="VBoxContainer/StorageHBox/storage_OptionButton" to="." method="_on_storage_option_button_item_selected"]
 [connection signal="pressed" from="VBoxContainer/apply_button" to="." method="_on_apply_button_pressed"]

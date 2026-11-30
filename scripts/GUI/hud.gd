@@ -208,11 +208,12 @@ func _init_random_command_spell_set() -> void:
 	self_command_spell_type = types[cs_rng.randi_range(0, types.size() - 1)]
 	for count in [1, 2, 3]:
 		var full_path: String = "%s%s %d.png" % [cs_dir_path, self_command_spell_type, count]
-		var img := Image.new()
-		if FileAccess.file_exists(full_path) and img.load(full_path) == OK:
-			_command_spell_textures[count] = ImageTexture.create_from_image(img)
-		elif ResourceLoader.exists(full_path):
+		if full_path.begins_with("res://") and ResourceLoader.exists(full_path):
 			_command_spell_textures[count] = load(full_path)
+		elif FileAccess.file_exists(full_path):
+			var img: Image = Image.load_from_file(full_path)
+			if img != null:
+				_command_spell_textures[count] = ImageTexture.create_from_image(img)
 
 func _update_command_spells_button() -> void:
 	var cs_count: int = 3

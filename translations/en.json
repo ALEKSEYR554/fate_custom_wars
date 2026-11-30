@@ -227,5 +227,16 @@
 	"MSG_SUMMON_LIMIT": "Summon limit reached ({count}/{limit})",
 	"MSG_NO_SUMMON_CELLS": "No unoccupied cells to summon",
 	"MSG_NO_BLOCK_CELLS": "No free cells to block in range — choose Capture instead",
-	"MSG_INTERCEPT": "{interrupter} intercepts with {skill}!"
+	"MSG_INTERCEPT": "{interrupter} intercepts with {skill}!",
+	
+	"MEM_WARN_TITLE": "High Sprite Memory Usage",
+	"MEM_WARN_TEXT": "Detected {count} servant sprites (~{mb_full} MB in RAM), which exceeds {limit} MB.\nChoose how to load sprites (you can change this later in Settings):",
+	"MEM_OPT_DISK": "Switch to Disk (~0 MB)",
+	"MEM_OPT_RAM_RESIZE": "Memory 1024px (~{mb} MB)",
+	"MEM_OPT_SHRINK_FILES": "Shrink PNGs on disk (1024px)",
+	"MEM_OPT_KEEP_FULL": "Full Memory (~{mb} MB)",
+	"SETTINGS_STORAGE_LABEL": "Sprite storage:",
+	"SETTINGS_STORAGE_MEMORY": "Memory (Full)",
+	"SETTINGS_STORAGE_MEMORY_COMPRESSED": "Memory (1024px)",
+	"SETTINGS_STORAGE_DISK": "Disk (On demand)"
 }

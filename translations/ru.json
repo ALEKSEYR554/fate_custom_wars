@@ -227,5 +227,16 @@
 	"MSG_SUMMON_LIMIT": "Достигнут лимит призыва ({count}/{limit})",
 	"MSG_NO_SUMMON_CELLS": "Нет свободных клеток для призыва",
 	"MSG_NO_BLOCK_CELLS": "Нет свободных клеток для блокировки — выберите Захват",
-	"MSG_INTERCEPT": "{interrupter} перехватывает атаку ({skill})!"
+	"MSG_INTERCEPT": "{interrupter} перехватывает атаку ({skill})!",
+	
+	"MEM_WARN_TITLE": "Большой расход ОЗУ на спрайты",
+	"MEM_WARN_TEXT": "Найдено спрайтов слуг: {count} (~{mb_full} МБ в ОЗУ), это выше порога {limit} МБ.\nВыберите способ загрузки спрайтов (потом можно поменять в Настройках):",
+	"MEM_OPT_DISK": "Режим Disk (~0 МБ)",
+	"MEM_OPT_RAM_RESIZE": "Memory 1024px (~{mb} МБ)",
+	"MEM_OPT_SHRINK_FILES": "Сжать PNG на диске (1024px)",
+	"MEM_OPT_KEEP_FULL": "Полный Memory (~{mb} МБ)",
+	"SETTINGS_STORAGE_LABEL": "Хранение спрайтов:",
+	"SETTINGS_STORAGE_MEMORY": "В ОЗУ (оригинал)",
+	"SETTINGS_STORAGE_MEMORY_COMPRESSED": "В ОЗУ (1024px)",
+	"SETTINGS_STORAGE_DISK": "С диска (по требованию)"
 }

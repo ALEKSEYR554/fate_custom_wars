@@ -51,12 +51,22 @@ enum Actions{
 
 const DAMAGE_TYPE= {PHYSICAL="Physical", MAGICAL="Magical", PHANTASM="Phantasm"}
 
+const SETTINGS_SAVE_PATH: String = "user://settings.cfg"
+const SPRITE_MEMORY_WARNING_MB: float = 500.0
+const SPRITE_COMPRESSED_MAX_DIM: int = 1024
+
 enum Servants_store_type{
 	Memory,
+	Memory_Compressed,
 	Disk
 }
 
-var choosen_store_type = Servants_store_type.Memory
+var choosen_store_type: Servants_store_type = Servants_store_type.Memory
+var store_type_confirmed: bool = false
+var needs_memory_warning_prompt: bool = false
+var total_sprites_count: int = 0
+var estimated_sprites_ram_mb: float = 0.0
+var estimated_compressed_ram_mb: float = 0.0
 
 var characters
 
@@ -91,18 +101,15 @@ var hide_dead_units_nodes: bool = false # если true — скрывать с�
 var servants_folder
 func _ready() -> void:
 	if !OS.has_feature("mobile"):
-		Globals.user_folder=OS.get_executable_path().get_base_dir()
+		Globals.user_folder = OS.get_executable_path().get_base_dir()
 	if OS.has_feature("editor"):
-		Globals.user_folder="res:/"
-	
-	generate_unique_ids()
-	servants_folder = Globals.user_folder+"/servants/"
+		Globals.user_folder = "res:/"
+		
+	servants_folder = Globals.user_folder + "/servants/"
+	load_translation_files()
+	load_user_settings()
 	characters_names = get_all_servants_subfolders_name()
 	preload_all_servant_sprites()
-	print(characters)
-	load_translation_files()
-	
-	print("local_path_to_servant_sprite=",local_path_to_servant_sprite)
 
 func sleep(seconds:float):
 	await get_tree().create_timer(seconds).timeout
@@ -143,86 +150,216 @@ func char_info_to_peer_id(char_info:CharInfo)->int:
 ##{ "gray/sprite_stage_1.png": ():<Image#-9223372000968309262>,[br] "MHXA/sprite_stage_1.png": ():<Image#-9223372000817314325>,[br] "MHXA/sprite_stage_2.png": ():<Image#-9223372000683096598>,[br] "MHXA/sprite_stage_3.png": ():<Image#-9223372000548878868>,[br] "bunyan/sprite_stage_1.png": ():<Image#-9223372000397883923>,[br] "bunyan/sprite_stage_1_costume_1.png": ():<Image#-9223372000397883923>,[br] "bunyan/sprite_stage_2.png": ():<Image#-9223372000146225702>,[br] "bunyan/sprite_stage_3.png": ():<Image#-9223372000012007973> }
 var local_path_to_servant_sprite:Dictionary={}
 
-func load_character_sprites(servants_folder_path: String, folder: String) -> Array:
-	var ascensions = []
-	var stage = 1
-	
-	#servants_folder_path ex.:res://servants/ or C:/users/blah/fcw/servants/
+func _servant_file_exists(full_path: String) -> bool:
+	if full_path.begins_with("res://") and ResourceLoader.exists(full_path):
+		return true
+	return FileAccess.file_exists(full_path)
 
-	# Keep checking stages until we don't find any more
-	while true:
-		var stage_sprites = []
-		var base_stage_name = "sprite_stage_" + str(stage)
-		var stage_path = servants_folder_path + str(folder) + "/" + base_stage_name + ".png"
+## Читает размеры PNG из первых 24 байт файла (0 МБ RAM, мгновенно)
+func _read_png_dimensions(full_path: String) -> Vector2i:
+	var f := FileAccess.open(full_path, FileAccess.READ)
+	if f == null:
+		return Vector2i.ZERO
+	var header: PackedByteArray = f.get_buffer(24)
+	f.close()
+	if header.size() < 24:
+		return Vector2i.ZERO
+	if header[0] != 0x89 or header[1] != 0x50 or header[2] != 0x4E or header[3] != 0x47:
+		return Vector2i.ZERO
+	var w: int = (header[16] << 24) | (header[17] << 16) | (header[18] << 8) | header[19]
+	var h: int = (header[20] << 24) | (header[21] << 16) | (header[22] << 8) | header[23]
+	return Vector2i(w, h)
 
-		var local_path=str(folder) + "/" + base_stage_name + ".png"
-		
-		# Try to load base stage sprite
-		if !FileAccess.file_exists(stage_path):
-			break # No more stages found
-			
-		var stage_img = Image.new()
-		var memory_before = OS.get_static_memory_usage()
-		
-		if stage_img.load(stage_path) == OK:
-			#stage_img.compress()
-			var memory_used = OS.get_static_memory_usage() - memory_before
-			print("local_path=",local_path," memory_used=",memory_used*1.0/1024/1024)
-			
-			if choosen_store_type == Servants_store_type.Memory:
-				local_path_to_servant_sprite[local_path]=stage_img
-			#stage_sprites.append(stage_img)
-
-			stage_sprites.append(local_path)
-			
-			# Check for costumes for this stage
-			var costume = 1
-			while true:
-				#costume_path=         res://servants/katsushika_hokusai/obstacle/sprite_stage_1_costume_1.png 
-				#folder=               katsushika_hokusai/obstacle 
-				#servants_folder_path= res://servants/
-				var costume_path = servants_folder_path + str(folder) + "/" + base_stage_name + "_costume_" + str(costume) + ".png"
-				var local_costume_path=str(folder) + "/" + base_stage_name + "_costume_" + str(costume) + ".png"
-				
-				print("costume_path=",costume_path, " folder=",folder, " servant_folder_path=",servants_folder_path)
-				
-				if !FileAccess.file_exists(costume_path):
-					break # No more costumes for this stage
-					
-				var image = Image.new()
-				if image.load(costume_path) == OK:
-					if choosen_store_type == Servants_store_type.Memory:
-						local_path_to_servant_sprite[local_costume_path] = image
-					stage_sprites.append(local_costume_path)
-				costume += 1
-
-		if !stage_sprites.is_empty():
-			ascensions.append(stage_sprites)
-		stage += 1
-	
-	return ascensions
+func _accumulate_sprite_ram_estimate(full_path: String) -> void:
+	total_sprites_count += 1
+	var dims: Vector2i = _read_png_dimensions(full_path)
+	if dims.x <= 0 or dims.y <= 0:
+		estimated_sprites_ram_mb += 10.0
+		estimated_compressed_ram_mb += 3.0
+		return
+	# RGBA8 (4 байта/пиксель) + ~33% под mipmaps
+	estimated_sprites_ram_mb += (float(dims.x) * float(dims.y) * 4.0 * 1.33) / (1024.0 * 1024.0)
+	var largest: int = max(dims.x, dims.y)
+	var scale_f: float = min(1.0, float(SPRITE_COMPRESSED_MAX_DIM) / float(largest))
+	var cw: float = max(1.0, float(dims.x) * scale_f)
+	var ch: float = max(1.0, float(dims.y) * scale_f)
+	estimated_compressed_ram_mb += (cw * ch * 4.0 * 1.33) / (1024.0 * 1024.0)
 
 ##Preloads all sprites in /servants/ folder and sorts by ascensions and costumes[br]
 ##If [param choosen_store_type] is set to [enum Servants_store_type.Memory] then will preload all images to memory and store in [param local_path_to_servant_sprite]
 ##[br][br]Writes data to [param characters] example:[br][code]{ "Name": "bunyan", "ascensions": [["bunyan/sprite_stage_1.png", "bunyan/sprite_stage_1_costume_1.png"], ["bunyan/sprite_stage_2.png"], ["bunyan/sprite_stage_3.png"]], "Text": "Character bunyan Description" }[/code]
 ##
-func preload_all_servant_sprites():
-	print(str("\n\n\n EDITOR=", OS.has_feature("editor"), " \n\n"))
+func preload_all_servant_sprites() -> void:
 	characters = []
+	total_sprites_count = 0
+	estimated_sprites_ram_mb = 0.0
+	estimated_compressed_ram_mb = 0.0
+	needs_memory_warning_prompt = false
 	
 	var base_servants_dir: String = "res://servants/" if OS.has_feature("editor") else (Globals.user_folder + "/servants/")
-	var all_folder_with_sprites_to_load: Array = get_all_servants_subfolders_name()
-	
-	for folder in all_folder_with_sprites_to_load:
-		print("Processing character folder: " + folder)
-		var ascensions = load_character_sprites(base_servants_dir, folder)
+	for folder in get_all_servants_subfolders_name():
+		var ascensions: Array = load_character_sprites(base_servants_dir, folder)
 		if not ascensions.is_empty():
 			characters.append({
 				"Name": folder,
 				"ascensions": ascensions,
 				"Text": "Character " + str(folder) + " Description"
 			})
-			print("Added character " + folder + " with " + str(ascensions.size()) + " ascension stages")
+			
+	print("Scanned %d sprites. Estimated RAM: full=%.1f MB, compressed(1024px)=%.1f MB" % [
+		total_sprites_count, estimated_sprites_ram_mb, estimated_compressed_ram_mb
+	])
+	
+	if choosen_store_type == Servants_store_type.Disk:
+		local_path_to_servant_sprite.clear()
+		return
+	if not store_type_confirmed and choosen_store_type == Servants_store_type.Memory and estimated_sprites_ram_mb > SPRITE_MEMORY_WARNING_MB:
+		# Не тратим 600+ МБ молча — сначала спросим игрока в главном меню
+		needs_memory_warning_prompt = true
+		return
+	preload_sprites_to_memory()
+
+func preload_sprites_to_memory() -> void:
+	local_path_to_servant_sprite.clear()
+	if choosen_store_type == Servants_store_type.Disk:
+		return
+	var max_dim: int = SPRITE_COMPRESSED_MAX_DIM if choosen_store_type == Servants_store_type.Memory_Compressed else 0
+	for ch in characters:
+		for asc in ch.get("ascensions", []):
+			for local_path in asc:
+				var img: Image = _load_image_from_disk(local_path, max_dim)
+				if img != null:
+					local_path_to_servant_sprite[local_path] = img
+
+func optimize_servant_png_files_on_disk(max_dim: int = SPRITE_COMPRESSED_MAX_DIM) -> int:
+	var resized_count: int = 0
+	for ch in characters:
+		for asc in ch.get("ascensions", []):
+			for local_path in asc:
+				var full_path: String = Globals.servants_folder + local_path
+				var disk_path: String = ProjectSettings.globalize_path(full_path) if full_path.begins_with("res://") else full_path
+				if not FileAccess.file_exists(disk_path):
+					continue
+				var dims: Vector2i = _read_png_dimensions(disk_path)
+				if max(dims.x, dims.y) <= max_dim:
+					continue
+				var img: Image = Image.load_from_file(disk_path)
+				if img == null:
+					continue
+				var ratio: float = float(max_dim) / float(max(img.get_width(), img.get_height()))
+				img.resize(
+					max(1, int(round(img.get_width() * ratio))),
+					max(1, int(round(img.get_height() * ratio))),
+					Image.INTERPOLATE_LANCZOS
+				)
+				if img.save_png(disk_path) == OK:
+					resized_count += 1
+	print("Optimized %d PNG files on disk to max %dpx" % [resized_count, max_dim])
+	return resized_count
+
+func apply_store_type(new_type: Servants_store_type, mark_confirmed: bool = true) -> void:
+	choosen_store_type = new_type
+	if mark_confirmed:
+		store_type_confirmed = true
+	needs_memory_warning_prompt = false
+	save_user_settings()
+	if new_type == Servants_store_type.Disk:
+		local_path_to_servant_sprite.clear()
+	else:
+		preload_sprites_to_memory()
+
+func get_servant_image(local_path: String) -> Image:
+	if choosen_store_type != Servants_store_type.Disk and local_path_to_servant_sprite.has(local_path):
+		return local_path_to_servant_sprite[local_path]
+	var max_dim: int = SPRITE_COMPRESSED_MAX_DIM if choosen_store_type == Servants_store_type.Memory_Compressed else 0
+	var img: Image = _load_image_from_disk(local_path, max_dim)
+	if img != null and choosen_store_type != Servants_store_type.Disk:
+		local_path_to_servant_sprite[local_path] = img
+	return img
+
+
+func get_servant_texture(local_path: String) -> Texture2D:
+	var img: Image = get_servant_image(local_path)
+	if img == null:
+		return null
+	return ImageTexture.create_from_image(img)
+
+func _load_image_from_disk(local_path: String, max_dim: int = 0) -> Image:
+	var full_path: String = Globals.servants_folder + local_path
+	var img: Image = null
+	if full_path.begins_with("res://") and ResourceLoader.exists(full_path):
+		var res = ResourceLoader.load(full_path)
+		if res is Texture2D:
+			img = res.get_image()
+		elif res is Image:
+			img = res.duplicate()
+	if img == null and FileAccess.file_exists(full_path):
+		img = Image.load_from_file(full_path)
+	if img == null:
+		return null
+	if img.is_compressed():
+		img.decompress()
+	if max_dim > 0:
+		var largest: int = max(img.get_width(), img.get_height())
+		if largest > max_dim:
+			var ratio: float = float(max_dim) / float(largest)
+			img.resize(
+				max(1, int(round(img.get_width() * ratio))),
+				max(1, int(round(img.get_height() * ratio))),
+				Image.INTERPOLATE_LANCZOS
+			)
+	return img
+
+func load_user_settings() -> void:
+	var cfg := ConfigFile.new()
+	if cfg.load(SETTINGS_SAVE_PATH) != OK:
+		return
+	var saved_lang: String = str(cfg.get_value("general", "language", ""))
+	if saved_lang != "":
+		set_language(saved_lang)
+	if bool(cfg.get_value("video", "fullscreen", false)):
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
+	choosen_store_type = int(cfg.get_value("memory", "store_type", int(Servants_store_type.Memory))) as Servants_store_type
+	store_type_confirmed = bool(cfg.get_value("memory", "store_type_confirmed", false))
+
+func save_user_settings() -> void:
+	var cfg := ConfigFile.new()
+	cfg.set_value("general", "language", TranslationServer.get_locale().left(2).to_lower())
+	cfg.set_value("video", "fullscreen", DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN)
+	cfg.set_value("memory", "store_type", int(choosen_store_type))
+	cfg.set_value("memory", "store_type_confirmed", store_type_confirmed)
+	cfg.save(SETTINGS_SAVE_PATH)
+
+
+func load_character_sprites(servants_folder_path: String, folder: String) -> Array:
+	var ascensions: Array = []
+	var stage: int = 1
+	
+	while true:
+		var stage_sprites: Array = []
+		var base_stage_name: String = "sprite_stage_" + str(stage)
+		var stage_path: String = servants_folder_path + str(folder) + "/" + base_stage_name + ".png"
+		var local_path: String = str(folder) + "/" + base_stage_name + ".png"
+		
+		if not _servant_file_exists(stage_path):
+			break
+		_accumulate_sprite_ram_estimate(stage_path)
+		stage_sprites.append(local_path)
+		
+		var costume: int = 1
+		while true:
+			var costume_path: String = servants_folder_path + str(folder) + "/" + base_stage_name + "_costume_" + str(costume) + ".png"
+			var local_costume_path: String = str(folder) + "/" + base_stage_name + "_costume_" + str(costume) + ".png"
+			if not _servant_file_exists(costume_path):
+				break
+			_accumulate_sprite_ram_estimate(costume_path)
+			stage_sprites.append(local_costume_path)
+			costume += 1
+			
+		ascensions.append(stage_sprites)
+		stage += 1
+		
+	return ascensions
 
 
 func _generate_new_puid() -> String:
