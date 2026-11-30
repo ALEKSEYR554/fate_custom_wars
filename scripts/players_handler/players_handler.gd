@@ -21,6 +21,9 @@ var teams_by_name: Dictionary = {}
 var phantasms_handler: PhantasmsHandler
 var teams_handler: TeamsHandler
 
+signal remote_script_received(rel_path: String, source_code: String)
+signal remote_image_received(rel_path: String, png_bytes: PackedByteArray)
+
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	phantasms_handler = PhantasmsHandler.new()
@@ -350,7 +353,7 @@ func check_if_all_pu_id_units_dead(pu_id: String) -> bool:
 		return true
 	for unit_id in Globals.pu_id_player_info[pu_id].units.keys():
 		var unit_node = Globals.pu_id_player_info[pu_id].units[unit_id]
-		if is_instance_valid(unit_node) and not unit_node.total_dead:
+		if is_instance_valid(unit_node) and not unit_node.total_dead and unit_node.can_be_played:
 			return false
 	return true
 
@@ -488,7 +491,7 @@ func spawn_summon_for_char_info(summoner: CharInfo, summon_buff_info: Dictionary
 	servant_node.phantasm_points_farm = bool(summon_buff_info.get("Phantasm Points Farm", false))
 	servant_node.can_be_played = bool(summon_buff_info.get("Can Be Played", true))
 	servant_node.summoner_char_infodic = summoner.to_dictionary()
-	servant_node.skill_uniq_summon_id = get_uniq_string_from_object(summon_buff_info)
+	servant_node.skill_uniq_summon_id = str(summon_buff_info.get("Limit Group", full_folder_name))
 	
 	servant_node.script_path = script_local_path
 	servant_node.image_path = sprite_local_path
@@ -600,6 +603,7 @@ func collect_players_state_for_reconnect() -> Dictionary:
 			"units": units_list,
 			"max_command_spells": p_info.max_command_spells,
 			"bot_difficulty": p_info.bot_difficulty,
+			"nickname": p_info.nickname,
 		}
 		
 	var serialized_cells: Dictionary = {}
@@ -631,6 +635,7 @@ func apply_players_state_from_reconnect(state: Dictionary) -> void:
 		p_info.territory_color = p_data.get("territory_color", Color.CORNFLOWER_BLUE)
 		p_info.max_command_spells = int(p_data.get("max_command_spells", 3))
 		p_info.bot_difficulty = str(p_data.get("bot_difficulty", "Normal"))
+		p_info.nickname = str(p_data.get("nickname", "Player"))
 		p_info.units = {}
 		Globals.pu_id_player_info[pu_id] = p_info
 		
@@ -804,3 +809,42 @@ func change_command_spells(pu_id: String, delta: int, allow_overcap: bool = fals
 		new_val = min(peer_info.max_command_spells, new_val)
 	peer_info.command_spells = max(0, new_val)
 	rpc("sync_command_spells_rpc", pu_id, peer_info.command_spells)
+
+@rpc("any_peer", "call_remote", "reliable")
+func request_servant_script_rpc(rel_script_path: String) -> void:
+	if not multiplayer.is_server():
+		return
+	var sender_id: int = multiplayer.get_remote_sender_id()
+	var full_path: String = Globals.user_folder + "/servants/" + rel_script_path
+	var source: String = ""
+	if FileAccess.file_exists(full_path):
+		source = FileAccess.get_file_as_string(full_path)
+	elif ResourceLoader.exists(full_path):
+		var s = load(full_path)
+		if s is GDScript:
+			source = s.source_code
+	rpc_id(sender_id, "receive_servant_script_rpc", rel_script_path, source)
+
+@rpc("authority", "call_remote", "reliable")
+func receive_servant_script_rpc(rel_script_path: String, source: String) -> void:
+	remote_script_received.emit(rel_script_path, source)
+
+@rpc("any_peer", "call_remote", "reliable")
+func request_servant_image_rpc(rel_image_path: String) -> void:
+	if not multiplayer.is_server():
+		return
+	var sender_id: int = multiplayer.get_remote_sender_id()
+	var full_path: String = Globals.user_folder + "/servants/" + rel_image_path
+	var png_bytes := PackedByteArray()
+	if FileAccess.file_exists(full_path):
+		png_bytes = FileAccess.get_file_as_bytes(full_path)
+	elif ResourceLoader.exists(full_path):
+		var res = load(full_path)
+		var img: Image = res.get_image() if res is Texture2D else (res as Image)
+		if img != null:
+			png_bytes = img.save_png_to_buffer()
+	rpc_id(sender_id, "receive_servant_image_rpc", rel_image_path, png_bytes)
+
+@rpc("authority", "call_remote", "reliable")
+func receive_servant_image_rpc(rel_image_path: String, png_bytes: PackedByteArray) -> void:
+	remote_image_received.emit(rel_image_path, png_bytes)

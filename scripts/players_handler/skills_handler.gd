@@ -156,6 +156,29 @@ func check_if_char_info_can_use_skill(char_info: CharInfo, skill_id: int, class_
 			NetworkManager.safe_rpc_to_char(gui, char_info, "show_info_label_with_text_rpc", [Loc.t("MSG_TERRITORY_OCCUPIED")])
 			return false
 	
+	if _effect_contains_buff_name(effs, "Faceless Moon") and node.last_rolled_dice.is_empty():
+		NetworkManager.safe_rpc_to_char(gui, char_info, "show_info_label_with_text_rpc", [Loc.t("MSG_NO_PREV_ROLL")])
+		return false
+		
+	var has_choose_buff: bool = false
+	var any_effect_has_targets: bool = false
+	for eff in effs:
+		if typeof(eff) != TYPE_DICTIONARY:
+			continue
+		if eff.has("Choose Buff"):
+			has_choose_buff = true
+			break
+		var cands: Array = _collect_cast_candidates(
+			char_info, str(eff.get("Cast", "Self")).to_lower(), int(eff.get("Cast Range", 1)), []
+		)
+		cands = ConditionEvaluator.filter_char_infos_by_cast_condition(cands, eff.get("Cast Condition", {}), players_handler)
+		if not cands.is_empty():
+			any_effect_has_targets = true
+			break
+	if not has_choose_buff and not effs.is_empty() and not any_effect_has_targets:
+		NetworkManager.safe_rpc_to_char(gui, char_info, "show_info_label_with_text_rpc", [Loc.t("MSG_NO_SKILL_TARGETS")])
+		return false
+	
 	# Проверка Choose Buff до списания ОД и КД
 	for eff in effs:
 		if typeof(eff) == TYPE_DICTIONARY and eff.has("Choose Buff"):
@@ -450,7 +473,7 @@ func execute_single_skill_effect(action: GameAction) -> void:
 			"single in range"
 		]
 		
-		var candidates: Array = _collect_cast_candidates(source_char, cast_str, cast_range, custom_cast_dics)
+		var candidates: Array = _collect_cast_candidates(source_char, cast_str, cast_range, custom_cast_dics, bool(ctx.get("allow_dead_targets", false)))
 		candidates = ConditionEvaluator.filter_char_infos_by_cast_condition(candidates, cast_condition, players_handler)
 		
 		if candidates.is_empty():
@@ -499,7 +522,7 @@ func _is_hidden_from_caster(candidate: CharInfo, caster: CharInfo) -> bool:
 		return false
 	return not buffs_handler.char_info_has_active_buff(candidate, "Presence Concealment").is_empty()
 
-func _collect_cast_candidates(source_char: CharInfo, cast_str: String, cast_range: int, custom_cast_dics: Array) -> Array:
+func _collect_cast_candidates(source_char: CharInfo, cast_str: String, cast_range: int, custom_cast_dics: Array, allow_dead_targets: bool = false) -> Array:
 	match cast_str:
 		"self":
 			return [source_char]
@@ -525,7 +548,7 @@ func _collect_cast_candidates(source_char: CharInfo, cast_str: String, cast_rang
 			var out: Array = []
 			for dic in custom_cast_dics:
 				var ci = CharInfo.from_dictionary(dic)
-				if ci != null and ci.is_valid() and not ci.get_node().total_dead and not _is_hidden_from_caster(ci, source_char):
+				if ci != null and ci.is_valid() and (allow_dead_targets or not ci.get_node().total_dead) and not _is_hidden_from_caster(ci, source_char):
 					out.append(ci)
 			return out
 		_:
@@ -831,26 +854,30 @@ func handle_pull_enemy_cell_selected(action: GameAction) -> void:
 # --- Summon ---
 func _start_summon(summoner: CharInfo, buff_dict: Dictionary, remaining_override: int = -1) -> void:
 	var limit: int = int(buff_dict.get("Limit", 3))
-	var uniq_id: String = players_handler.get_uniq_string_from_object(buff_dict)
+	var summon_name: String = str(buff_dict.get("Summon Name", ""))
+	var data_location: String = str(buff_dict.get("Servant Data Location", "Main"))
+	var full_folder_name: String = (summoner.get_node().servant_name + "/" + summon_name) if data_location == "Sub" else summon_name
+	var limit_key: String = str(buff_dict.get("Limit Group", full_folder_name))
+	
 	var count: int = 0
 	for unit_id in Globals.pu_id_player_info[summoner.pu_id].units.keys():
 		var u_node = Globals.pu_id_player_info[summoner.pu_id].units[unit_id]
-		if is_instance_valid(u_node) and not u_node.total_dead and u_node.skill_uniq_summon_id == uniq_id:
+		if is_instance_valid(u_node) and not u_node.total_dead and u_node.skill_uniq_summon_id == limit_key:
 			count += 1
 	if count >= limit:
-		NetworkManager.safe_rpc_to_char(gui, summoner, "show_info_label_with_text_rpc", ["Summon limit reached (%d/%d)" % [count, limit]])
+		NetworkManager.safe_rpc_to_char(gui, summoner, "show_info_label_with_text_rpc", [Loc.t("MSG_SUMMON_LIMIT", {"count": count, "limit": limit})])
 		return
 		
 	var amount: int = remaining_override if remaining_override > 0 else max(1, int(buff_dict.get("Amount", 1)))
 	var free_cells: Array[int] = field.get_unoccupied_cells()
 	if free_cells.is_empty():
-		NetworkManager.safe_rpc_to_char(gui, summoner, "show_info_label_with_text_rpc", ["No unoccupied cells to summon"])
+		NetworkManager.safe_rpc_to_char(gui, summoner, "show_info_label_with_text_rpc", [Loc.t("MSG_NO_SUMMON_CELLS")])
 		return
 		
 	fsm.request_input(
 		summoner,
 		InputRequest.Type.CELL_SELECT,
-		{"cells": free_cells, "prompt_text": Loc.t("PROMPT_SUMMON_CELL", {"summon": str(buff_dict.get("Summon Name", "unit")), "left": amount})},
+		{"cells": free_cells, "prompt_text": Loc.t("PROMPT_SUMMON_CELL", {"summon": summon_name, "left": amount})},
 		"Skill Summon Cell Selected",
 		{"summon_buff_info": buff_dict.duplicate(true), "remaining": amount},
 		false
@@ -975,7 +1002,7 @@ func handle_field_manipulation_mode_chosen(action: GameAction) -> void:
 		# Нельзя заблокировать клетку, на которой кто-то стоит
 		cells = cells.filter(func(c): return not field.cell_id_to_char_infos.has(c) or field.cell_id_to_char_infos[c].is_empty())
 	if cells.is_empty():
-		NetworkManager.safe_rpc_to_char(gui, caster, "show_info_label_with_text_rpc", ["No free cells to block in range — choose Capture instead"])
+		NetworkManager.safe_rpc_to_char(gui, caster, "show_info_label_with_text_rpc", [Loc.t("MSG_NO_BLOCK_CELLS")])
 		if not is_capture and not field.get_cells_in_range(cur_cell, int(action.net_data.get("range", 3)), true).is_empty():
 			var retry_ctx: Dictionary = action.net_data.duplicate(true)
 			retry_ctx.erase("input_response")

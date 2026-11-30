@@ -127,6 +127,11 @@ func can_char_info_get_buff(char_info: CharInfo, buff_info: Dictionary, caster_c
 	var buff_types: Array = get_buff_types(buff_info)
 	var char_buffs: Array = get_char_info_buffs(char_info)
 	
+	if buff_info.has("Cast Condition"):
+		var valid_targets: Array = ConditionEvaluator.filter_char_infos_by_cast_condition([char_info], buff_info["Cast Condition"], players_handler)
+		if valid_targets.is_empty():
+			return false
+	
 	# В Presence Concealment другие игроки не могут накладывать дебаффы (rules.tex)
 	if not char_info_has_active_buff(char_info, "Presence Concealment").is_empty():
 		if caster_char != null and not caster_char.equals(char_info) and ("Buff Negative Effect" in buff_types):
@@ -135,9 +140,14 @@ func can_char_info_get_buff(char_info: CharInfo, buff_info: Dictionary, caster_c
 	for buff in char_buffs:
 		if typeof(buff) != TYPE_DICTIONARY:
 			continue
+		
+		var b_name: String = str(buff.get("Name", ""))
+		if not (b_name in ["Nullify Buff", "Nullify Debuff", "Debuff Immune"]):
+			continue
+		
 		if buff.has("Condition") and not ConditionEvaluator.check_condition(buff["Condition"], char_info, players_handler):
 			continue
-		match buff.get("Name", ""):
+		match b_name:
 			"Nullify Buff":
 				var blocked_types: Array = buff.get("Types To Block", ["Buff Positive Effect"])
 				if ConditionEvaluator.intersect(blocked_types, buff_types):
@@ -157,9 +167,12 @@ func can_char_info_get_buff(char_info: CharInfo, buff_info: Dictionary, caster_c
 	for buff in char_buffs:
 		if typeof(buff) != TYPE_DICTIONARY:
 			continue
+		var b_name: String = str(buff.get("Name", ""))
+		if not (b_name in ["Resistance For Buff", "Disable Resistance For Buff"]):
+			continue
 		if buff.has("Condition") and not ConditionEvaluator.check_condition(buff["Condition"], char_info, players_handler):
 			continue
-		match buff.get("Name", ""):
+		match b_name:
 			"Resistance For Buff":
 				if ConditionEvaluator.intersect(buff.get("Types", []), buff_types):
 					has_resistance = true
@@ -174,10 +187,7 @@ func can_char_info_get_buff(char_info: CharInfo, buff_info: Dictionary, caster_c
 			reduce_buff_param_by_name(char_info, "Resistance For Buff", "Uses")
 		return false
 		
-	if buff_info.has("Cast Condition"):
-		var valid_targets: Array = ConditionEvaluator.filter_char_infos_by_cast_condition([char_info], buff_info["Cast Condition"], players_handler)
-		if valid_targets.is_empty():
-			return false
+	
 			
 	return true
 
@@ -584,15 +594,16 @@ func on_unit_turn_start(char_info: CharInfo) -> void:
 	
 	# 2. Проверка Presence Concealment (по rules.tex: min 2 хода, max 5 ходов)
 	var pc_buff: Dictionary = char_info_has_active_buff(char_info, "Presence Concealment")
+	
 	if not pc_buff.is_empty():
 		var turns_passed: int = turns_handler.round_number - int(pc_buff.get("Turn Casted", turns_handler.round_number))
 		var min_turns: int = int(pc_buff.get("Minimum Turns", 2))
 		var max_turns: int = int(pc_buff.get("Maximum Turns", 5))
-		trigger_buffs_on(char_info, "Turn Started")
 		if turns_passed >= max_turns:
-			# Кладём поверх стека (LIFO), чтобы сначала выйти на клетку, а потом отработали триггеры
+			trigger_buffs_on(char_info, "Turn Started")
 			fsm.push_action(GameAction.new(char_info, "Presence Concealment Emerge", null, {"apply_paralysis": false}))
 		elif turns_passed >= min_turns:
+			trigger_buffs_on(char_info, "Turn Started")
 			fsm.request_input(
 				char_info,
 				InputRequest.Type.CONFIRM,
@@ -607,13 +618,15 @@ func on_unit_turn_start(char_info: CharInfo) -> void:
 		else:
 			var left: int = min_turns - turns_passed
 			NetworkManager.safe_rpc_to_char(gui, char_info, "show_info_label_with_text_rpc", [Loc.t("MSG_PC_WAIT", {"turns": left})])
+			# Кладём пропуск хода ВНИЗ стека, а триггеры Turn Started ПОВЕРХ (LIFO)
 			fsm.push_actions_in_order([
 				GameAction.new(char_info, "Unit Turn End"),
 				GameAction.new(char_info, "Finish Unit Turn")
 			])
+			trigger_buffs_on(char_info, "Turn Started")
 		players_handler.broadcast_unit_state(char_info)
 		return
-		
+	
 	# 3. Проверка контроля хода (после тика длительностей — по rules.tex)
 	var stun_buff: Dictionary = char_info_has_active_buff(char_info, "Stun")
 	var para_buff: Dictionary = char_info_has_active_buff(char_info, "Paralysis")
@@ -637,11 +650,11 @@ func on_non_playable_unit_turn_tick(char_info: CharInfo) -> void:
 	if char_info == null or not char_info.is_valid() or char_info.get_node().total_dead:
 		return
 	reduce_buffs_durations(char_info, "Turn Started")
-	reduce_buffs_durations(char_info, "End Turn")
 	clamp_hp_to_max(char_info)
 	trigger_buffs_on(char_info, "Turn Started")
 	if not char_info.get_node().total_dead:
 		trigger_buffs_on(char_info, "End Turn")
+		reduce_buffs_durations(char_info, "End Turn")
 	players_handler.broadcast_unit_state(char_info)
 
 func on_unit_turn_end(char_info: CharInfo) -> void:
@@ -770,7 +783,8 @@ func trigger_buffs_on(char_info: CharInfo, trigger_name: String, triggered_by_ch
 					triggered_by_char,
 					{
 						"single_skill_effect": single_eff,
-						"custom_cast_dics": custom_cast_dics
+						"custom_cast_dics": custom_cast_dics,
+						"allow_dead_targets": (trigger_name == "Total Kill")
 					}
 				))
 				

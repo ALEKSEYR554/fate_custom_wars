@@ -141,6 +141,9 @@ func _ready() -> void:
 		free_np_btn.text = "+6 NP (Debug)"
 		free_np_btn.pressed.connect(func(): NetworkManager.send_action("Debug Add NP"))
 		$left_up_VBoxContainer.add_child(free_np_btn)
+	
+	hide_all_gui_windows("all")
+	info_panel_container.visible = false
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed:
@@ -271,14 +274,17 @@ func _populate_choose_effect(payload: Dictionary) -> void:
 		child.queue_free()
 		
 	var choices: Array = payload.get("choices", [])
-	for choice in choices:
+	for i in range(choices.size()):
+		var choice: Dictionary = choices[i]
+		var title_str: String = Loc.resolve(choice.get("title", "Option"))
 		var rtl := RichTextLabel.new()
-		rtl.name = Loc.resolve(choice.get("title", "Option"))
+		rtl.name = "choice_tab_%d" % i
 		rtl.text = Loc.resolve(choice.get("description", ""))
-		rtl.set_meta("choice_id", choice.get("id", rtl.name))
+		rtl.set_meta("choice_id", choice.get("id", title_str))
 		rtl.set_meta("cost_text", Loc.resolve(choice.get("cost_text", "")))
 		rtl.set_meta("can_use", bool(choice.get("can_use", true)))
 		choose_effect_tab_container.add_child(rtl)
+		choose_effect_tab_container.set_tab_title(choose_effect_tab_container.get_tab_count() - 1, title_str)
 		
 	if choose_effect_tab_container.get_child_count() > 0:
 		choose_effect_tab_container.current_tab = 0

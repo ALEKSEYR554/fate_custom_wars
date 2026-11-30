@@ -214,7 +214,8 @@ func handle_attack_send_to_defender(action: GameAction) -> void:
 			"attacker_dices": ctx["attacker_dices"],
 			"can_evade": opts["can_evade"],
 			"can_parry": opts["can_parry"],
-			"can_defence": opts["can_defence"]
+			"can_defence": opts["can_defence"],
+			"attacker_ignores_evade": _does_attacker_ignore_evade(attacker, defender, ctx.get("phantasm_config", {}))
 		},
 		"Attack Defender Reacted",
 		ctx
@@ -309,15 +310,7 @@ func _resolve_combat_exchange(ctx: Dictionary) -> void:
 				defender.servant_name, def_main, agi_bonus, effective_evade, atk_main
 			])
 			
-			var ignores_evade: bool = not buffs_handler.char_info_has_active_buff(attacker, "Ignore Evade", defender).is_empty()
-			if not ignores_evade:
-				for pb in phantasm_config.get("Phantasm Buffs", []):
-					if typeof(pb) == TYPE_DICTIONARY and str(pb.get("Name", "")).to_lower() == "ignore evade":
-						ignores_evade = true
-						break
-				if ConditionEvaluator.intersect(phantasm_config.get("Ignore", []), ["Evade", "Ignore Evade"]) \
-				or ConditionEvaluator.intersect(phantasm_config.get("ignore", []), ["Evade", "Ignore Evade"]):
-					ignores_evade = true
+			var ignores_evade: bool = _does_attacker_ignore_evade(attacker, defender, phantasm_config)
 			
 			if effective_evade > atk_main and not ignores_evade:
 				outcome = "evaded"
@@ -550,3 +543,14 @@ func _launch_counter_attack(data: Dictionary, damage_type: String) -> void:
 			"attacker_dices": {}
 		}
 	))
+
+func _does_attacker_ignore_evade(attacker: CharInfo, defender: CharInfo, phantasm_config: Dictionary) -> bool:
+	if not buffs_handler.char_info_has_active_buff(attacker, "Ignore Evade", defender).is_empty():
+		return true
+	for pb in phantasm_config.get("Phantasm Buffs", []):
+		if typeof(pb) == TYPE_DICTIONARY and str(pb.get("Name", "")).to_lower() == "ignore evade":
+			return true
+	if ConditionEvaluator.intersect(phantasm_config.get("Ignore", []), ["Evade", "Ignore Evade"]) \
+	or ConditionEvaluator.intersect(phantasm_config.get("ignore", []), ["Evade", "Ignore Evade"]):
+		return true
+	return false

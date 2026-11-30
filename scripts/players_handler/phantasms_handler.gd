@@ -194,6 +194,27 @@ func handle_phantasm_selected(action: GameAction) -> void:
 	var attack_type: String = str(cfg.get("Attack Type", "Buff Granting"))
 	match attack_type:
 		"Buff Granting":
+			var has_valid_target: bool = false
+			for key in ["Effect Before Attack", "Effect", "effect_after_attack"]:
+				if not cfg.has(key):
+					continue
+				var raw = cfg[key]
+				var list: Array = raw if typeof(raw) == TYPE_ARRAY else [raw]
+				for eff in list:
+					if typeof(eff) != TYPE_DICTIONARY:
+						continue
+					var cands: Array = skills_handler._collect_cast_candidates(
+						caster, str(eff.get("Cast", "Self")).to_lower(), int(eff.get("Cast Range", 1)), []
+					)
+					cands = ConditionEvaluator.filter_char_infos_by_cast_condition(cands, eff.get("Cast Condition", {}), players_handler)
+					if not cands.is_empty():
+						has_valid_target = true
+						break
+				if has_valid_target:
+					break
+			if not has_valid_target:
+				NetworkManager.safe_rpc_to_char(gui, caster, "show_info_label_with_text_rpc", [Loc.t("MSG_NP_NO_ENEMIES_FIELD")])
+				return
 			_pay_phantasm_cost_and_announce(caster, ctx)
 			_execute_buff_granting_phantasm(caster, cfg)
 		"Single In Range":
@@ -351,12 +372,7 @@ func handle_phantasm_line_step(action: GameAction) -> void:
 			fsm.push_action(GameAction.new(action.source_char, "Phantasm Cleanup", null, ctx))
 			return
 			
-		if ctx.get("is_dash", false) and not line_cells.is_empty():
-			_pay_phantasm_cost_and_announce(action.source_char, ctx)
-			var dest: int = field.find_nearest_free_cell(int(line_cells[-1]))
-			if dest != -1 and start_cell != -1:
-				field.move_char_info_from_cell_id1_to_cell_id2(action.source_char, start_cell, dest)
-				
+			
 		ctx["target_dics"] = target_dics
 		fsm.push_action(GameAction.new(action.source_char, "Phantasm Targets Resolved", null, ctx))
 		return
@@ -387,7 +403,8 @@ func handle_phantasm_line_cell_selected(action: GameAction) -> void:
 func handle_phantasm_targets_resolved(action: GameAction) -> void:
 	var ctx: Dictionary = action.net_data.duplicate(true)
 	var target_dics: Array = ctx.get("target_dics", [])
-	if target_dics.is_empty():
+	var is_dash: bool = bool(ctx.get("is_dash", false))
+	if target_dics.is_empty() and not is_dash:
 		gui.rpc("add_battle_log_rpc", "%s hit no targets!" % ctx.get("phantasm_name", "Noble Phantasm"))
 		fsm.push_action(GameAction.new(action.source_char, "Phantasm Cleanup", null, ctx))
 		return
@@ -406,6 +423,20 @@ func handle_phantasm_targets_resolved(action: GameAction) -> void:
 			"caster": action.source_char.servant_name,
 			"phantasm": ctx.get("phantasm_name", "Noble Phantasm")
 		}))
+		fsm.push_action(GameAction.new(action.source_char, "Phantasm Cleanup", null, ctx))
+		return
+		
+	# Выполняем рывок Dash ТОЛЬКО после того, как окно прерываний пройдено
+	var line_cells: Array = ctx.get("line_cells", [])
+	if is_dash and not ctx.get("dash_moved", false) and not line_cells.is_empty():
+		ctx["dash_moved"] = true
+		var start_cell: int = int(ctx.get("start_cell_id", -1))
+		var dest: int = field.find_nearest_free_cell(int(line_cells[-1]))
+		if dest != -1 and start_cell != -1:
+			field.move_char_info_from_cell_id1_to_cell_id2(action.source_char, start_cell, dest)
+			
+	if target_dics.is_empty():
+		gui.rpc("add_battle_log_rpc", "%s hit no targets!" % ctx.get("phantasm_name", "Noble Phantasm"))
 		fsm.push_action(GameAction.new(action.source_char, "Phantasm Cleanup", null, ctx))
 		return
 		

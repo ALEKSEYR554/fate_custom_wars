@@ -24,6 +24,10 @@ config/icon="res://icon.svg"
 Globals="*uid://ua7qfyyn6ijl"
 NetworkManager="*uid://cgy6oyffno1jl"
 
+[debug]
+
+file_logging/enable_file_logging=true
+
 [display]
 
 window/stretch/mode="canvas_items"

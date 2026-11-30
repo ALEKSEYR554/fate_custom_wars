@@ -491,12 +491,24 @@ func handle_unit_death(dead_char: CharInfo, killer_char: CharInfo = null, bypass
 		return
 		
 	if not bypass_revives:
-		# 1. Проверка Guts
-		var guts_buff: Dictionary = buffs_handler.char_info_has_active_buff(dead_char, "Guts")
-		if not guts_buff.is_empty():
+		# 1. Проверка Guts (списываем напрямую, чтобы работало и для неснимаемых Type == "Status")
+		var guts_idx: int = -1
+		for i in range(node.buffs.size()):
+			var b = node.buffs[i]
+			if typeof(b) != TYPE_DICTIONARY or str(b.get("Name", "")).to_lower() != "guts":
+				continue
+			if b.has("Condition") and not ConditionEvaluator.check_condition(b["Condition"], dead_char, players_handler, killer_char):
+				continue
+			guts_idx = i
+			break
+		if guts_idx != -1:
+			var guts_buff: Dictionary = node.buffs[guts_idx]
 			var hp_recover: int = int(guts_buff.get("HP To Recover", 1))
 			node.hp = hp_recover
-			buffs_handler.remove_buff_by_name(dead_char, "Guts")
+			if guts_buff.has("Uses") and int(guts_buff["Uses"]) > 1:
+				guts_buff["Uses"] = int(guts_buff["Uses"]) - 1
+			else:
+				node.buffs.remove_at(guts_idx)
 			gui.rpc("add_battle_log_rpc", "%s revived with Guts (%d HP)!" % [node.name, hp_recover])
 			buffs_handler.trigger_buffs_on(dead_char, "Guts Used", killer_char)
 			players_handler.broadcast_unit_state(dead_char)

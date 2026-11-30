@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b7bk0jt1t1ext"
-path="res://.godot/imported/sprite.png-936bb6f836195842fe836e6a9424709f.ctex"
+uid="uid://ckt2bjccgo73q"
+path="res://.godot/imported/sprite_stage_1.png-21aba59add377b463197409bd989f78a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://servants/summer_bb/sprite.png"
-dest_files=["res://.godot/imported/sprite.png-936bb6f836195842fe836e6a9424709f.ctex"]
+source_file="res://servants/summer_bb/sprite_stage_1.png"
+dest_files=["res://.godot/imported/sprite_stage_1.png-21aba59add377b463197409bd989f78a.ctex"]
 
 [params]
 

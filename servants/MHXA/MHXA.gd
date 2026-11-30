@@ -31,7 +31,6 @@ var buffs=[]
 var skill_cooldowns=[]
 var additional_moves=0
 var additional_attack=0
-var current_weapon="Scythe"#if character doen't have weapon then dont touch it
 var phantasm_charge=0
 var attribute
 var gender

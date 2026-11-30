@@ -6,10 +6,12 @@ extends Node
 @onready var buffs_handler: Node = %buffs_handler
 @onready var field: Node3D = %GameField
 
-func _get_active_buffs(char_info: CharInfo) -> Array:
+func _get_active_buffs(char_info: CharInfo, allowed_names: Array[String] = []) -> Array:
 	var result: Array = []
 	for buff in buffs_handler.get_char_info_buffs(char_info):
 		if typeof(buff) != TYPE_DICTIONARY:
+			continue
+		if not allowed_names.is_empty() and not (str(buff.get("Name", "")) in allowed_names):
 			continue
 		if buff.has("Condition"):
 			if not ConditionEvaluator.check_condition(buff["Condition"], char_info, players_handler):
@@ -118,7 +120,7 @@ func get_char_info_attack_power(char_info: CharInfo) -> int:
 
 func get_char_info_attack_range(char_info: CharInfo) -> int:
 	var new_range: int = int(char_info.get_node().attack_range)
-	for buff in _get_active_buffs(char_info):
+	for buff in _get_active_buffs(char_info, ["Attack Range Add", "Attack Range Set"]):
 		match buff.get("Name", ""):
 			"Attack Range Add":
 				new_range += int(buff.get("Power", 0))
@@ -139,7 +141,7 @@ func get_char_info_magical_attack(char_info: CharInfo) -> int:
 			new_stat += ServantStatsResolver.magic_rank_to_power(shifted_r) - ServantStatsResolver.magic_rank_to_power(base_r)
 	
 	
-	for buff in _get_active_buffs(char_info):
+	for buff in _get_active_buffs(char_info, ["Magical Attack Add", "Magical Attack Set"]):
 		match buff.get("Name", ""):
 			"Magical Attack Add":
 				new_stat += int(buff.get("Power", 0))
@@ -158,7 +160,7 @@ func get_char_info_magical_defence(char_info: CharInfo) -> int:
 		# Для magical_defence:
 		new_stat += ServantStatsResolver.magic_rank_to_resistance(shifted_r) - ServantStatsResolver.magic_rank_to_resistance(base_r)
 	
-	for buff in _get_active_buffs(char_info):
+	for buff in _get_active_buffs(char_info, ["Magical Defence Add", "Magical Defence Set"]):
 		match buff.get("Name", ""):
 			"Magical Defence Add":
 				new_stat += int(buff.get("Power", 0))
@@ -173,7 +175,7 @@ func get_char_info_max_hp(char_info: CharInfo) -> int:
 	if cur_end != str(node.endurance):
 		base_hp += ServantStatsResolver.endurance_rank_to_hp(cur_end) - ServantStatsResolver.endurance_rank_to_hp(str(node.endurance))
 	var additional_hp: int = 0
-	for buff in _get_active_buffs(char_info):
+	for buff in _get_active_buffs(char_info, ["Max HP Plus", "Maximum HP Add", "Maximum HP Set"]):
 		match buff.get("Name", ""):
 			"Max HP Plus", "Maximum HP Add":
 				additional_hp += int(buff.get("Power", 1))
@@ -184,7 +186,7 @@ func get_char_info_max_hp(char_info: CharInfo) -> int:
 func get_char_info_agility_rank(char_info: CharInfo) -> String:
 	var rank: String = str(char_info.get_node().agility)
 	var shift: int = _get_captured_cell_rank_bonus(char_info)
-	for buff in _get_active_buffs(char_info):
+	for buff in _get_active_buffs(char_info, ["Agility Set", "Agility Add"]):
 		match buff.get("Name", ""):
 			"Agility Set":
 				rank = str(buff.get("Power", rank))
@@ -195,7 +197,7 @@ func get_char_info_agility_rank(char_info: CharInfo) -> String:
 func get_char_info_endurance(char_info: CharInfo) -> String:
 	var rank: String = str(char_info.get_node().endurance)
 	var shift: int = _get_captured_cell_rank_bonus(char_info)
-	for buff in _get_active_buffs(char_info):
+	for buff in _get_active_buffs(char_info, ["Endurance Set", "Endurance Add"]):
 		match buff.get("Name", ""):
 			"Endurance Set":
 				rank = str(buff.get("Power", rank))
@@ -206,7 +208,7 @@ func get_char_info_endurance(char_info: CharInfo) -> String:
 func get_char_info_luck(char_info: CharInfo) -> String:
 	var rank: String = str(char_info.get_node().luck)
 	var shift: int = _get_captured_cell_rank_bonus(char_info)
-	for buff in _get_active_buffs(char_info):
+	for buff in _get_active_buffs(char_info, ["Luck Set", "Luck Add"]):
 		match buff.get("Name", ""):
 			"Luck Set":
 				rank = str(buff.get("Power", rank))
@@ -217,7 +219,7 @@ func get_char_info_luck(char_info: CharInfo) -> String:
 func get_char_info_strength(char_info: CharInfo) -> String:
 	var rank: String = str(char_info.get_node().strength)
 	var shift: int = _get_captured_cell_rank_bonus(char_info)
-	for buff in _get_active_buffs(char_info):
+	for buff in _get_active_buffs(char_info, ["Strength Set", "Strength Add"]):
 		match buff.get("Name", ""):
 			"Strength Set":
 				rank = str(buff.get("Power", rank))
@@ -236,7 +238,7 @@ func get_char_info_class(char_info: CharInfo) -> String:
 
 func get_char_info_gender(char_info: CharInfo) -> String:
 	var gender: String = str(char_info.get_node().gender)
-	for buff in _get_active_buffs(char_info):
+	for buff in _get_active_buffs(char_info, ["Gender Set"]):
 		if buff.get("Name", "") == "Gender Set":
 			var g: String = str(buff.get("Gender", ""))
 			if g != "":
@@ -246,7 +248,7 @@ func get_char_info_gender(char_info: CharInfo) -> String:
 func get_char_info_traits(char_info: CharInfo) -> Array:
 	var base_traits = char_info.get_node().traits
 	var output: Array = base_traits.duplicate(true) if typeof(base_traits) == TYPE_ARRAY else []
-	for buff in _get_active_buffs(char_info):
+	for buff in _get_active_buffs(char_info, ["Trait Set"]):
 		if buff.get("Name", "") == "Trait Set":
 			var t: String = str(buff.get("Trait", ""))
 			if t != "" and not output.has(t):

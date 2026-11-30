@@ -158,6 +158,8 @@ func _get_other_players_main_char_dics(pu_id: String, filter_pu_ids: Array = [])
 	for other_id in Globals.pu_id_player_info.keys():
 		if other_id == pu_id:
 			continue
+		if players_handler.check_if_all_pu_id_units_dead(other_id):
+			continue
 		if not filter_pu_ids.is_empty() and not (other_id in filter_pu_ids):
 			continue
 		var ci := CharInfo.new(other_id, 0)

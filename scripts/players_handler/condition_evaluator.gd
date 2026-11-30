@@ -1,6 +1,8 @@
 class_name ConditionEvaluator
 extends RefCounted
 
+static var _active_eval_keys: Dictionary = {}
+
 static func intersect(array1: Array, array2: Array) -> bool:
 	for item in array1:
 		if array2.has(item):
@@ -18,8 +20,37 @@ static func contains_all(required: Array, actual: Array) -> bool:
 			return false
 	return true
 
+
+
+
+
+
+
 ## Проверяет условие buff["Condition"] для конкретного персонажа
 static func check_condition(
+	condition: Dictionary,
+	char_info: CharInfo,
+	players_handler: Node,
+	target_char: CharInfo = null
+) -> bool:
+	if condition.is_empty():
+		return true
+	var guard_key: String = "%s|%s|%s" % [
+		char_info.get_uniq_id() if char_info != null else "",
+		str(condition.get("Who To Check", "")),
+		str(condition.get("What To Check", ""))
+	]
+	if guard_key != "||" and _active_eval_keys.has(guard_key):
+		return false
+	if guard_key != "||":
+		_active_eval_keys[guard_key] = true
+	var res: bool = _check_condition_inner(condition, char_info, players_handler, target_char)
+	if guard_key != "||":
+		_active_eval_keys.erase(guard_key)
+	return res
+
+
+static func _check_condition_inner(
 	condition: Dictionary,
 	char_info: CharInfo,
 	players_handler: Node,

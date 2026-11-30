@@ -71,6 +71,7 @@ func send_reconnect_snapshot_to_peer(peer_id: int, client_pu_id: String) -> void
 		"is_in_char_select": Globals.is_in_char_select,
 		"last_rolled_dice": _get_player_last_dice_for_reconnect(client_pu_id),
 		"active_line_cells": _get_active_line_cells_for_reconnect(),
+		"is_game_over": players_handler.turns_handler.is_game_over,
 	}
 	if fsm.active_input_request != null and fsm.active_input_request.target_char.pu_id == client_pu_id:
 		snapshot["pending_input_request"] = fsm.active_input_request.to_dictionary()
@@ -96,6 +97,7 @@ func receive_reconnect_snapshot_rpc(snapshot: Dictionary) -> void:
 	
 	var game_started: bool = bool(snapshot.get("is_game_started", false))
 	Globals.is_game_started = game_started
+	Globals.is_game_over = bool(snapshot.get("is_game_over", false))
 	
 	if not game_started and not bool(snapshot.get("is_in_char_select", false)):
 		return

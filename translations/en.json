@@ -220,5 +220,12 @@
 	"LOBBY_REMOVE_BOT": "Remove Bot",
 	"BOT_EASY": "Easy",
 	"BOT_NORMAL": "Normal",
-	"BOT_HARD": "Hard"
+	"BOT_HARD": "Hard",
+	
+	"MSG_NO_PREV_ROLL": "No previous dice roll to lock!",
+	"MSG_NO_SKILL_TARGETS": "No valid targets for this skill",
+	"MSG_SUMMON_LIMIT": "Summon limit reached ({count}/{limit})",
+	"MSG_NO_SUMMON_CELLS": "No unoccupied cells to summon",
+	"MSG_NO_BLOCK_CELLS": "No free cells to block in range — choose Capture instead",
+	"MSG_INTERCEPT": "{interrupter} intercepts with {skill}!"
 }

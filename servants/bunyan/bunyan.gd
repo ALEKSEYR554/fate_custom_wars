@@ -58,7 +58,7 @@ var skills={
 	"Description ID":"First Skill",
 	"Effect":[
 	{"Buffs":
-		{"Name":"Create New Field Cell",#"ATK Up",
+		{"Name": "ATK Up",
 		"Duration":3,
 		"Power":3},
 	"Cast":"All allies"}
@@ -87,7 +87,7 @@ var skills={
 			"Power":2},
 		"Cast":"All Enemies"},
 		{"Buffs":{"Name":"HP Recovery Up X",
-			"Duration":6,
+			"Duration":5,
 			"Power":2},
 		"Cast":"All Allies"}
 		]

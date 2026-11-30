@@ -21,6 +21,8 @@ var _planned_choice_id: String = ""
 var _planned_target_uid: String = ""
 var _planned_damage_type: String = ""
 
+var _last_state_signature: String = ""
+
 func setup(_fsm: Node) -> void:
 	fsm = _fsm
 	players_handler = fsm.players_handler
@@ -39,9 +41,20 @@ func _get_difficulty(char_info: CharInfo) -> String:
 
 func reset_turn_memory() -> void:
 	_non_progress_steps = 0
+	_last_state_signature = ""
 	_planned_choice_id = ""
 	_planned_target_uid = ""
 	_planned_damage_type = ""
+
+func _make_state_signature(bot_char: CharInfo) -> String:
+	var node = bot_char.get_node()
+	var ap: int = turns_handler.get_action_points(bot_char.pu_id)
+	var cell: int = field.get_current_cell_id_for_char_info(bot_char)
+	var unit_cnt: int = Globals.pu_id_player_info[bot_char.pu_id].units.size() if Globals.pu_id_player_info.has(bot_char.pu_id) else 0
+	return "%d|%d|%d|%d|%d|%d|%d|%d" % [
+		ap, int(node.additional_moves), int(node.additional_attack),
+		int(node.hp), int(node.phantasm_charge), cell, node.buffs.size(), unit_cnt
+	]
 
 # ==========================================
 # 1. ПЛАНИРОВЩИК ХОДА БОТА (Waiting_for_action)
@@ -76,13 +89,14 @@ func _decide_turn_action(bot_char: CharInfo) -> GameAction:
 	var can_move: bool = turns_handler.can_char_info_move(bot_char)
 	var can_attack: bool = turns_handler.can_char_info_attack(bot_char)
 	
-	# Страховка от зацикливания, если действие не сдвинуло состояние
-	if _non_progress_steps >= 4:
-		var taunt_ok: Dictionary = players_handler.can_char_info_end_turn_under_taunt(bot_char)
-		if taunt_ok.get("allowed", true):
-			return GameAction.new(bot_char, "End Turn")
-	_non_progress_steps += 1
-	
+	# Сравниваем снимок состояния — сбрасываем счётчик ТОЛЬКО при реальном прогрессе
+	var cur_sig: String = _make_state_signature(bot_char)
+	if cur_sig == _last_state_signature:
+		_non_progress_steps += 1
+	else:
+		_last_state_signature = cur_sig
+		_non_progress_steps = 0
+		
 	if ap <= 0 and node.additional_moves <= 0 and node.additional_attack <= 0:
 		return GameAction.new(bot_char, "End Turn")
 		
@@ -90,49 +104,51 @@ func _decide_turn_action(bot_char: CharInfo) -> GameAction:
 	if enemies.is_empty():
 		return GameAction.new(bot_char, "End Turn")
 		
+	# Страховка от зацикливания: если 3 попытки подряд не изменили состояние — пропускаем навыки/НФ
+	var skip_complex: bool = (_non_progress_steps >= 2)
+	if _non_progress_steps >= 4:
+		var taunt_ok: Dictionary = players_handler.can_char_info_end_turn_under_taunt(bot_char)
+		if taunt_ok.get("allowed", true):
+			return GameAction.new(bot_char, "End Turn")
+			
 	var nearest_dist: int = _get_distance_to_nearest_enemy(bot_char, enemies)
 	
-	# 1) Командные Заклинания (Normal / Hard)
-	if diff != "Easy":
-		var cs_plan: String = _pick_command_spell(bot_char, diff, nearest_dist)
-		if cs_plan != "":
-			_planned_choice_id = cs_plan
-			_non_progress_steps = 0
-			return GameAction.new(bot_char, "Command Spell Menu Requested")
+	if not skip_complex:
+		# 1) Командные Заклинания (Normal / Hard)
+		if diff != "Easy":
+			var cs_plan: String = _pick_command_spell(bot_char, diff, nearest_dist)
+			if cs_plan != "":
+				_planned_choice_id = cs_plan
+				return GameAction.new(bot_char, "Command Spell Menu Requested")
+				
+		# 2) Навыки
+		var skill_pick: Dictionary = _pick_best_skill(bot_char, diff, enemies, nearest_dist)
+		if not skill_pick.is_empty():
+			return GameAction.new(bot_char, "Skill Usage Request", null, skill_pick)
 			
-	# 2) Навыки (сначала баффы/хил/заряд НФ перед атакой или ультой)
-	var skill_pick: Dictionary = _pick_best_skill(bot_char, diff, enemies, nearest_dist)
-	if not skill_pick.is_empty():
-		_non_progress_steps = 0
-		return GameAction.new(bot_char, "Skill Usage Request", null, skill_pick)
-		
-	# 3) Небесный Фантазм (если заряжен и есть цели / полезный бафф-НФ)
-	var np_choice_id: String = _pick_best_phantasm(bot_char, diff, enemies)
-	if np_choice_id != "":
-		_planned_choice_id = np_choice_id
-		_non_progress_steps = 0
-		return GameAction.new(bot_char, "Phantasm Menu Requested")
-		
+		# 3) Небесный Фантазм
+		var np_choice_id: String = _pick_best_phantasm(bot_char, diff, enemies)
+		if np_choice_id != "":
+			_planned_choice_id = np_choice_id
+			return GameAction.new(bot_char, "Phantasm Menu Requested")
+			
 	# 4) Обычная атака (физ или маг)
 	if can_attack and _can_hit_this_turn(bot_char):
 		var atk_plan: Dictionary = _pick_best_attack(bot_char, diff)
 		if not atk_plan.is_empty():
 			_planned_target_uid = atk_plan["target_uid"]
 			_planned_damage_type = atk_plan["damage_type"]
-			_non_progress_steps = 0
 			return GameAction.new(bot_char, "Attack Requested", null, {"damage_type": atk_plan["damage_type"]})
 			
-	# 5) Перемещение (сближение или удержание дистанции)
+	# 5) Перемещение
 	if can_move:
 		var move_cells: Array[int] = field.get_cells_ids_available_to_move_to_for_char_info(bot_char)
 		move_cells = players_handler.get_taunt_allowed_move_cells(bot_char, move_cells)
 		if not move_cells.is_empty():
 			var desired_cell: int = _pick_best_move_cell(bot_char, move_cells, diff, enemies)
 			if desired_cell != -1:
-				_non_progress_steps = 0
 				return GameAction.new(bot_char, "Move Requested")
 				
-	# 6) Конец хода
 	return GameAction.new(bot_char, "End Turn")
 
 func _can_hit_this_turn(char_info: CharInfo) -> bool:
@@ -259,6 +275,22 @@ func _can_bot_cast_skill_silently(bot_char: CharInfo, skill_id: int, class_skill
 		var cur_cell: int = field.get_current_cell_id_for_char_info(bot_char)
 		if cur_cell == -1 or not field.cell_preference.get(cur_cell, {}).is_empty():
 			return false
+	if skills_handler._effect_contains_buff_name(effs, "Faceless Moon") and node.last_rolled_dice.is_empty():
+		return false
+	for eff in effs:
+		if typeof(eff) == TYPE_DICTIONARY and eff.has("Choose Buff"):
+			var any_ok: bool = false
+			for opt in eff["Choose Buff"].values():
+				if typeof(opt) != TYPE_DICTIONARY:
+					continue
+				var opt_cost: Dictionary = opt.get("Cost", {})
+				if opt_cost.is_empty() or skills_handler.check_if_char_info_has_skill_currency(
+					bot_char, str(opt_cost.get("Currency", "")), int(opt_cost.get("Amount", 0))
+				):
+					any_ok = true
+					break
+			if not any_ok:
+				return false
 	return true
 
 func _score_skill(bot_char: CharInfo, s_info: Dictionary, diff: String, hp_ratio: float, cur_np: int, nearest_dist: int) -> float:
@@ -331,6 +363,7 @@ func _pick_best_phantasm(bot_char: CharInfo, diff: String, enemies: Array[CharIn
 	var cur_np: int = int(node.phantasm_charge)
 	var cur_ap: int = turns_handler.get_action_points(bot_char.pu_id)
 	var has_oc_up: bool = not buffs_handler.char_info_has_active_buff(bot_char, "Overcharge Up").is_empty()
+	var skills_handler: Node = players_handler.skills_handler
 	
 	var best_id: String = ""
 	var best_score: float = 0.0
@@ -344,7 +377,6 @@ func _pick_best_phantasm(bot_char: CharInfo, diff: String, enemies: Array[CharIn
 		if sorted.is_empty():
 			continue
 			
-		# Выбираем максимальный доступный тир
 		var best_tier_idx: int = -1
 		for i in range(sorted.size()):
 			if int(sorted[i]["cost"]) <= cur_np:
@@ -357,7 +389,6 @@ func _pick_best_phantasm(bot_char: CharInfo, diff: String, enemies: Array[CharIn
 		if cfg.get("Consume Action", true) and cur_ap < 1:
 			continue
 			
-		# На Hard при 10-11 НФ и безопасном HP можем подождать 1 ход до Оверчарджа (12 НФ)
 		if diff == "Hard" and sorted.size() > 1 and best_tier_idx == 0 and cur_np >= 10 and cur_np < int(sorted[1]["cost"]):
 			var max_hp: int = stats_handler.get_char_info_max_hp(bot_char)
 			if float(node.hp) / max(1.0, float(max_hp)) > 0.55:
@@ -367,8 +398,29 @@ func _pick_best_phantasm(bot_char: CharInfo, diff: String, enemies: Array[CharIn
 		var score: float = 0.0
 		match attack_type:
 			"Buff Granting":
-				score = 9.0 + float(eff_idx) * 3.0
-			"Single In Range", "All Enemies In Range", "Bomb":
+				# Проверяем, что хотя бы один эффект имеет валидные цели (например, враги-мужчины для Медб)
+				var has_valid_eff: bool = false
+				for eff in cfg.get("Effect", []):
+					if typeof(eff) != TYPE_DICTIONARY:
+						continue
+					var cands: Array = skills_handler._collect_cast_candidates(
+						bot_char, str(eff.get("Cast", "Self")).to_lower(), int(eff.get("Cast Range", 1)), []
+					)
+					cands = ConditionEvaluator.filter_char_infos_by_cast_condition(cands, eff.get("Cast Condition", {}), players_handler)
+					if not cands.is_empty():
+						has_valid_eff = true
+						break
+				if has_valid_eff:
+					score = 9.0 + float(eff_idx) * 3.0
+			"Single In Range":
+				var rng_val: int = int(cfg.get("Range", 1))
+				var in_rng: Array[CharInfo] = players_handler.get_enemies_in_range(bot_char, rng_val).filter(
+					func(e): return players_handler.can_char_info_attack_char_info(bot_char, e)
+				)
+				in_rng = players_handler.get_active_taunt_targets_for_attacker(bot_char, in_rng)
+				if not in_rng.is_empty():
+					score = 12.0 + float(in_rng.size()) * 2.5 + float(eff_idx) * 4.0
+			"All Enemies In Range", "Bomb":
 				var rng_val: int = int(cfg.get("Range", 1))
 				var in_rng: Array[CharInfo] = players_handler.get_enemies_in_range(bot_char, rng_val).filter(
 					func(e): return players_handler.can_char_info_attack_char_info(bot_char, e)
@@ -577,6 +629,7 @@ func _choose_defense_reaction(defender: CharInfo, payload: Dictionary, diff: Str
 	var can_evade: bool = bool(payload.get("can_evade", false))
 	var can_parry: bool = bool(payload.get("can_parry", false))
 	var can_defence: bool = bool(payload.get("can_defence", false))
+	var ignores_evade: bool = bool(payload.get("attacker_ignores_evade", false))
 	
 	var available: Array[String] = []
 	if can_defence: available.append("Defence")
@@ -590,7 +643,12 @@ func _choose_defense_reaction(defender: CharInfo, payload: Dictionary, diff: Str
 	var atk_dices: Dictionary = payload.get("attacker_dices", {})
 	var atk_main: int = int(atk_dices.get("main_dice", 3))
 	
-	# Hard: учитываем уже висящие баффы Evade/Invincible/Anti-Purge
+	# Если атака игнорирует уклонение — на Normal/Hard не тратим реакцию на Evade
+	if ignores_evade:
+		if can_parry and atk_main >= 2 and atk_main <= 5:
+			return "Parry"
+		return "Defence" if can_defence else available[0]
+		
 	if diff == "Hard":
 		if not buffs_handler.char_info_has_active_buff(defender, "Evade").is_empty():
 			return "Evade" if can_evade else available[0]
@@ -626,14 +684,18 @@ func _choose_char_target(bot_char: CharInfo, dics: Array, resume_name: String, d
 				return d
 		return dics[0]
 		
-	# 3) Центр AoE-бомбы (максимум врагов в AOE_Range)
+	# 3) Центр AoE-бомбы (максимум ВРАГОВ бота в AOE_Range вокруг выбранной цели)
 	if resume_name == "Phantasm Bomb Center Selected":
 		var aoe_r: int = int(ctx.get("phantasm_config", {}).get("AOE_Range", 1))
+		var enemies_pu: Array = players_handler.teams_handler.get_enemies_pu_ids(bot_char.pu_id)
 		var best_dic: Dictionary = dics[0]
 		var best_cnt: int = -1
 		for d in dics:
 			var ci: CharInfo = CharInfo.from_dictionary(d)
-			var cnt: int = players_handler.get_enemies_in_range(ci, aoe_r).size()
+			var cnt: int = 0
+			for other: CharInfo in players_handler.get_char_infos_in_range(ci, aoe_r, true):
+				if other.pu_id in enemies_pu:
+					cnt += 1
 			if cnt > best_cnt:
 				best_cnt = cnt
 				best_dic = d

@@ -241,11 +241,12 @@ func _on_teams_button_pressed() -> void:
 	if not Globals.is_my_turn:
 		if not gui.can_open_free_gui_window():
 			return
+		gui.hide_all_gui_windows("all")
 		inspector_portrait.texture = null
 		inspector_stats_text_edit.text = Loc.resolve("DIPLO_READONLY_HEADER")
 		inspector_details_text_edit.text = players_handler.teams_handler._format_relations_summary(Globals.self_pu_id)
 		inspected_char_info = null
-		gui.hide_all_gui_windows("servant_info")
+		servant_info_panel_container.visible = true
 		return
 	if gui.is_choice_menu_open("teams"):
 		gui.cancel_active_cancellable_request()

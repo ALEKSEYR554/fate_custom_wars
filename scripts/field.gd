@@ -820,6 +820,12 @@ func move_char_info_from_cell_id1_to_cell_id2(char_info_to_move: CharInfo, cell_
 			var mount_ci: CharInfo = players_handler.get_char_info_from_uniq_id(mount_uid)
 			if mount_ci != null and mount_ci.is_valid():
 				move_char_info_from_cell_id1_to_cell_id2(mount_ci, cell_id1, cell_id2, false)
+	
+	if move_mounts and node.mount and not node.mounted_by_uniq_ids_array.is_empty():
+		for rider_uid in node.mounted_by_uniq_ids_array:
+			var rider_ci: CharInfo = players_handler.get_char_info_from_uniq_id(rider_uid)
+			if rider_ci != null and rider_ci.is_valid():
+				move_char_info_from_cell_id1_to_cell_id2(rider_ci, cell_id1, cell_id2, false)
 
 @rpc("authority", "call_remote", "reliable")
 func rpc_sync_movement(char_info_dic: Dictionary, cell_id1: int, cell_id2: int) -> void:
@@ -855,14 +861,38 @@ func get_field_buffs_under_char_info(char_info: CharInfo) -> Array:
 	if cell_id == -1 or not cell_preference.has(cell_id):
 		return []
 	var cell_cfg: Dictionary = cell_preference[cell_id]
+	if cell_cfg.is_empty():
+		return []
+		
 	var out_buffs: Array = []
-	if not cell_cfg.is_empty():
-		if cell_cfg.get("Ignore Magical Defence", false) and cell_cfg.get("Owner", "") != "":
-			out_buffs.append({
-				"Name": "Disable Magic Resistance",
-				"Type": "Status",
-				"Owner": cell_cfg["Owner"]
-			})
+	var cell_buffs = cell_cfg.get("Buffs", [])
+	if typeof(cell_buffs) != TYPE_ARRAY or cell_buffs.is_empty():
+		return out_buffs
+		
+	var owner_uid: String = str(cell_cfg.get("Owner", ""))
+	var owner_ci: CharInfo = players_handler.get_char_info_from_uniq_id(owner_uid) if owner_uid != "" else null
+	
+	for b in cell_buffs:
+		if typeof(b) != TYPE_DICTIONARY:
+			continue
+		var apply_to: String = str(b.get("Apply To", "Owner")).to_lower()
+		var allowed: bool = false
+		match apply_to:
+			"everyone":
+				allowed = true
+			"owner":
+				allowed = (owner_uid != "" and char_info.get_uniq_id() == owner_uid)
+			"allies":
+				if owner_ci != null:
+					allowed = (char_info.pu_id in players_handler.teams_handler.get_allies_pu_ids(owner_ci.pu_id))
+			"enemies":
+				if owner_ci != null:
+					allowed = (char_info.pu_id in players_handler.teams_handler.get_enemies_pu_ids(owner_ci.pu_id))
+		if allowed:
+			var copy: Dictionary = b.duplicate(true)
+			copy["Type"] = "Status"
+			out_buffs.append(copy)
+			
 	return out_buffs
 
 func reduce_field_buffs_for_char_info(char_info: CharInfo) -> void:

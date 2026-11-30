@@ -61,6 +61,7 @@ func _on_peer_disconnected(id: int):
 	if disconnected_puid != "":
 		Globals.pu_id_player_info[disconnected_puid].current_peer_id = -1
 		if not Globals.is_game_started and not Globals.is_in_char_select:
+			Globals.pu_id_player_info.erase(disconnected_puid)
 			main_menu.update_lobby_slots()
 			return
 		print("Потеряна связь с pu_id: ", disconnected_puid, ". Запускаем таймер.")
@@ -157,6 +158,8 @@ func rpc_register_client_puid(client_puid: String, client_nickname: String = "Pl
 		if Globals.is_in_char_select:
 			main_menu.rpc_id(sender_id, "hide_host_and_user_gui_and_show_main_gui")
 			main_menu.rpc_id(sender_id, "show_game_field")
+			if field.field_generated:
+				field.rpc_id(sender_id, "rpc_generate_map_with_seed", field.map_seed)
 			main_menu.game_field.players_handler.check_if_all_players_choosed_servants()
 	else:
 		print("Игрок ПЕРЕПОДКЛЮЧИЛСЯ: ", client_puid)

@@ -79,6 +79,9 @@ func _on_connection_failed() -> void:
 
 func _on_server_disconnected() -> void:
 	print("Сервер разорвал соединение.")
+	field.visible = false
+	main_menu.gui.visible = false
+	main_menu._show_screen("connect")
 	_unlock_connect_ui("CONNECT")
 
 func _unlock_connect_ui(button_key: String) -> void:

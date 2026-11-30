@@ -156,8 +156,16 @@ func on_script_path_set():
 		if not multiplayer.has_multiplayer_peer() or multiplayer.is_server():
 			push_error("BaseServant: script not found on host/local at: ", script_path)
 			return
-		rpc_id(1, "request_script_from_host", script_path)
-		var script_source: String = await script_get
+		var ph = get_parent()
+		if ph == null or not ph.has_method("request_servant_script_rpc"):
+			return
+		ph.rpc_id(1, "request_servant_script_rpc", script_path)
+		var script_source: String = ""
+		while true:
+			var res: Array = await ph.remote_script_received
+			if str(res[0]) == script_path:
+				script_source = str(res[1])
+				break
 		if script_source.is_empty():
 			push_error("Received empty script from host for: ", script_path)
 			return
@@ -310,9 +318,23 @@ func on_image_path_set() -> void:
 		if not multiplayer.has_multiplayer_peer() or multiplayer.is_server():
 			push_warning("BaseServant: sprite not found on host/local at: ", image_path)
 			return
-		rpc_id(1, "request_image_from_host", image_path)
-		var tmp_img = await image_got
-		img = Image.create_from_data(tmp_img["width"], tmp_img["height"], tmp_img["mipmaps"], tmp_img["format"], tmp_img["data"])
+		var ph = get_parent()
+		if ph == null or not ph.has_method("request_servant_image_rpc"):
+			return
+		ph.rpc_id(1, "request_servant_image_rpc", image_path)
+		var png_bytes := PackedByteArray()
+		while true:
+			var res: Array = await ph.remote_image_received
+			if str(res[0]) == image_path:
+				png_bytes = res[1]
+				break
+		if png_bytes.is_empty():
+			push_warning("BaseServant: host returned empty sprite for: ", image_path)
+			return
+		img = Image.new()
+		if img.load_png_from_buffer(png_bytes) != OK:
+			push_warning("BaseServant: failed to decode PNG buffer for: ", image_path)
+			return
 		if Globals.choosen_store_type == Globals.Servants_store_type.Memory:
 			Globals.local_path_to_servant_sprite[image_path] = img
 			

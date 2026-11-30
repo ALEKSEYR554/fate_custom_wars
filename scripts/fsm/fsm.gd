@@ -254,7 +254,15 @@ func _validate_input_response(req: InputRequest, response_data: Dictionary) -> b
 			return false
 			
 		InputRequest.Type.NEW_CELL_PLACE:
-			var pos_2d := Vector2(float(response_data.get("pos_x", 0.0)), float(response_data.get("pos_y", 0.0)))
+			var px: float = float(response_data.get("pos_x", NAN))
+			var py: float = float(response_data.get("pos_y", NAN))
+			if not is_finite(px) or not is_finite(py):
+				return false
+			var min_b: Vector2 = field.bounds_min - Vector2(15.0, 15.0)
+			var max_b: Vector2 = field.bounds_max + Vector2(15.0, 15.0)
+			if px < min_b.x or px > max_b.x or py < min_b.y or py > max_b.y:
+				return false
+			var pos_2d := Vector2(px, py)
 			for p in field.points:
 				if p.distance_to(pos_2d) < field.NEW_CELL_MIN_DISTANCE:
 					return false
@@ -644,6 +652,10 @@ func host_force_skip() -> void:
 			active_input_request = null
 			_handle_dice_roll_response(req)
 			return
+		elif req.resume_action_name in ["Interrupt Prompt Answered", "Counter Attack Confirmed", "Presence Concealment Choice", "Dice Reroll Confirmed"]:
+			active_input_request = null
+			_resume_after_input(req, {"agreed": false})
+			return
 		elif req.resume_action_name == "Turn Unit Selected":
 			active_input_request = null
 			var dics: Array = req.payload.get("char_info_dics", [])
@@ -654,11 +666,9 @@ func host_force_skip() -> void:
 			return
 		else:
 			active_input_request = null
-			# Очищаем уже покрашенные клетки линии фантазма из текущего запроса
 			var req_line_cells: Array = req.resume_context.get("line_cells", [])
 			if not req_line_cells.is_empty():
 				field.rpc("rpc_set_line_attack_cells_visual", req_line_cells, false)
-			# Выполняем очистку линий фантазмов, если они уже были в стеке
 			for pending_act in actions_stack:
 				if pending_act.action_name == "Phantasm Cleanup":
 					players_handler.phantasms_handler.handle_phantasm_cleanup(pending_act)
@@ -666,6 +676,8 @@ func host_force_skip() -> void:
 			players_handler.rpc("clear_enemies_highlight_rpc")
 			expecting_reaction_from_char_info = active_char_info_turn
 			current_state = State.Waiting_for_action
+			if active_char_info_turn != null and active_char_info_turn.is_valid() and active_char_info_turn.is_bot():
+				bot_controller.schedule_next_turn_action(active_char_info_turn)
 			return
 			
 	if active_char_info_turn != null and active_char_info_turn.is_valid():
@@ -860,7 +872,7 @@ func _handle_interrupt_prompt_answered(action: GameAction) -> void:
 		buffs_handler.charge_np_for_char_info(interrupter, -cost, "phantasm")
 		var cfg: Dictionary = ctx.get("phantasm_config", {})
 		gui.rpc("add_battle_log_rpc", "%s activated reactive NP: %s!" % [interrupter.servant_name, str(ctx.get("display_name", ""))])
-		gui.rpc("show_info_label_with_text_rpc", "%s intercepts with %s!" % [interrupter.servant_name, str(ctx.get("display_name", ""))])
+		gui.rpc("show_info_label_with_text_rpc", Loc.t("MSG_INTERCEPT", {"interrupter": interrupter.servant_name, "skill": str(ctx.get("display_name", ""))}))
 		for key in ["Effect Before Attack", "Effect", "effect_after_attack"]:
 			if not cfg.has(key):
 				continue

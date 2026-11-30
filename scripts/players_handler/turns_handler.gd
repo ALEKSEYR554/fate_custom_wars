@@ -10,6 +10,7 @@ var turns_order: Array = []
 var turns_counter: int = 0
 var round_number: int = 1
 var is_game_over: bool = false
+var _empty_turn_hops: int = 0
 
 func _ready() -> void:
 	pass
@@ -198,6 +199,7 @@ func handle_turn_unit_selected(action: GameAction) -> void:
 
 func begin_unit_turn(char_info: CharInfo) -> void:
 	if is_game_over: return
+	_empty_turn_hops = 0
 	var pu_id: String = char_info.pu_id
 	var peer_info: PeerInfo = Globals.pu_id_player_info[pu_id]
 	var node = char_info.get_node()
@@ -251,12 +253,19 @@ func finish_unit_turn(char_info: CharInfo) -> void:
 	_start_next_unit_for_pu_id(pu_id)
 
 func _advance_to_next_player(previous_pu_id: String) -> void:
-	var prev_peer_info: PeerInfo = Globals.pu_id_player_info[previous_pu_id]
-	set_action_points(previous_pu_id, 0)
-	if not prev_peer_info.is_bot and prev_peer_info.current_peer_id > 0:
-		rpc_id(prev_peer_info.current_peer_id, "end_turn_locally_for_player")
+	if Globals.pu_id_player_info.has(previous_pu_id):
+		var prev_peer_info: PeerInfo = Globals.pu_id_player_info[previous_pu_id]
+		set_action_points(previous_pu_id, 0)
+		if not prev_peer_info.is_bot and prev_peer_info.current_peer_id > 0:
+			rpc_id(prev_peer_info.current_peer_id, "end_turn_locally_for_player")
 		
 	if turns_order.is_empty():
+		players_handler.teams_handler.announce_victory()
+		return
+		
+	_empty_turn_hops += 1
+	if _empty_turn_hops > turns_order.size():
+		players_handler.teams_handler.announce_victory()
 		return
 		
 	turns_counter += 1

@@ -251,7 +251,7 @@ var phantasms={
 								{
 									"Name":"NP Charge",
 									"Duration":3,
-									"Power":2
+									"Power":1
 								}
 							],
 						"Cast":"Self"},
