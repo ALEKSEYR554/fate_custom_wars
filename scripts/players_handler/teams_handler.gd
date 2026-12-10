@@ -34,6 +34,8 @@ func init_from_teams(teams: Dictionary) -> void:
 @rpc("authority", "call_local", "reliable")
 func sync_relations_rpc(new_relations: Dictionary) -> void:
 	relations = new_relations.duplicate(true)
+	if is_instance_valid(gui):
+		gui.refresh_hud()
 
 func get_full_relations() -> Dictionary:
 	var all_ids: Array = Globals.pu_id_player_info.keys()
@@ -234,6 +236,7 @@ func handle_diplomacy_action_chosen(action: GameAction) -> void:
 	fsm.request_input(caster, InputRequest.Type.CHAR_SELECT, {"char_info_dics": target_dics}, "Diplomacy Target Selected", {"diplomacy_mode": choice}, true)
 
 
+# Обновить handle_diplomacy_target_selected и вынести общую логику в _start_diplomacy_with_target:
 func handle_diplomacy_target_selected(action: GameAction) -> void:
 	var caster: CharInfo = action.source_char
 	var mode: String = str(action.net_data.get("diplomacy_mode", ""))
@@ -241,7 +244,10 @@ func handle_diplomacy_target_selected(action: GameAction) -> void:
 	if target_dic.is_empty():
 		return
 	var target_ci: CharInfo = CharInfo.from_dictionary(target_dic)
-	
+	_start_diplomacy_with_target(caster, target_ci, mode)
+
+func _start_diplomacy_with_target(caster: CharInfo, target_ci: CharInfo, mode: String) -> void:
+	var target_dic: Dictionary = target_ci.to_dictionary()
 	match mode:
 		"propose_ally":
 			fsm.request_input(
@@ -353,3 +359,33 @@ func handle_diplomacy_one_sided_choice(action: GameAction) -> void:
 func handle_diplomacy_public_choice(action: GameAction) -> void:
 	if action.net_data.get("input_response", {}).get("agreed", false):
 		gui.rpc("add_battle_log_rpc", str(action.net_data.get("public_msg", "")))
+
+# Добавить прямой обработчик запроса из нового окна команд:
+func handle_diplomacy_direct_request(action: GameAction) -> void:
+	var caster: CharInfo = action.source_char
+	var mode: String = str(action.net_data.get("diplomacy_mode", ""))
+	var target_pu_id: String = str(action.net_data.get("target_pu_id", ""))
+	if target_pu_id == "" or target_pu_id == caster.pu_id:
+		return
+	if not Globals.pu_id_player_info.has(target_pu_id) or players_handler.check_if_all_pu_id_units_dead(target_pu_id):
+		return
+	var my_rel: Dictionary = get_full_relations().get(caster.pu_id, {})
+	match mode:
+		"propose_ally":
+			if target_pu_id in my_rel.get("allies", []):
+				return
+		"betray":
+			if not (target_pu_id in my_rel.get("allies", [])):
+				return
+		"neutral":
+			pass
+		"declare_enemy":
+			if not (target_pu_id in my_rel.get("neutral", [])):
+				return
+		_:
+			return
+	var target_ci := CharInfo.new(target_pu_id, 0)
+	if not target_ci.is_valid():
+		return
+	NetworkManager.safe_rpc_to_char(gui, caster, "hide_all_windows_from_server")
+	_start_diplomacy_with_target(caster, target_ci, mode)

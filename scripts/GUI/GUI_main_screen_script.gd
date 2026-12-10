@@ -92,7 +92,10 @@ func _ready() -> void:
 	move_child(game_hud, 0) # чтобы модальные окна (actions, dices, confirm) всегда рисовались поверх HUD
 	game_hud.setup(self, players_handler)
 	
-	gui_windows_dictionary["servant_info"] = [game_hud.servant_info_panel_container]
+	# В _ready() после создания game_hud:
+	gui_windows_dictionary["servant_info"] = [game_hud.servant_profile]
+	gui_windows_dictionary["diplomacy_readonly"] = [game_hud.servant_info_panel_container]
+	gui_windows_dictionary["teams_window"] = [game_hud.teams_window]
 	skills_tab_container.tab_changed.connect(_on_skills_tab_changed)
 	class_skills_tab_container.tab_changed.connect(_on_skills_tab_changed)
 	

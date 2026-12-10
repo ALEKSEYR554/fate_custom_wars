@@ -24,6 +24,7 @@ const CLIENT_ALLOWED_ACTIONS: Array[String] = [
 	"Unmount Requested",
 	"End Turn",
 	"Teams Menu Requested",
+	"Diplomacy Direct Request",
 	"Command Spell Menu Requested",
 	"Use Item Requested"
 ]
@@ -496,7 +497,7 @@ func char_info_submited_action_rpc(action_data: Dictionary) -> void:
 		return
 	
 	var immob_reason: String = buffs_handler.get_immobilizing_buff_reason(active_char_info_turn)
-	if immob_reason != "" and not (action.action_name in ["End Turn", "Teams Menu Requested", "Command Spell Menu Requested"]):
+	if immob_reason != "" and not (action.action_name in ["End Turn", "Teams Menu Requested", "Diplomacy Direct Request", "Command Spell Menu Requested"]):
 		NetworkManager.safe_rpc_to_char(gui, active_char_info_turn, "show_info_label_with_text_rpc", [Loc.t("MSG_IMMOBILIZED", {"reason": immob_reason})])
 		return
 	
@@ -674,6 +675,8 @@ func handle_game_action(action:GameAction) -> void:
 			players_handler.teams_handler.handle_diplomacy_one_sided_choice(action)
 		"Diplomacy Public Choice":
 			players_handler.teams_handler.handle_diplomacy_public_choice(action)
+		"Diplomacy Direct Request":
+			players_handler.teams_handler.handle_diplomacy_direct_request(action)
 			
 		# --- Командные Заклинания и Предметы ---
 		"Command Spell Menu Requested":

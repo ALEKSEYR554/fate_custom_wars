@@ -1,0 +1,400 @@
+[gd_scene format=3 uid="uid://ct1iuhh0dfnwf"]
+
+[ext_resource type="Script" uid="uid://dtuh7018ug4fj" path="res://scripts/GUI/teams_window.gd" id="1_teams"]
+[ext_resource type="Texture2D" uid="uid://b5jr3cvusafax" path="res://icon.svg" id="2_icon"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_window_bg"]
+content_margin_left = 10.0
+content_margin_top = 8.0
+content_margin_right = 10.0
+content_margin_bottom = 10.0
+bg_color = Color(0.11, 0.12, 0.15, 0.98)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.42, 0.46, 0.54, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_light"]
+content_margin_left = 8.0
+content_margin_top = 3.0
+content_margin_right = 8.0
+content_margin_bottom = 3.0
+bg_color = Color(0.86, 0.88, 0.92, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.2, 0.22, 0.28, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_light_hover"]
+content_margin_left = 8.0
+content_margin_top = 3.0
+content_margin_right = 8.0
+content_margin_bottom = 3.0
+bg_color = Color(0.96, 0.98, 1, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.12, 0.14, 0.18, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel_box"]
+content_margin_left = 8.0
+content_margin_top = 6.0
+content_margin_right = 8.0
+content_margin_bottom = 6.0
+bg_color = Color(0.07, 0.08, 0.1, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.34, 0.37, 0.44, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_team_card"]
+content_margin_left = 8.0
+content_margin_top = 6.0
+content_margin_right = 8.0
+content_margin_bottom = 8.0
+bg_color = Color(0.1, 0.11, 0.14, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.32, 0.35, 0.42, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_slot_normal"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+bg_color = Color(0.08, 0.09, 0.12, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.28, 0.31, 0.38, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_icon_frame"]
+bg_color = Color(0.03, 0.03, 0.04, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.38, 0.42, 0.5, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_normal"]
+content_margin_left = 8.0
+content_margin_top = 5.0
+content_margin_right = 8.0
+content_margin_bottom = 5.0
+bg_color = Color(0.15, 0.17, 0.21, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.38, 0.42, 0.5, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_pressed"]
+content_margin_left = 8.0
+content_margin_top = 5.0
+content_margin_right = 8.0
+content_margin_bottom = 5.0
+bg_color = Color(0.18, 0.32, 0.46, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.55, 0.82, 1, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_hover"]
+content_margin_left = 8.0
+content_margin_top = 5.0
+content_margin_right = 8.0
+content_margin_bottom = 5.0
+bg_color = Color(0.22, 0.25, 0.32, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.6, 0.72, 0.9, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_disabled"]
+content_margin_left = 8.0
+content_margin_top = 5.0
+content_margin_right = 8.0
+content_margin_bottom = 5.0
+bg_color = Color(0.1, 0.11, 0.13, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.2, 0.22, 0.26, 1)
+
+[node name="TeamsWindow" type="Control" unique_id=157150053]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_teams")
+
+[node name="Backdrop" type="ColorRect" parent="." unique_id=2010747207]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.45)
+
+[node name="WindowPanel" type="PanelContainer" parent="." unique_id=657159370]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -460.0
+offset_top = -280.0
+offset_right = 460.0
+offset_bottom = 280.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_window_bg")
+
+[node name="WindowVBox" type="VBoxContainer" parent="WindowPanel" unique_id=380251190]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="HeaderHBox" type="HBoxContainer" parent="WindowPanel/WindowVBox" unique_id=1144171731]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="TitleLabel" type="Label" parent="WindowPanel/WindowVBox/HeaderHBox" unique_id=429203446]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 20
+text = "Teams"
+horizontal_alignment = 1
+
+[node name="CloseButton" type="Button" parent="WindowPanel/WindowVBox/HeaderHBox" unique_id=1199915529]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(30, 28)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.08, 0.09, 0.12, 1)
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_light")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_light_hover")
+text = "X"
+
+[node name="BodyHBox" type="HBoxContainer" parent="WindowPanel/WindowVBox" unique_id=184322555]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 10
+
+[node name="TeamsScrollPanel" type="PanelContainer" parent="WindowPanel/WindowVBox/BodyHBox" unique_id=888650052]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel_box")
+
+[node name="TeamsScroll" type="ScrollContainer" parent="WindowPanel/WindowVBox/BodyHBox/TeamsScrollPanel" unique_id=1346677565]
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="TeamsListVBox" type="VBoxContainer" parent="WindowPanel/WindowVBox/BodyHBox/TeamsScrollPanel/TeamsScroll" unique_id=509816982]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="TeamCardTemplate" type="PanelContainer" parent="WindowPanel/WindowVBox/BodyHBox/TeamsScrollPanel/TeamsScroll/TeamsListVBox" unique_id=1868918534]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_team_card")
+
+[node name="TeamVBox" type="VBoxContainer" parent="WindowPanel/WindowVBox/BodyHBox/TeamsScrollPanel/TeamsScroll/TeamsListVBox/TeamCardTemplate" unique_id=741477151]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="TeamHeaderLabel" type="Label" parent="WindowPanel/WindowVBox/BodyHBox/TeamsScrollPanel/TeamsScroll/TeamsListVBox/TeamCardTemplate/TeamVBox" unique_id=1419804316]
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+text = "Команда 1:"
+
+[node name="MembersFlow" type="HFlowContainer" parent="WindowPanel/WindowVBox/BodyHBox/TeamsScrollPanel/TeamsScroll/TeamsListVBox/TeamCardTemplate/TeamVBox" unique_id=780026758]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 8
+
+[node name="MemberSlotTemplate" type="PanelContainer" parent="WindowPanel/WindowVBox/BodyHBox/TeamsScrollPanel/TeamsScroll/TeamsListVBox/TeamCardTemplate/TeamVBox/MembersFlow" unique_id=133434169]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(90, 114)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_slot_normal")
+
+[node name="SlotVBox" type="VBoxContainer" parent="WindowPanel/WindowVBox/BodyHBox/TeamsScrollPanel/TeamsScroll/TeamsListVBox/TeamCardTemplate/TeamVBox/MembersFlow/MemberSlotTemplate" unique_id=1756825903]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 3
+
+[node name="IconFrame" type="Panel" parent="WindowPanel/WindowVBox/BodyHBox/TeamsScrollPanel/TeamsScroll/TeamsListVBox/TeamCardTemplate/TeamVBox/MembersFlow/MemberSlotTemplate/SlotVBox" unique_id=507241225]
+custom_minimum_size = Vector2(80, 80)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_icon_frame")
+
+[node name="IconRect" type="TextureRect" parent="WindowPanel/WindowVBox/BodyHBox/TeamsScrollPanel/TeamsScroll/TeamsListVBox/TeamCardTemplate/TeamVBox/MembersFlow/MemberSlotTemplate/SlotVBox/IconFrame" unique_id=466510931]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 1.0
+offset_top = 1.0
+offset_right = -1.0
+offset_bottom = -1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_icon")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="HoldBar" type="ColorRect" parent="WindowPanel/WindowVBox/BodyHBox/TeamsScrollPanel/TeamsScroll/TeamsListVBox/TeamCardTemplate/TeamVBox/MembersFlow/MemberSlotTemplate/SlotVBox/IconFrame" unique_id=893198539]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -3.0
+grow_horizontal = 2
+grow_vertical = 0
+scale = Vector2(1e-05, 1)
+mouse_filter = 2
+color = Color(0.45, 0.85, 1, 1)
+
+[node name="MemberNameLabel" type="Label" parent="WindowPanel/WindowVBox/BodyHBox/TeamsScrollPanel/TeamsScroll/TeamsListVBox/TeamCardTemplate/TeamVBox/MembersFlow/MemberSlotTemplate/SlotVBox" unique_id=979275763]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "Player"
+horizontal_alignment = 1
+clip_text = true
+
+[node name="MemberRelationLabel" type="Label" parent="WindowPanel/WindowVBox/BodyHBox/TeamsScrollPanel/TeamsScroll/TeamsListVBox/TeamCardTemplate/TeamVBox/MembersFlow/MemberSlotTemplate/SlotVBox" unique_id=157166195]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 0.76, 0.86, 1)
+theme_override_font_sizes/font_size = 10
+text = "Servant"
+horizontal_alignment = 1
+clip_text = true
+
+[node name="RightColumnVBox" type="VBoxContainer" parent="WindowPanel/WindowVBox/BodyHBox" unique_id=1339346301]
+custom_minimum_size = Vector2(270, 0)
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="ActionsPanel" type="PanelContainer" parent="WindowPanel/WindowVBox/BodyHBox/RightColumnVBox" unique_id=1377557869]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel_box")
+
+[node name="ActionsVBox" type="VBoxContainer" parent="WindowPanel/WindowVBox/BodyHBox/RightColumnVBox/ActionsPanel" unique_id=1816122430]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="ActionBtn1" type="Button" parent="WindowPanel/WindowVBox/BodyHBox/RightColumnVBox/ActionsPanel/ActionsVBox" unique_id=487948639]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9, 0.92, 0.96, 1)
+theme_override_colors/font_disabled_color = Color(0.45, 0.48, 0.54, 1)
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_btn_disabled")
+text = "1. Propose Alliance"
+alignment = 0
+
+[node name="ActionBtn2" type="Button" parent="WindowPanel/WindowVBox/BodyHBox/RightColumnVBox/ActionsPanel/ActionsVBox" unique_id=143400199]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9, 0.92, 0.96, 1)
+theme_override_colors/font_disabled_color = Color(0.45, 0.48, 0.54, 1)
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_btn_disabled")
+text = "2. Betray Ally"
+alignment = 0
+
+[node name="ActionBtn3" type="Button" parent="WindowPanel/WindowVBox/BodyHBox/RightColumnVBox/ActionsPanel/ActionsVBox" unique_id=1748613734]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9, 0.92, 0.96, 1)
+theme_override_colors/font_disabled_color = Color(0.45, 0.48, 0.54, 1)
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_btn_disabled")
+text = "3. Declare Neutral"
+alignment = 0
+
+[node name="ActionBtn4" type="Button" parent="WindowPanel/WindowVBox/BodyHBox/RightColumnVBox/ActionsPanel/ActionsVBox" unique_id=1882329309]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9, 0.92, 0.96, 1)
+theme_override_colors/font_disabled_color = Color(0.45, 0.48, 0.54, 1)
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_btn_disabled")
+text = "4. Declare Enemy"
+alignment = 0
+
+[node name="ActionDescPanel" type="PanelContainer" parent="WindowPanel/WindowVBox/BodyHBox/RightColumnVBox" unique_id=223961276]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel_box")
+
+[node name="DescVBox" type="VBoxContainer" parent="WindowPanel/WindowVBox/BodyHBox/RightColumnVBox/ActionDescPanel" unique_id=1274665733]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="ActionDescHeaderLabel" type="Label" parent="WindowPanel/WindowVBox/BodyHBox/RightColumnVBox/ActionDescPanel/DescVBox" unique_id=540019480]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.85, 0.45, 1)
+theme_override_font_sizes/font_size = 14
+text = "TEAMS_ACTION_DESC_HEADER"
+
+[node name="DescScroll" type="ScrollContainer" parent="WindowPanel/WindowVBox/BodyHBox/RightColumnVBox/ActionDescPanel/DescVBox" unique_id=1032822508]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="ActionDescLabel" type="Label" parent="WindowPanel/WindowVBox/BodyHBox/RightColumnVBox/ActionDescPanel/DescVBox/DescScroll" unique_id=1145923525]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 12
+text = "TEAMS_PICK_PLAYER_HINT"
+autowrap_mode = 3
+
+[node name="ExecuteActionButton" type="Button" parent="WindowPanel/WindowVBox/BodyHBox/RightColumnVBox/ActionDescPanel/DescVBox" unique_id=368762284]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.08, 0.09, 0.12, 1)
+theme_override_colors/font_disabled_color = Color(0.45, 0.48, 0.54, 1)
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_light")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_light_hover")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_btn_disabled")
+text = "USE"

@@ -2,70 +2,622 @@
 
 [ext_resource type="Texture2D" uid="uid://b5jr3cvusafax" path="res://icon.svg" id="1_nih23"]
 [ext_resource type="Script" uid="uid://cv0sjh4n1kvbv" path="res://scripts/GUI/char_info_gui.gd" id="1_rm4gj"]
-[ext_resource type="Texture2D" uid="uid://cvnnks14oy22l" path="res://np_under.png" id="2_rm4gj"]
 [ext_resource type="Texture2D" uid="uid://cemftktef7sqg" path="res://np.png" id="3_3aaxr"]
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card_bg"]
+content_margin_left = 6.0
+content_margin_top = 6.0
+content_margin_right = 6.0
+content_margin_bottom = 6.0
+bg_color = Color(0.11, 0.12, 0.15, 0.96)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.32, 0.35, 0.42, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_black_box"]
+content_margin_left = 2.0
+content_margin_top = 2.0
+content_margin_right = 2.0
+content_margin_bottom = 2.0
+bg_color = Color(0.03, 0.03, 0.04, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.28, 0.3, 0.36, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ap_box"]
+content_margin_left = 6.0
+content_margin_top = 4.0
+content_margin_right = 6.0
+content_margin_bottom = 4.0
+bg_color = Color(0.06, 0.07, 0.1, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.38, 0.42, 0.5, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ap_dot"]
+bg_color = Color(0.38, 0.72, 1, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.75, 0.92, 1, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_cs_frame"]
+content_margin_left = 2.0
+content_margin_top = 2.0
+content_margin_right = 2.0
+content_margin_bottom = 2.0
+bg_color = Color(0.92, 0.93, 0.95, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.25, 0.27, 0.32, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hp_frame"]
+content_margin_left = 1.0
+content_margin_top = 1.0
+content_margin_right = 1.0
+content_margin_bottom = 1.0
+bg_color = Color(0.06, 0.08, 0.06, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.22, 0.28, 0.22, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_np_empty"]
+bg_color = Color(0.08, 0.09, 0.12, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.35, 0.38, 0.45, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_cs_bar"]
+bg_color = Color(0.84, 0.14, 0.14, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.32, 0.06, 0.06, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_skill_1"]
+content_margin_left = 1.0
+content_margin_top = 1.0
+content_margin_right = 1.0
+content_margin_bottom = 1.0
+bg_color = Color(0.78, 0.22, 0.22, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.95, 0.55, 0.55, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_cd_badge"]
+content_margin_left = 3.0
+content_margin_top = 0.0
+content_margin_right = 3.0
+content_margin_bottom = 0.0
+bg_color = Color(0.95, 0.95, 0.97, 0.96)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.12, 0.14, 0.18, 1)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_skill_2"]
+content_margin_left = 1.0
+content_margin_top = 1.0
+content_margin_right = 1.0
+content_margin_bottom = 1.0
+bg_color = Color(0.24, 0.52, 0.84, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.55, 0.8, 1, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_skill_3"]
+content_margin_left = 1.0
+content_margin_top = 1.0
+content_margin_right = 1.0
+content_margin_bottom = 1.0
+bg_color = Color(0.84, 0.72, 0.22, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 0.92, 0.55, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_normal"]
+content_margin_left = 6.0
+content_margin_top = 2.0
+content_margin_right = 6.0
+content_margin_bottom = 2.0
+bg_color = Color(0.88, 0.89, 0.92, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.2, 0.22, 0.26, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_pressed"]
+content_margin_left = 6.0
+content_margin_top = 2.0
+content_margin_right = 6.0
+content_margin_bottom = 2.0
+bg_color = Color(0.72, 0.74, 0.78, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.1, 0.12, 0.16, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_hover"]
+content_margin_left = 6.0
+content_margin_top = 2.0
+content_margin_right = 6.0
+content_margin_bottom = 2.0
+bg_color = Color(0.96, 0.97, 1, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.1, 0.12, 0.16, 1)
+
 [node name="char_info_gui" type="Control" unique_id=1314026406]
+custom_minimum_size = Vector2(420, 174)
 layout_mode = 3
 anchors_preset = 0
-offset_right = 186.0
+offset_right = 420.0
+offset_bottom = 174.0
 script = ExtResource("1_rm4gj")
 
-[node name="PanelContainer" type="PanelContainer" parent="." unique_id=1648812898]
-layout_mode = 0
-offset_right = 40.0
-offset_bottom = 40.0
+[node name="MainHBox" type="HBoxContainer" parent="." unique_id=8541449]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 6
 
-[node name="VBoxContainer" type="VBoxContainer" parent="PanelContainer" unique_id=1560993938]
+[node name="CardPanel" type="PanelContainer" parent="MainHBox" unique_id=75949372]
 layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_card_bg")
 
-[node name="HBoxContainer" type="HBoxContainer" parent="PanelContainer/VBoxContainer" unique_id=1080879314]
+[node name="CardVBox" type="VBoxContainer" parent="MainHBox/CardPanel" unique_id=854546815]
 layout_mode = 2
+theme_override_constants/separation = 4
 
-[node name="VBoxContainer" type="VBoxContainer" parent="PanelContainer/VBoxContainer/HBoxContainer" unique_id=1524916735]
+[node name="TopRowHBox" type="HBoxContainer" parent="MainHBox/CardPanel/CardVBox" unique_id=1710532874]
 layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 6
 
-[node name="PanelContainer" type="PanelContainer" parent="PanelContainer/VBoxContainer/HBoxContainer/VBoxContainer" unique_id=531472312]
+[node name="PortraitFrame" type="PanelContainer" parent="MainHBox/CardPanel/CardVBox/TopRowHBox" unique_id=1519656529]
+custom_minimum_size = Vector2(110, 110)
 layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_black_box")
 
-[node name="servant_icon_texturRect" type="TextureRect" parent="PanelContainer/VBoxContainer/HBoxContainer/VBoxContainer/PanelContainer" unique_id=1048509051]
+[node name="servant_icon_texturRect" type="TextureRect" parent="MainHBox/CardPanel/CardVBox/TopRowHBox/PortraitFrame" unique_id=719423144]
+unique_name_in_owner = true
 layout_mode = 2
 texture = ExtResource("1_nih23")
+expand_mode = 1
+stretch_mode = 5
 
-[node name="VBoxContainer2" type="VBoxContainer" parent="PanelContainer/VBoxContainer/HBoxContainer" unique_id=1380250325]
+[node name="InfoColumnVBox" type="VBoxContainer" parent="MainHBox/CardPanel/CardVBox/TopRowHBox" unique_id=852038015]
 layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
 
-[node name="noble_phantasm_TextureProgressBar" type="TextureProgressBar" parent="PanelContainer/VBoxContainer/HBoxContainer/VBoxContainer2" unique_id=620432929]
-custom_minimum_size = Vector2(240, 40)
+[node name="BuffsPanel" type="PanelContainer" parent="MainHBox/CardPanel/CardVBox/TopRowHBox/InfoColumnVBox" unique_id=234331496]
+custom_minimum_size = Vector2(0, 32)
 layout_mode = 2
-max_value = 6.0
-value = 1.0
-rounded = true
-allow_greater = true
-nine_patch_stretch = true
-texture_under = ExtResource("2_rm4gj")
-texture_progress = ExtResource("3_3aaxr")
+theme_override_styles/panel = SubResource("StyleBoxFlat_black_box")
 
-[node name="HBoxContainer" type="HBoxContainer" parent="PanelContainer/VBoxContainer/HBoxContainer/VBoxContainer2" unique_id=594081258]
+[node name="BuffsScroll" type="ScrollContainer" parent="MainHBox/CardPanel/CardVBox/TopRowHBox/InfoColumnVBox/BuffsPanel" unique_id=575057943]
 layout_mode = 2
+vertical_scroll_mode = 0
 
-[node name="Label" type="Label" parent="PanelContainer/VBoxContainer/HBoxContainer/VBoxContainer2/HBoxContainer" unique_id=2125531450]
+[node name="BuffsHBox" type="HBoxContainer" parent="MainHBox/CardPanel/CardVBox/TopRowHBox/InfoColumnVBox/BuffsPanel/BuffsScroll" unique_id=1133501639]
+unique_name_in_owner = true
 layout_mode = 2
-text = "My name is dsadadasdas"
+size_flags_vertical = 3
+theme_override_constants/separation = 3
 
-[node name="Label2" type="Label" parent="PanelContainer/VBoxContainer/HBoxContainer/VBoxContainer2/HBoxContainer" unique_id=1496596091]
+[node name="NameAndCSHBox" type="HBoxContainer" parent="MainHBox/CardPanel/CardVBox/TopRowHBox/InfoColumnVBox" unique_id=469092272]
 layout_mode = 2
-text = "12/12"
+size_flags_vertical = 3
+theme_override_constants/separation = 6
 
-[node name="Label" type="Label" parent="PanelContainer/VBoxContainer/HBoxContainer/VBoxContainer2" unique_id=2100713450]
+[node name="NameAndAPVBox" type="VBoxContainer" parent="MainHBox/CardPanel/CardVBox/TopRowHBox/InfoColumnVBox/NameAndCSHBox" unique_id=1006902060]
 layout_mode = 2
-text = "Command spells: 3"
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
 
-[node name="HP_TextureProgressBar" type="TextureProgressBar" parent="PanelContainer/VBoxContainer" unique_id=9107225]
-custom_minimum_size = Vector2(0, 30)
+[node name="NameLabel" type="Label" parent="MainHBox/CardPanel/CardVBox/TopRowHBox/InfoColumnVBox/NameAndCSHBox/NameAndAPVBox" unique_id=587089453]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 17
+text = "Hakuno"
+clip_text = true
+
+[node name="NameUnderline" type="ColorRect" parent="MainHBox/CardPanel/CardVBox/TopRowHBox/InfoColumnVBox/NameAndCSHBox/NameAndAPVBox" unique_id=679779488]
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+color = Color(0.45, 0.48, 0.55, 1)
+
+[node name="APBoxPanel" type="PanelContainer" parent="MainHBox/CardPanel/CardVBox/TopRowHBox/InfoColumnVBox/NameAndCSHBox/NameAndAPVBox" unique_id=813381062]
+layout_mode = 2
+size_flags_horizontal = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_ap_box")
+
+[node name="APHBox" type="HBoxContainer" parent="MainHBox/CardPanel/CardVBox/TopRowHBox/InfoColumnVBox/NameAndCSHBox/NameAndAPVBox/APBoxPanel" unique_id=25600535]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="APDot1" type="Panel" parent="MainHBox/CardPanel/CardVBox/TopRowHBox/InfoColumnVBox/NameAndCSHBox/NameAndAPVBox/APBoxPanel/APHBox" unique_id=994001632]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(20, 20)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_ap_dot")
+
+[node name="APDot2" type="Panel" parent="MainHBox/CardPanel/CardVBox/TopRowHBox/InfoColumnVBox/NameAndCSHBox/NameAndAPVBox/APBoxPanel/APHBox" unique_id=1768277888]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(20, 20)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_ap_dot")
+
+[node name="APDot3" type="Panel" parent="MainHBox/CardPanel/CardVBox/TopRowHBox/InfoColumnVBox/NameAndCSHBox/NameAndAPVBox/APBoxPanel/APHBox" unique_id=1099316602]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(20, 20)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_ap_dot")
+
+[node name="CSColumnVBox" type="VBoxContainer" parent="MainHBox/CardPanel/CardVBox/TopRowHBox/InfoColumnVBox/NameAndCSHBox" unique_id=1051301787]
+layout_mode = 2
+theme_override_constants/separation = 2
+alignment = 1
+
+[node name="CSButtonPanel" type="PanelContainer" parent="MainHBox/CardPanel/CardVBox/TopRowHBox/InfoColumnVBox/NameAndCSHBox/CSColumnVBox" unique_id=685526428]
+custom_minimum_size = Vector2(70, 70)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_styles/panel = SubResource("StyleBoxFlat_cs_frame")
+
+[node name="command_spells_TextureButton" type="TextureButton" parent="MainHBox/CardPanel/CardVBox/TopRowHBox/InfoColumnVBox/NameAndCSHBox/CSColumnVBox/CSButtonPanel" unique_id=781718957]
+unique_name_in_owner = true
+layout_mode = 2
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="command_spells_fallback_Label" type="Label" parent="MainHBox/CardPanel/CardVBox/TopRowHBox/InfoColumnVBox/NameAndCSHBox/CSColumnVBox/CSButtonPanel/command_spells_TextureButton" unique_id=1676497677]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.1, 0.1, 0.14, 1)
+theme_override_font_sizes/font_size = 11
+text = "CS: 3"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="HPFramePanel" type="PanelContainer" parent="MainHBox/CardPanel/CardVBox" unique_id=189183469]
+custom_minimum_size = Vector2(0, 26)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_hp_frame")
+
+[node name="HP_TextureProgressBar" type="TextureProgressBar" parent="MainHBox/CardPanel/CardVBox/HPFramePanel" unique_id=549376601]
+unique_name_in_owner = true
 layout_mode = 2
 max_value = 10.0
-value = 2.0
+value = 10.0
 nine_patch_stretch = true
 texture_progress = ExtResource("3_3aaxr")
-tint_progress = Color(0, 1, 0, 1)
+tint_progress = Color(0.14, 0.84, 0.22, 1)
+
+[node name="HPLabel" type="Label" parent="MainHBox/CardPanel/CardVBox/HPFramePanel/HP_TextureProgressBar" unique_id=1967940235]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 13
+text = "26/26"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BottomMetersHBox" type="HBoxContainer" parent="MainHBox/CardPanel/CardVBox" unique_id=1245067678]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="NPGaugeHBox" type="HBoxContainer" parent="MainHBox/CardPanel/CardVBox/BottomMetersHBox" unique_id=1657047435]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 3
+
+[node name="NPCell1" type="Panel" parent="MainHBox/CardPanel/CardVBox/BottomMetersHBox/NPGaugeHBox" unique_id=2015379102]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 16)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_np_empty")
+
+[node name="NPCell2" type="Panel" parent="MainHBox/CardPanel/CardVBox/BottomMetersHBox/NPGaugeHBox" unique_id=1265160345]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 16)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_np_empty")
+
+[node name="NPCell3" type="Panel" parent="MainHBox/CardPanel/CardVBox/BottomMetersHBox/NPGaugeHBox" unique_id=1281445675]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 16)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_np_empty")
+
+[node name="NPCell4" type="Panel" parent="MainHBox/CardPanel/CardVBox/BottomMetersHBox/NPGaugeHBox" unique_id=633772184]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 16)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_np_empty")
+
+[node name="NPCell5" type="Panel" parent="MainHBox/CardPanel/CardVBox/BottomMetersHBox/NPGaugeHBox" unique_id=1717515091]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 16)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_np_empty")
+
+[node name="NPCell6" type="Panel" parent="MainHBox/CardPanel/CardVBox/BottomMetersHBox/NPGaugeHBox" unique_id=166174606]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 16)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_np_empty")
+
+[node name="CSBarsHBox" type="HBoxContainer" parent="MainHBox/CardPanel/CardVBox/BottomMetersHBox" unique_id=2124356555]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(90, 16)
+layout_mode = 2
+theme_override_constants/separation = 3
+
+[node name="CSBar1" type="Panel" parent="MainHBox/CardPanel/CardVBox/BottomMetersHBox/CSBarsHBox" unique_id=960336914]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 16)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_cs_bar")
+
+[node name="CSBar2" type="Panel" parent="MainHBox/CardPanel/CardVBox/BottomMetersHBox/CSBarsHBox" unique_id=1530570167]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 16)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_cs_bar")
+
+[node name="CSBar3" type="Panel" parent="MainHBox/CardPanel/CardVBox/BottomMetersHBox/CSBarsHBox" unique_id=1361556549]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 16)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_cs_bar")
+
+[node name="SkillsSidePanel" type="PanelContainer" parent="MainHBox" unique_id=1743442900]
+custom_minimum_size = Vector2(54, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_card_bg")
+
+[node name="SkillsSideVBox" type="VBoxContainer" parent="MainHBox/SkillsSidePanel" unique_id=414014134]
+layout_mode = 2
+theme_override_constants/separation = 4
+alignment = 1
+
+[node name="Skill1Slot" type="PanelContainer" parent="MainHBox/SkillsSidePanel/SkillsSideVBox" unique_id=1430258423]
+custom_minimum_size = Vector2(40, 40)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_styles/panel = SubResource("StyleBoxFlat_skill_1")
+
+[node name="Skill1Button" type="TextureButton" parent="MainHBox/SkillsSidePanel/SkillsSideVBox/Skill1Slot" unique_id=2031274894]
+unique_name_in_owner = true
+layout_mode = 2
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="Skill1FallbackLabel" type="Label" parent="MainHBox/SkillsSidePanel/SkillsSideVBox/Skill1Slot/Skill1Button" unique_id=1684559931]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 16
+text = "1"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Skill1CooldownPanel" type="PanelContainer" parent="MainHBox/SkillsSidePanel/SkillsSideVBox/Skill1Slot/Skill1Button" unique_id=1217456589]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -16.0
+offset_top = -15.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_cd_badge")
+
+[node name="Skill1CooldownLabel" type="Label" parent="MainHBox/SkillsSidePanel/SkillsSideVBox/Skill1Slot/Skill1Button/Skill1CooldownPanel" unique_id=1629284952]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.08, 0.1, 0.14, 1)
+theme_override_font_sizes/font_size = 10
+text = "8"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Skill2Slot" type="PanelContainer" parent="MainHBox/SkillsSidePanel/SkillsSideVBox" unique_id=57604266]
+custom_minimum_size = Vector2(40, 40)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_styles/panel = SubResource("StyleBoxFlat_skill_2")
+
+[node name="Skill2Button" type="TextureButton" parent="MainHBox/SkillsSidePanel/SkillsSideVBox/Skill2Slot" unique_id=91426168]
+unique_name_in_owner = true
+layout_mode = 2
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="Skill2FallbackLabel" type="Label" parent="MainHBox/SkillsSidePanel/SkillsSideVBox/Skill2Slot/Skill2Button" unique_id=398167978]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 16
+text = "2"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Skill2CooldownPanel" type="PanelContainer" parent="MainHBox/SkillsSidePanel/SkillsSideVBox/Skill2Slot/Skill2Button" unique_id=875241186]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -16.0
+offset_top = -15.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_cd_badge")
+
+[node name="Skill2CooldownLabel" type="Label" parent="MainHBox/SkillsSidePanel/SkillsSideVBox/Skill2Slot/Skill2Button/Skill2CooldownPanel" unique_id=1631594062]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.08, 0.1, 0.14, 1)
+theme_override_font_sizes/font_size = 10
+text = "7"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Skill3Slot" type="PanelContainer" parent="MainHBox/SkillsSidePanel/SkillsSideVBox" unique_id=568322238]
+custom_minimum_size = Vector2(40, 40)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_styles/panel = SubResource("StyleBoxFlat_skill_3")
+
+[node name="Skill3Button" type="TextureButton" parent="MainHBox/SkillsSidePanel/SkillsSideVBox/Skill3Slot" unique_id=370919351]
+unique_name_in_owner = true
+layout_mode = 2
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="Skill3FallbackLabel" type="Label" parent="MainHBox/SkillsSidePanel/SkillsSideVBox/Skill3Slot/Skill3Button" unique_id=271911406]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 16
+text = "3"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Skill3CooldownPanel" type="PanelContainer" parent="MainHBox/SkillsSidePanel/SkillsSideVBox/Skill3Slot/Skill3Button" unique_id=1386577950]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -16.0
+offset_top = -15.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_cd_badge")
+
+[node name="Skill3CooldownLabel" type="Label" parent="MainHBox/SkillsSidePanel/SkillsSideVBox/Skill3Slot/Skill3Button/Skill3CooldownPanel" unique_id=1313719528]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.08, 0.1, 0.14, 1)
+theme_override_font_sizes/font_size = 10
+text = "9"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="MoreSkillsButton" type="Button" parent="MainHBox/SkillsSidePanel/SkillsSideVBox" unique_id=1278527384]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(40, 22)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_colors/font_color = Color(0.1, 0.12, 0.16, 1)
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "Ещё"

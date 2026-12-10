@@ -64,8 +64,12 @@ var _turn_badge_label: Label
 
 var _mode_25d_btn: Button
 
+const SERVANT_PROFILE_SCENE = preload("res://scenes/gui/servant_profile.tscn")
+var servant_profile: Control
 
-
+# Добавить константу и переменную в начало hud.gd:
+const TEAMS_WINDOW_SCENE = preload("res://scenes/gui/teams_window.tscn")
+var teams_window: Control
 
 func setup(_gui: CanvasLayer, _players_handler: Node3D) -> void:
 	gui = _gui
@@ -73,6 +77,15 @@ func setup(_gui: CanvasLayer, _players_handler: Node3D) -> void:
 	visible = false
 	_init_random_command_spell_set()
 	_init_extra_hud_widgets()
+	char_info_gui.setup(self, gui, players_handler)
+	
+	teams_window = TEAMS_WINDOW_SCENE.instantiate()
+	add_child(teams_window)
+	teams_window.setup(self, gui, players_handler)
+	
+	servant_profile = SERVANT_PROFILE_SCENE.instantiate()
+	add_child(servant_profile)
+	servant_profile.setup(self, gui, players_handler)
 	call_deferred("_connect_camera_signals")
 
 func _connect_camera_signals() -> void:
@@ -353,6 +366,9 @@ func refresh_all() -> void:
 		return
 	visible = true
 	
+	if is_instance_valid(teams_window) and teams_window.visible:
+		teams_window.refresh_window()
+	
 	round_label.text = Loc.resolve(Loc.t("HUD_TURN_TIME", {"round": Globals.current_round, "time": Globals.current_time_of_day}))
 	day_night_texture_rect.texture = SUN_ICON if Globals.current_time_of_day == "Day" else MOON_ICON
 	ap_label.text = Loc.resolve(Loc.t("HUD_AP", {"ap": Globals.self_action_points}))
@@ -376,8 +392,8 @@ func refresh_all() -> void:
 	_refresh_players_buttons()
 	_update_command_spells_button()
 	
-	if servant_info_panel_container.visible and inspected_char_info != null and inspected_char_info.is_valid():
-		_fill_inspector(inspected_char_info)
+	if is_instance_valid(servant_profile) and servant_profile.visible:
+		servant_profile.refresh_profile()
 
 func _refresh_players_buttons() -> void:
 	for child in players_buttons_v_box_container.get_children():
@@ -411,15 +427,12 @@ func _on_player_button_pressed(char_info_dic: Dictionary) -> void:
 	var ci: CharInfo = CharInfo.from_dictionary(char_info_dic)
 	if ci == null or not ci.is_valid():
 		return
-	var same_char: bool = servant_info_panel_container.visible and inspected_char_info != null and inspected_char_info.equals(ci)
+	var same_char: bool = is_instance_valid(servant_profile) and servant_profile.visible and servant_profile.inspected_char_info != null and servant_profile.inspected_char_info.equals(ci)
 	if same_char:
 		gui.hide_all_gui_windows("all")
-		inspected_char_info = null
+		servant_profile.inspected_char_info = null
 		return
-	inspected_char_info = ci
-	_fill_inspector(ci)
-	if not servant_info_panel_container.visible:
-		gui.hide_all_gui_windows("servant_info")
+	open_inspector_for_char_info(ci)
 
 func _on_show_buffs_advanced_check_button_toggled(_toggled_on: bool) -> void:
 	if inspected_char_info != null and inspected_char_info.is_valid():
@@ -546,45 +559,16 @@ func _init_random_command_spell_set() -> void:
 				_command_spell_textures[count] = ImageTexture.create_from_image(img)
 
 func _update_command_spells_button() -> void:
-	var cs_count: int = 3
-	if Globals.pu_id_player_info.has(Globals.self_pu_id):
-		cs_count = max(0, Globals.pu_id_player_info[Globals.self_pu_id].command_spells)
-		
-	if not _command_spell_textures.is_empty():
-		var tex_idx: int = clamp(cs_count, 0, 3)
-		if tex_idx > 0 and _command_spell_textures.has(tex_idx):
-			command_spells_texture_button.texture_normal = _command_spell_textures[tex_idx]
-			command_spells_texture_button.modulate = Color.WHITE
-		else:
-			command_spells_texture_button.texture_normal = _command_spell_textures.get(1, null)
-			command_spells_texture_button.modulate = Color(1.0, 1.0, 1.0, 0.2)
-		# Если КЗ больше 3 (оверкап от краж) — показываем реальное число поверх иконки
-		command_spells_fallback_label.visible = (cs_count > 3)
-		if cs_count > 3:
-			command_spells_fallback_label.text = "CS: %d" % cs_count
-	else:
-		# Заглушка, пока папка command_spells/ не скопирована в проект
-		command_spells_fallback_label.visible = true
-		command_spells_fallback_label.text = "CS: %d" % cs_count
-		command_spells_texture_button.modulate = Color.WHITE if cs_count > 0 else Color(0.5, 0.5, 0.5, 0.6)
+	if is_instance_valid(command_spells_texture_button):
+		command_spells_texture_button.visible = false
 
 func _on_teams_button_pressed() -> void:
-	if not Globals.is_my_turn:
-		if not gui.can_open_free_gui_window():
-			return
-		gui.hide_all_gui_windows("all")
-		inspector_portrait.texture = null
-		inspector_stats_text_edit.text = Loc.resolve("DIPLO_READONLY_HEADER")
-		inspector_details_text_edit.text = players_handler.teams_handler._format_relations_summary(Globals.self_pu_id)
-		inspected_char_info = null
-		servant_info_panel_container.visible = true
-		return
-	if gui.is_choice_menu_open("teams"):
-		gui.cancel_active_cancellable_request()
-		return
 	if not gui.can_open_free_gui_window():
 		return
-	NetworkManager.send_action("Teams Menu Requested")
+	if is_instance_valid(teams_window):
+		if not teams_window.visible:
+			teams_window.refresh_window()
+		gui.hide_all_gui_windows("teams_window")
 
 func _on_command_spells_button_pressed() -> void:
 	if not Globals.is_my_turn:
@@ -619,3 +603,10 @@ func _format_char_display_name(char_info: CharInfo) -> String:
 		elif char_info.pu_id in my_rel.get("neutral", []):
 			rel_key = "HUD_TAG_NEUTRAL"
 	return "%s (%s) %s" % [base_name, owner_nick, Loc.resolve(rel_key)]
+
+func open_inspector_for_char_info(ci: CharInfo, initial_tab: int = -1) -> void:
+	if ci == null or not ci.is_valid() or not gui.can_open_free_gui_window():
+		return
+	servant_profile.open_for_char_info(ci, initial_tab)
+	if not servant_profile.visible:
+		gui.hide_all_gui_windows("servant_info")

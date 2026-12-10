@@ -1,0 +1,1035 @@
+[gd_scene format=3 uid="uid://dle0oqigrdmy"]
+
+[ext_resource type="Script" uid="uid://do5x0rpfgjg7x" path="res://scripts/GUI/servant_profile.gd" id="1_prof"]
+[ext_resource type="Texture2D" uid="uid://b5jr3cvusafax" path="res://icon.svg" id="2_icon"]
+[ext_resource type="Texture2D" uid="uid://cemftktef7sqg" path="res://np.png" id="3_np"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_window_bg"]
+content_margin_left = 10.0
+content_margin_top = 8.0
+content_margin_right = 10.0
+content_margin_bottom = 10.0
+bg_color = Color(0.11, 0.12, 0.15, 0.98)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.42, 0.46, 0.54, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_normal"]
+content_margin_left = 8.0
+content_margin_top = 3.0
+content_margin_right = 8.0
+content_margin_bottom = 3.0
+bg_color = Color(0.86, 0.88, 0.92, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.2, 0.22, 0.28, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_pressed"]
+content_margin_left = 8.0
+content_margin_top = 3.0
+content_margin_right = 8.0
+content_margin_bottom = 3.0
+bg_color = Color(0.7, 0.72, 0.76, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.12, 0.14, 0.18, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_hover"]
+content_margin_left = 8.0
+content_margin_top = 3.0
+content_margin_right = 8.0
+content_margin_bottom = 3.0
+bg_color = Color(0.96, 0.98, 1, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.12, 0.14, 0.18, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel_box"]
+content_margin_left = 6.0
+content_margin_top = 4.0
+content_margin_right = 6.0
+content_margin_bottom = 4.0
+bg_color = Color(0.07, 0.08, 0.1, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.34, 0.37, 0.44, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_portrait_box"]
+content_margin_left = 2.0
+content_margin_top = 2.0
+content_margin_right = 2.0
+content_margin_bottom = 2.0
+bg_color = Color(0.03, 0.03, 0.04, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.4, 0.44, 0.52, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_section_header"]
+content_margin_left = 10.0
+content_margin_top = 2.0
+content_margin_right = 12.0
+content_margin_bottom = 2.0
+bg_color = Color(0.86, 0.88, 0.92, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_color = Color(0.2, 0.22, 0.26, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hp_frame"]
+content_margin_left = 1.0
+content_margin_top = 1.0
+content_margin_right = 1.0
+content_margin_bottom = 1.0
+bg_color = Color(0.06, 0.08, 0.06, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.28, 0.34, 0.28, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_np_empty"]
+bg_color = Color(0.08, 0.09, 0.12, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.35, 0.38, 0.45, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_cs_bar"]
+bg_color = Color(0.84, 0.14, 0.14, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.32, 0.06, 0.06, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_param_fill"]
+bg_color = Color(0.86, 0.42, 0.12, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.28, 0.14, 0.05, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_param_empty"]
+bg_color = Color(0.18, 0.13, 0.1, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.1, 0.08, 0.07, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_skill_card"]
+content_margin_left = 8.0
+content_margin_top = 6.0
+content_margin_right = 8.0
+content_margin_bottom = 6.0
+bg_color = Color(0.1, 0.11, 0.14, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.32, 0.35, 0.42, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_disabled"]
+content_margin_left = 8.0
+content_margin_top = 3.0
+content_margin_right = 8.0
+content_margin_bottom = 3.0
+bg_color = Color(0.22, 0.24, 0.28, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.14, 0.15, 0.18, 1)
+
+[node name="ServantProfile" type="Control" unique_id=1230563342]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_prof")
+
+[node name="Backdrop" type="ColorRect" parent="." unique_id=2084073796]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.45)
+
+[node name="WindowPanel" type="PanelContainer" parent="." unique_id=1474421519]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -450.0
+offset_top = -295.0
+offset_right = 450.0
+offset_bottom = 295.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_window_bg")
+
+[node name="WindowVBox" type="VBoxContainer" parent="WindowPanel" unique_id=666287082]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="HeaderHBox" type="HBoxContainer" parent="WindowPanel/WindowVBox" unique_id=1069002292]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="HeaderTitleLabel" type="Label" parent="WindowPanel/WindowVBox/HeaderHBox" unique_id=1066709644]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 19
+text = "PROFILE_HEADER"
+
+[node name="CloseButton" type="Button" parent="WindowPanel/WindowVBox/HeaderHBox" unique_id=1000586016]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(30, 28)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.08, 0.09, 0.12, 1)
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "X"
+
+[node name="ContentHBox" type="HBoxContainer" parent="WindowPanel/WindowVBox" unique_id=2033864714]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 10
+
+[node name="LeftColumnVBox" type="VBoxContainer" parent="WindowPanel/WindowVBox/ContentHBox" unique_id=1741989695]
+custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="NamePanel" type="PanelContainer" parent="WindowPanel/WindowVBox/ContentHBox/LeftColumnVBox" unique_id=49456966]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel_box")
+
+[node name="ProfileNameLabel" type="Label" parent="WindowPanel/WindowVBox/ContentHBox/LeftColumnVBox/NamePanel" unique_id=326108482]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 17
+text = "Hakuno"
+clip_text = true
+
+[node name="PortraitPanel" type="PanelContainer" parent="WindowPanel/WindowVBox/ContentHBox/LeftColumnVBox" unique_id=1399039127]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_portrait_box")
+
+[node name="ProfileTextureRect" type="TextureRect" parent="WindowPanel/WindowVBox/ContentHBox/LeftColumnVBox/PortraitPanel" unique_id=1357895823]
+unique_name_in_owner = true
+layout_mode = 2
+texture = ExtResource("2_icon")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="ClassPanel" type="PanelContainer" parent="WindowPanel/WindowVBox/ContentHBox/LeftColumnVBox" unique_id=1240049736]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel_box")
+
+[node name="ProfileClassLabel" type="Label" parent="WindowPanel/WindowVBox/ContentHBox/LeftColumnVBox/ClassPanel" unique_id=1727703962]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+text = "Класс: Moon Cancer"
+clip_text = true
+
+[node name="RightColumnVBox" type="VBoxContainer" parent="WindowPanel/WindowVBox/ContentHBox" unique_id=63262160]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 8
+
+[node name="StatsSectionVBox" type="VBoxContainer" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox" unique_id=1885943102]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="StatsHeaderPanel" type="PanelContainer" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox/StatsSectionVBox" unique_id=1513947563]
+layout_mode = 2
+size_flags_horizontal = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_section_header")
+
+[node name="StatsHeaderLabel" type="Label" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox/StatsSectionVBox/StatsHeaderPanel" unique_id=1781817505]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.08, 0.09, 0.12, 1)
+theme_override_font_sizes/font_size = 13
+text = "PROFILE_STATS_TITLE"
+
+[node name="StatsBodyPanel" type="PanelContainer" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox/StatsSectionVBox" unique_id=1390466810]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel_box")
+
+[node name="StatsBodyVBox" type="VBoxContainer" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox/StatsSectionVBox/StatsBodyPanel" unique_id=1303745157]
+layout_mode = 2
+theme_override_constants/separation = 7
+
+[node name="TopVitalsHBox" type="HBoxContainer" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox/StatsSectionVBox/StatsBodyPanel/StatsBodyVBox" unique_id=961662567]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="BarsVBox" type="VBoxContainer" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox/StatsSectionVBox/StatsBodyPanel/StatsBodyVBox/TopVitalsHBox" unique_id=674784028]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 5
+
+[node name="HPRowHBox" type="HBoxContainer" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox/StatsSectionVBox/StatsBodyPanel/StatsBodyVBox/TopVitalsHBox/BarsVBox" unique_id=61515270]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="HPFramePanel" type="PanelContainer" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox/StatsSectionVBox/StatsBodyPanel/StatsBodyVBox/TopVitalsHBox/BarsVBox/HPRowHBox" unique_id=683017214]
+custom_minimum_size = Vector2(0, 22)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_hp_frame")
+
+[node name="ProfileHPBar" type="TextureProgressBar" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox/StatsSectionVBox/StatsBodyPanel/StatsBodyVBox/TopVitalsHBox/BarsVBox/HPRowHBox/HPFramePanel" unique_id=154508608]
+unique_name_in_owner = true
+layout_mode = 2
+max_value = 26.0
+value = 26.0
+nine_patch_stretch = true
+texture_progress = ExtResource("3_np")
+tint_progress = Color(0.14, 0.84, 0.22, 1)
+
+[node name="ProfileHPLabel" type="Label" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox/StatsSectionVBox/StatsBodyPanel/StatsBodyVBox/TopVitalsHBox/BarsVBox/HPRowHBox/HPFramePanel/ProfileHPBar" unique_id=679439392]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 13
+text = "26/26"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ProfileHPTagLabel" type="Label" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox/StatsSectionVBox/StatsBodyPanel/StatsBodyVBox/TopVitalsHBox/BarsVBox/HPRowHBox" unique_id=1373396141]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(36, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "ОЗ:"
+
+[node name="NPRowHBox" type="HBoxContainer" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox/StatsSectionVBox/StatsBodyPanel/StatsBodyVBox/TopVitalsHBox/BarsVBox" unique_id=942036293]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="ProfileNPGaugeHBox" type="HBoxContainer" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox/StatsSectionVBox/StatsBodyPanel/StatsBodyVBox/TopVitalsHBox/BarsVBox/NPRowHBox" unique_id=679486930]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 3
+
+[node name="ProfileNPCell1" type="Panel" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox/StatsSectionVBox/StatsBodyPanel/StatsBodyVBox/TopVitalsHBox/BarsVBox/NPRowHBox/ProfileNPGaugeHBox" unique_id=898666042]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 15)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_np_empty")
+
+[node name="ProfileNPCell2" type="Panel" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox/StatsSectionVBox/StatsBodyPanel/StatsBodyVBox/TopVitalsHBox/BarsVBox/NPRowHBox/ProfileNPGaugeHBox" unique_id=822494970]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 15)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_np_empty")
+
+[node name="ProfileNPCell3" type="Panel" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox/StatsSectionVBox/StatsBodyPanel/StatsBodyVBox/TopVitalsHBox/BarsVBox/NPRowHBox/ProfileNPGaugeHBox" unique_id=1393624667]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 15)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_np_empty")
+
+[node name="ProfileNPCell4" type="Panel" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox/StatsSectionVBox/StatsBodyPanel/StatsBodyVBox/TopVitalsHBox/BarsVBox/NPRowHBox/ProfileNPGaugeHBox" unique_id=1863387493]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 15)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_np_empty")
+
+[node name="ProfileNPCell5" type="Panel" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox/StatsSectionVBox/StatsBodyPanel/StatsBodyVBox/TopVitalsHBox/BarsVBox/NPRowHBox/ProfileNPGaugeHBox" unique_id=558296689]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 15)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_np_empty")
+
+[node name="ProfileNPCell6" type="Panel" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox/StatsSectionVBox/StatsBodyPanel/StatsBodyVBox/TopVitalsHBox/BarsVBox/NPRowHBox/ProfileNPGaugeHBox" unique_id=1230407359]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 15)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_np_empty")
+
+[node name="ProfileNPTagLabel" type="Label" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox/StatsSectionVBox/StatsBodyPanel/StatsBodyVBox/TopVitalsHBox/BarsVBox/NPRowHBox" unique_id=2076978642]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(36, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "ОФ:"
+
+[node name="CSBoxPanel" type="PanelContainer" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox/StatsSectionVBox/StatsBodyPanel/StatsBodyVBox/TopVitalsHBox" unique_id=1133623070]
+custom_minimum_size = Vector2(78, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel_box")
+
+[node name="CSVBox" type="VBoxContainer" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox/StatsSectionVBox/StatsBodyPanel/StatsBodyVBox/TopVitalsHBox/CSBoxPanel" unique_id=1644167439]
+layout_mode = 2
+theme_override_constants/separation = 4
+alignment = 1
+
+[node name="ProfileCSTagLabel" type="Label" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox/StatsSectionVBox/StatsBodyPanel/StatsBodyVBox/TopVitalsHBox/CSBoxPanel/CSVBox" unique_id=163231258]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "КЗ: 3"
+horizontal_alignment = 1
+
+[node name="ProfileCSBarsHBox" type="HBoxContainer" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox/StatsSectionVBox/StatsBodyPanel/StatsBodyVBox/TopVitalsHBox/CSBoxPanel/CSVBox" unique_id=87244060]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(58, 14)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/separation = 4
+
+[node name="ProfileCSBar1" type="Panel" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox/StatsSectionVBox/StatsBodyPanel/StatsBodyVBox/TopVitalsHBox/CSBoxPanel/CSVBox/ProfileCSBarsHBox" unique_id=897983736]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(14, 14)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_cs_bar")
+
+[node name="ProfileCSBar2" type="Panel" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox/StatsSectionVBox/StatsBodyPanel/StatsBodyVBox/TopVitalsHBox/CSBoxPanel/CSVBox/ProfileCSBarsHBox" unique_id=295258003]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(14, 14)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_cs_bar")
+
+[node name="ProfileCSBar3" type="Panel" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox/StatsSectionVBox/StatsBodyPanel/StatsBodyVBox/TopVitalsHBox/CSBoxPanel/CSVBox/ProfileCSBarsHBox" unique_id=1712846049]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(14, 14)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_cs_bar")
+
+[node name="ParametersGrid" type="GridContainer" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox/StatsSectionVBox/StatsBodyPanel/StatsBodyVBox" unique_id=1337394921]
+layout_mode = 2
+theme_override_constants/h_separation = 18
+theme_override_constants/v_separation = 5
+columns = 2
+
+[node name="ParamSTR" type="HBoxContainer" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox/StatsSectionVBox/StatsBodyPanel/StatsBodyVBox/ParametersGrid" unique_id=1695042814]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 5
+
+[node name="STRLabel" type="Label" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox/StatsSectionVBox/StatsBodyPanel/StatsBodyVBox/ParametersGrid/ParamSTR" unique_id=223423108]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(36, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "PARAM_STR"
+
+[node name="STRBars" type="HBoxContainer" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox/StatsSectionVBox/StatsBodyPanel/StatsBodyVBox/ParametersGrid/ParamSTR" unique_id=1578038128]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="STRBar1" type="Panel" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox/StatsSectionVBox/StatsBodyPanel/StatsBodyVBox/ParametersGrid/ParamSTR/STRBars" unique_id=283202243]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("StyleBoxFlat_param_fill")
+
+[node name="STRBar2" type="Panel" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox/StatsSectionVBox/StatsBodyPanel/StatsBodyVBox/ParametersGrid/ParamSTR/STRBars" unique_id=1317527894]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("StyleBoxFlat_param_fill")
+
+[node name="STRBar3" type="Panel" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox/StatsSectionVBox/StatsBodyPanel/StatsBodyVBox/ParametersGrid/ParamSTR/STRBars" unique_id=1432474651]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("StyleBoxFlat_param_fill")
+
+[node name="STRBar4" type="Panel" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox/StatsSectionVBox/StatsBodyPanel/StatsBodyVBox/ParametersGrid/ParamSTR/STRBars" unique_id=828927019]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("StyleBoxFlat_param_empty")
+
+[node name="STRBar5" type="Panel" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox/StatsSectionVBox/StatsBodyPanel/StatsBodyVBox/ParametersGrid/ParamSTR/STRBars" unique_id=553592490]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("StyleBoxFlat_param_empty")
+
+[node name="STRRankLabel" type="Label" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox/StatsSectionVBox/StatsBodyPanel/StatsBodyVBox/ParametersGrid/ParamSTR" unique_id=330992241]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(38, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+text = "C"
+
+[node name="ParamMAG" type="HBoxContainer" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox/StatsSectionVBox/StatsBodyPanel/StatsBodyVBox/ParametersGrid" unique_id=599599524]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 5
+
+[node name="MAGLabel" type="Label" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox/StatsSectionVBox/StatsBodyPanel/StatsBodyVBox/ParametersGrid/ParamMAG" unique_id=1749709620]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(36, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "PARAM_MAG"
+
+[node name="MAGBars" type="HBoxContainer" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox/StatsSectionVBox/StatsBodyPanel/StatsBodyVBox/ParametersGrid/ParamMAG" unique_id=305073979]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="MAGBar1" type="Panel" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox/StatsSectionVBox/StatsBodyPanel/StatsBodyVBox/ParametersGrid/ParamMAG/MAGBars" unique_id=563628816]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("StyleBoxFlat_param_fill")
+
+[node name="MAGBar2" type="Panel" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox/StatsSectionVBox/StatsBodyPanel/StatsBodyVBox/ParametersGrid/ParamMAG/MAGBars" unique_id=331561329]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("StyleBoxFlat_param_fill")
+
+[node name="MAGBar3" type="Panel" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox/StatsSectionVBox/StatsBodyPanel/StatsBodyVBox/ParametersGrid/ParamMAG/MAGBars" unique_id=785361762]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("StyleBoxFlat_param_fill")
+
+[node name="MAGBar4" type="Panel" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox/StatsSectionVBox/StatsBodyPanel/StatsBodyVBox/ParametersGrid/ParamMAG/MAGBars" unique_id=631672394]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("StyleBoxFlat_param_fill")
+
+[node name="MAGBar5" type="Panel" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox/StatsSectionVBox/StatsBodyPanel/StatsBodyVBox/ParametersGrid/ParamMAG/MAGBars" unique_id=1613633176]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("StyleBoxFlat_param_empty")
+
+[node name="MAGRankLabel" type="Label" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox/StatsSectionVBox/StatsBodyPanel/StatsBodyVBox/ParametersGrid/ParamMAG" unique_id=1301862501]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(38, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+text = "B+"
+
+[node name="ParamEND" type="HBoxContainer" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox/StatsSectionVBox/StatsBodyPanel/StatsBodyVBox/ParametersGrid" unique_id=1311168471]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 5
+
+[node name="ENDLabel" type="Label" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox/StatsSectionVBox/StatsBodyPanel/StatsBodyVBox/ParametersGrid/ParamEND" unique_id=224164666]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(36, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "PARAM_END"
+
+[node name="ENDBars" type="HBoxContainer" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox/StatsSectionVBox/StatsBodyPanel/StatsBodyVBox/ParametersGrid/ParamEND" unique_id=788893608]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="ENDBar1" type="Panel" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox/StatsSectionVBox/StatsBodyPanel/StatsBodyVBox/ParametersGrid/ParamEND/ENDBars" unique_id=1765118986]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("StyleBoxFlat_param_fill")
+
+[node name="ENDBar2" type="Panel" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox/StatsSectionVBox/StatsBodyPanel/StatsBodyVBox/ParametersGrid/ParamEND/ENDBars" unique_id=1555210714]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("StyleBoxFlat_param_fill")
+
+[node name="ENDBar3" type="Panel" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox/StatsSectionVBox/StatsBodyPanel/StatsBodyVBox/ParametersGrid/ParamEND/ENDBars" unique_id=591702550]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("StyleBoxFlat_param_fill")
+
+[node name="ENDBar4" type="Panel" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox/StatsSectionVBox/StatsBodyPanel/StatsBodyVBox/ParametersGrid/ParamEND/ENDBars" unique_id=299578414]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("StyleBoxFlat_param_empty")
+
+[node name="ENDBar5" type="Panel" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox/StatsSectionVBox/StatsBodyPanel/StatsBodyVBox/ParametersGrid/ParamEND/ENDBars" unique_id=899205989]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("StyleBoxFlat_param_empty")
+
+[node name="ENDRankLabel" type="Label" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox/StatsSectionVBox/StatsBodyPanel/StatsBodyVBox/ParametersGrid/ParamEND" unique_id=304656952]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(38, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+text = "C"
+
+[node name="ParamLCK" type="HBoxContainer" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox/StatsSectionVBox/StatsBodyPanel/StatsBodyVBox/ParametersGrid" unique_id=87572048]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 5
+
+[node name="LCKLabel" type="Label" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox/StatsSectionVBox/StatsBodyPanel/StatsBodyVBox/ParametersGrid/ParamLCK" unique_id=40912792]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(36, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "PARAM_LCK"
+
+[node name="LCKBars" type="HBoxContainer" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox/StatsSectionVBox/StatsBodyPanel/StatsBodyVBox/ParametersGrid/ParamLCK" unique_id=199464791]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="LCKBar1" type="Panel" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox/StatsSectionVBox/StatsBodyPanel/StatsBodyVBox/ParametersGrid/ParamLCK/LCKBars" unique_id=1811258166]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("StyleBoxFlat_param_fill")
+
+[node name="LCKBar2" type="Panel" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox/StatsSectionVBox/StatsBodyPanel/StatsBodyVBox/ParametersGrid/ParamLCK/LCKBars" unique_id=1373366997]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("StyleBoxFlat_param_fill")
+
+[node name="LCKBar3" type="Panel" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox/StatsSectionVBox/StatsBodyPanel/StatsBodyVBox/ParametersGrid/ParamLCK/LCKBars" unique_id=492331067]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("StyleBoxFlat_param_fill")
+
+[node name="LCKBar4" type="Panel" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox/StatsSectionVBox/StatsBodyPanel/StatsBodyVBox/ParametersGrid/ParamLCK/LCKBars" unique_id=2101295700]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("StyleBoxFlat_param_fill")
+
+[node name="LCKBar5" type="Panel" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox/StatsSectionVBox/StatsBodyPanel/StatsBodyVBox/ParametersGrid/ParamLCK/LCKBars" unique_id=201256534]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("StyleBoxFlat_param_empty")
+
+[node name="LCKRankLabel" type="Label" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox/StatsSectionVBox/StatsBodyPanel/StatsBodyVBox/ParametersGrid/ParamLCK" unique_id=857945408]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(38, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+text = "B"
+
+[node name="ParamAGI" type="HBoxContainer" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox/StatsSectionVBox/StatsBodyPanel/StatsBodyVBox/ParametersGrid" unique_id=173386031]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 5
+
+[node name="AGILabel" type="Label" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox/StatsSectionVBox/StatsBodyPanel/StatsBodyVBox/ParametersGrid/ParamAGI" unique_id=359244212]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(36, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "PARAM_AGI"
+
+[node name="AGIBars" type="HBoxContainer" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox/StatsSectionVBox/StatsBodyPanel/StatsBodyVBox/ParametersGrid/ParamAGI" unique_id=593407728]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="AGIBar1" type="Panel" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox/StatsSectionVBox/StatsBodyPanel/StatsBodyVBox/ParametersGrid/ParamAGI/AGIBars" unique_id=432192477]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("StyleBoxFlat_param_fill")
+
+[node name="AGIBar2" type="Panel" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox/StatsSectionVBox/StatsBodyPanel/StatsBodyVBox/ParametersGrid/ParamAGI/AGIBars" unique_id=1975833632]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("StyleBoxFlat_param_fill")
+
+[node name="AGIBar3" type="Panel" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox/StatsSectionVBox/StatsBodyPanel/StatsBodyVBox/ParametersGrid/ParamAGI/AGIBars" unique_id=1092528319]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("StyleBoxFlat_param_fill")
+
+[node name="AGIBar4" type="Panel" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox/StatsSectionVBox/StatsBodyPanel/StatsBodyVBox/ParametersGrid/ParamAGI/AGIBars" unique_id=1225277940]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("StyleBoxFlat_param_fill")
+
+[node name="AGIBar5" type="Panel" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox/StatsSectionVBox/StatsBodyPanel/StatsBodyVBox/ParametersGrid/ParamAGI/AGIBars" unique_id=1630242317]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("StyleBoxFlat_param_empty")
+
+[node name="AGIRankLabel" type="Label" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox/StatsSectionVBox/StatsBodyPanel/StatsBodyVBox/ParametersGrid/ParamAGI" unique_id=1028515342]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(38, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+text = "B-"
+
+[node name="ParamNP" type="HBoxContainer" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox/StatsSectionVBox/StatsBodyPanel/StatsBodyVBox/ParametersGrid" unique_id=1573126276]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 5
+
+[node name="NPLabel" type="Label" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox/StatsSectionVBox/StatsBodyPanel/StatsBodyVBox/ParametersGrid/ParamNP" unique_id=1790782785]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(36, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "PARAM_NP"
+
+[node name="NPBars" type="HBoxContainer" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox/StatsSectionVBox/StatsBodyPanel/StatsBodyVBox/ParametersGrid/ParamNP" unique_id=1383784675]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="NPBar1" type="Panel" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox/StatsSectionVBox/StatsBodyPanel/StatsBodyVBox/ParametersGrid/ParamNP/NPBars" unique_id=2046105526]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("StyleBoxFlat_param_fill")
+
+[node name="NPBar2" type="Panel" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox/StatsSectionVBox/StatsBodyPanel/StatsBodyVBox/ParametersGrid/ParamNP/NPBars" unique_id=709372449]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("StyleBoxFlat_param_fill")
+
+[node name="NPBar3" type="Panel" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox/StatsSectionVBox/StatsBodyPanel/StatsBodyVBox/ParametersGrid/ParamNP/NPBars" unique_id=1569085994]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("StyleBoxFlat_param_fill")
+
+[node name="NPBar4" type="Panel" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox/StatsSectionVBox/StatsBodyPanel/StatsBodyVBox/ParametersGrid/ParamNP/NPBars" unique_id=1356611571]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("StyleBoxFlat_param_fill")
+
+[node name="NPBar5" type="Panel" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox/StatsSectionVBox/StatsBodyPanel/StatsBodyVBox/ParametersGrid/ParamNP/NPBars" unique_id=1881913315]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("StyleBoxFlat_param_fill")
+
+[node name="NPRankLabel" type="Label" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox/StatsSectionVBox/StatsBodyPanel/StatsBodyVBox/ParametersGrid/ParamNP" unique_id=753701589]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(38, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+text = "EX"
+
+[node name="CombatStatsLabel" type="Label" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox/StatsSectionVBox/StatsBodyPanel/StatsBodyVBox" unique_id=972023699]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.76, 0.8, 0.88, 1)
+theme_override_font_sizes/font_size = 12
+text = "ATK: 3 | Range: 3 | Mag Pow: 0 / Res: 4"
+autowrap_mode = 3
+
+[node name="ProfileTabContainer" type="TabContainer" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox" unique_id=1880608499]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+current_tab = 1
+tab_0/title = "PROFILE_TAB_SKILLS"
+tab_1/title = "PROFILE_TAB_BUFFS"
+tab_2/title = "PROFILE_TAB_NP"
+
+[node name="SkillsTab" type="ScrollContainer" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox/ProfileTabContainer" unique_id=469469082]
+visible = false
+layout_mode = 2
+metadata/_tab_index = 0
+metadata/_tab_name = "PROFILE_TAB_SKILLS"
+
+[node name="SkillsListVBox" type="VBoxContainer" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox/ProfileTabContainer/SkillsTab" unique_id=1526077550]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="SkillCardTemplate" type="PanelContainer" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox/ProfileTabContainer/SkillsTab/SkillsListVBox" unique_id=1899282050]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_skill_card")
+
+[node name="VBox" type="VBoxContainer" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox/ProfileTabContainer/SkillsTab/SkillsListVBox/SkillCardTemplate" unique_id=1772401910]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="SkillTitleLabel" type="Label" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox/ProfileTabContainer/SkillsTab/SkillsListVBox/SkillCardTemplate/VBox" unique_id=1064900154]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.85, 0.45, 1)
+theme_override_font_sizes/font_size = 14
+text = "Навык 1: Название"
+autowrap_mode = 3
+
+[node name="SkillDescLabel" type="Label" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox/ProfileTabContainer/SkillsTab/SkillsListVBox/SkillCardTemplate/VBox" unique_id=1828997601]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "Описание навыка..."
+autowrap_mode = 3
+
+[node name="FooterHBox" type="HBoxContainer" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox/ProfileTabContainer/SkillsTab/SkillsListVBox/SkillCardTemplate/VBox" unique_id=704080331]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="CooldownLabel" type="Label" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox/ProfileTabContainer/SkillsTab/SkillsListVBox/SkillCardTemplate/VBox/FooterHBox" unique_id=1659808402]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.75, 0.82, 0.92, 1)
+theme_override_font_sizes/font_size = 13
+text = "КД: 0"
+
+[node name="UseButton" type="Button" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox/ProfileTabContainer/SkillsTab/SkillsListVBox/SkillCardTemplate/VBox/FooterHBox" unique_id=241109868]
+custom_minimum_size = Vector2(90, 24)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.08, 0.09, 0.12, 1)
+theme_override_colors/font_disabled_color = Color(0.5, 0.52, 0.56, 1)
+theme_override_font_sizes/font_size = 12
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_btn_disabled")
+text = "USE"
+
+[node name="BuffsTab" type="VBoxContainer" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox/ProfileTabContainer" unique_id=1309276145]
+layout_mode = 2
+theme_override_constants/separation = 4
+metadata/_tab_index = 1
+metadata/_tab_name = "PROFILE_TAB_BUFFS"
+
+[node name="BuffsTopHBox" type="HBoxContainer" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox/ProfileTabContainer/BuffsTab" unique_id=1457332667]
+layout_mode = 2
+
+[node name="AdvancedBuffsCheckButton" type="CheckButton" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox/ProfileTabContainer/BuffsTab/BuffsTopHBox" unique_id=238171578]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Advanced buffs"
+
+[node name="BuffsScroll" type="ScrollContainer" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox/ProfileTabContainer/BuffsTab" unique_id=1252551586]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="ProfileBuffsListVBox" type="VBoxContainer" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox/ProfileTabContainer/BuffsTab/BuffsScroll" unique_id=346069297]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="PhantasmsTab" type="ScrollContainer" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox/ProfileTabContainer" unique_id=392226407]
+visible = false
+layout_mode = 2
+metadata/_tab_index = 2
+metadata/_tab_name = "PROFILE_TAB_NP"
+
+[node name="PhantasmsListVBox" type="VBoxContainer" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox/ProfileTabContainer/PhantasmsTab" unique_id=34639258]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="SkillConfirmOverlay" type="Control" parent="." unique_id=429665478]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Dim" type="ColorRect" parent="SkillConfirmOverlay" unique_id=1691889799]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.58)
+
+[node name="ConfirmPanel" type="PanelContainer" parent="SkillConfirmOverlay" unique_id=291982251]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -240.0
+offset_top = -135.0
+offset_right = 240.0
+offset_bottom = 135.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_window_bg")
+
+[node name="ConfirmVBox" type="VBoxContainer" parent="SkillConfirmOverlay/ConfirmPanel" unique_id=354831711]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="ConfirmQuestionLabel" type="Label" parent="SkillConfirmOverlay/ConfirmPanel/ConfirmVBox" unique_id=1127691183]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+text = "PROFILE_CONFIRM_SKILL"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="ConfirmSkillTitleLabel" type="Label" parent="SkillConfirmOverlay/ConfirmPanel/ConfirmVBox" unique_id=1171661855]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.85, 0.45, 1)
+theme_override_font_sizes/font_size = 14
+text = "Skill"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="ConfirmDescScroll" type="ScrollContainer" parent="SkillConfirmOverlay/ConfirmPanel/ConfirmVBox" unique_id=1895744532]
+custom_minimum_size = Vector2(0, 110)
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="ConfirmSkillDescLabel" type="Label" parent="SkillConfirmOverlay/ConfirmPanel/ConfirmVBox/ConfirmDescScroll" unique_id=1836469519]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 12
+autowrap_mode = 3
+
+[node name="ConfirmButtonsHBox" type="HBoxContainer" parent="SkillConfirmOverlay/ConfirmPanel/ConfirmVBox" unique_id=474436711]
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="ConfirmYesButton" type="Button" parent="SkillConfirmOverlay/ConfirmPanel/ConfirmVBox/ConfirmButtonsHBox" unique_id=1101301486]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(110, 30)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.08, 0.09, 0.12, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "Yes"
+
+[node name="ConfirmNoButton" type="Button" parent="SkillConfirmOverlay/ConfirmPanel/ConfirmVBox/ConfirmButtonsHBox" unique_id=902085561]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(110, 30)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.08, 0.09, 0.12, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "No"
