@@ -16,13 +16,14 @@ func _bind_scene_nodes() -> void:
 		players_handler = main_game_holder_node3D.find_child("players_handler", false, false)
 
 func send_action(action_name: String, target: CharInfo = null, net_data: Dictionary = {}) -> void:
-	if Globals.current_self_char_info == null:
-		push_warning("NetworkManager.send_action: current_self_char_info is null")
+	if Globals.current_self_char_info == null or not _ensure_scene_nodes():
 		return
 	var action = GameAction.new(Globals.current_self_char_info, action_name, target, net_data)
 	fsm.rpc_id(1, "char_info_submited_action_rpc", action.to_dictionary())
 
 func send_input_response(request_id: String, response_data: Dictionary = {}) -> void:
+	if not _ensure_scene_nodes():
+		return
 	fsm.rpc_id(1, "submit_input_response_rpc", request_id, response_data)
 
 func send_initial_servant(choosen_servant: Dictionary) -> void:
@@ -81,6 +82,7 @@ func send_reconnect_snapshot_to_peer(peer_id: int, client_pu_id: String) -> void
 @rpc("authority", "call_remote", "reliable")
 func receive_reconnect_snapshot_rpc(snapshot: Dictionary) -> void:
 	print("NetworkManager: Applying full reconnect snapshot...")
+	_ensure_scene_nodes()
 	var main_node = get_tree().root.find_child("Main", false, false)
 	if not is_instance_valid(main_node):
 		return
@@ -179,3 +181,8 @@ func safe_rpc_to_char(node: Node, char_info: CharInfo, method: String, args: Arr
 	if char_info == null or char_info.is_bot():
 		return false
 	return safe_rpc_to_peer(node, char_info.peer_id, method, args)
+
+func _ensure_scene_nodes() -> bool:
+	if not is_instance_valid(field) or not is_instance_valid(fsm) or not is_instance_valid(players_handler):
+		_bind_scene_nodes()
+	return is_instance_valid(field) and is_instance_valid(fsm) and is_instance_valid(players_handler)

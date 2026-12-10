@@ -123,6 +123,7 @@ func handle_attack_confirmed(action: GameAction) -> void:
 
 func handle_execute_attack(action: GameAction) -> void:
 	var ctx: Dictionary = action.net_data.duplicate(true)
+	var was_cancelled: bool = fsm.consume_interrupt_cancelled(str(ctx.get("interrupt_id", "")))
 	var attacker: CharInfo = CharInfo.from_dictionary(ctx["attacker_char_dic"])
 	var defender: CharInfo = CharInfo.from_dictionary(ctx["defender_char_dic"])
 	if attacker == null or defender == null or not attacker.is_valid() or not defender.is_valid():
@@ -130,7 +131,6 @@ func handle_execute_attack(action: GameAction) -> void:
 	if attacker.get_node().total_dead or defender.get_node().total_dead:
 		return
 		
-	# Окно прерываний PRE_ATTACK (Авалон, Ро Айяс, Лорд Камелот, Хозоин и т.д.)
 	if not ctx.get("pre_attack_checked", false) and not ctx.get("is_parry_retry", false):
 		ctx["pre_attack_checked"] = true
 		ctx["interrupt_id"] = Globals.UUID.v4()
@@ -138,20 +138,19 @@ func handle_execute_attack(action: GameAction) -> void:
 		if fsm.try_open_interrupt_window("PRE_ATTACK", attacker, [ctx["defender_char_dic"]], ctx["interrupt_id"], resume_act):
 			return
 			
-	if fsm.consume_interrupt_cancelled(str(ctx.get("interrupt_id", ""))):
+	if was_cancelled:
 		if ctx.get("consume_action_point", true) and ctx.get("damage_type", Globals.DAMAGE_TYPE.PHYSICAL) != Globals.DAMAGE_TYPE.PHANTASM:
 			turns_handler.consume_attack_cost(attacker)
 		gui.rpc("show_info_label_with_text_rpc", Loc.t("MSG_ATTACK_INTERRUPTED", {"attacker": attacker.servant_name}))
 		return
 		
-	# Если кубики уже брошены заранее (например, AOE-фантазм), сразу идём к защитнику
 	if not ctx.get("attacker_dices", {}).is_empty():
 		fsm.push_action(GameAction.new(attacker, "Attack Send To Defender", defender, ctx))
 		return
 		
 	var label_txt: Dictionary = Loc.t("PROMPT_ROLL_PARRY_RETRY", {"stamina": int(ctx.get("parry_left", 0))}) \
-	if ctx.get("is_parry_retry", false) \
-	else Loc.t("PROMPT_ROLL_ATTACK", {"damage_type": ctx.get("damage_type", "Physical")})
+		if ctx.get("is_parry_retry", false) \
+		else Loc.t("PROMPT_ROLL_ATTACK", {"damage_type": ctx.get("damage_type", "Physical")})
 		
 	fsm.request_input(
 		attacker,
@@ -315,7 +314,10 @@ func _resolve_combat_exchange(ctx: Dictionary) -> void:
 			if effective_evade > atk_main and not ignores_evade:
 				outcome = "evaded"
 				hitted = false
-				gui.rpc("show_info_label_with_text_rpc", Loc.t("MSG_EVADED_ATTACK", {"defender": defender.servant_name}))
+				gui.rpc("add_battle_log_rpc", "%s EVADED %s's attack! (%d vs %d)" % [defender.servant_name, attacker.servant_name, effective_evade, atk_main])
+				players_handler.rpc("play_unit_feedback_rpc", defender.to_dictionary(), Loc.t("FLOAT_EVADED"), Color(0.35, 0.95, 1.0), Color(1.0, 2.0, 2.5, 1.0))
+				gui.rpc("show_info_label_with_text_rpc", Loc.t("MSG_EVADED_ATTACK_DETAIL", {"defender": defender.servant_name, "evade": effective_evade, "atk": atk_main}))
+				NetworkManager.safe_rpc_to_char(gui, attacker, "show_combat_alert_rpc", [Loc.t("MSG_YOUR_ATTACK_EVADED", {"defender": defender.servant_name, "evade": effective_evade, "atk": atk_main})])
 			elif effective_evade == atk_main and not ignores_evade:
 				var dmg_res: Dictionary = _apply_calculated_hit(attacker, defender, attacker_dices, defender_dices, damage_type, "Halfed Damage", phantasm_config)
 				outcome = "Halfed Damage" if dmg_res["hitted"] else dmg_res["outcome"]
@@ -368,11 +370,17 @@ func _apply_calculated_hit(
 		gui.rpc("add_battle_log_rpc", "  " + line)
 		
 	if calc["evaded_by_buff"]:
-		buffs_handler.reduce_buff_param_by_name(defender, "Evade", "Power", true)
+		var ev_idx: int = int(calc.get("evade_buff_idx", -1))
+		if ev_idx >= 0:
+			buffs_handler.reduce_buff_params_at_indices(defender, [ev_idx] as Array[int], "Power")
+		else:
+			buffs_handler.reduce_buff_param_by_name(defender, "Evade", "Power", true)
+		gui.rpc("add_battle_log_rpc", "%s EVADED %s's attack (Evade buff)!" % [defender.servant_name, attacker.servant_name])
+		players_handler.rpc("play_unit_feedback_rpc", defender.to_dictionary(), Loc.t("FLOAT_EVADED"), Color(0.35, 0.95, 1.0), Color(1.0, 2.0, 2.5, 1.0))
 		gui.rpc("show_info_label_with_text_rpc", Loc.t("MSG_EVADED_BUFF", {"defender": defender.servant_name}))
+		NetworkManager.safe_rpc_to_char(gui, attacker, "show_combat_alert_rpc", [Loc.t("MSG_YOUR_ATTACK_EVADED_BUFF", {"defender": defender.servant_name})])
 		return {"outcome": "evaded", "hitted": false, "is_crit": calc["is_crit"]}
 		
-	# Попадание состоялось — теперь безопасно списываем заряды крит-баффов атакующего
 	if calc["is_crit"]:
 		var uses_idx: Array[int] = calc.get("crit_consume_uses_indices", [])
 		var trig_idx: Array[int] = calc.get("crit_consume_trigger_indices", [])
@@ -382,25 +390,35 @@ func _apply_calculated_hit(
 			buffs_handler.reduce_buff_params_at_indices(attacker, trig_idx, "Total Trigger Uses")
 			
 	if calc["zero_by_invincible"]:
-		var inv_name: String = str(calc.get("blocking_invul_buff_name", ""))
-		var inv_buff: Dictionary = buffs_handler.char_info_has_active_buff(defender, inv_name) if inv_name != "" else {}
-		if inv_buff.is_empty():
-			inv_buff = buffs_handler.char_info_has_active_buff(defender, "Invincible")
-		if inv_buff.is_empty():
-			inv_buff = buffs_handler.char_info_has_active_buff(defender, "Invincibility")
-		if not inv_buff.is_empty():
+		var inv_idx: int = int(calc.get("blocking_invul_buff_idx", -1))
+		var shield_label: String = str(calc.get("blocking_invul_buff_name", "Invincible"))
+		var def_node = defender.get_node()
+		if inv_idx >= 0 and is_instance_valid(def_node) and inv_idx < def_node.buffs.size():
+			var inv_buff: Dictionary = def_node.buffs[inv_idx]
 			if inv_buff.has("Hit Times"):
-				buffs_handler.reduce_buff_param_by_name(defender, inv_buff["Name"], "Hit Times", true)
+				buffs_handler.reduce_buff_params_at_indices(defender, [inv_idx] as Array[int], "Hit Times")
 			elif inv_buff.has("Power"):
-				buffs_handler.reduce_buff_param_by_name(defender, inv_buff["Name"], "Power", true)
-		var shield_label: String = inv_buff.get("Name", "Invincible")
+				buffs_handler.reduce_buff_params_at_indices(defender, [inv_idx] as Array[int], "Power")
+		else:
+			var fallback_buff: Dictionary = buffs_handler.char_info_has_active_buff(defender, shield_label)
+			if not fallback_buff.is_empty():
+				if fallback_buff.has("Hit Times"):
+					buffs_handler.reduce_buff_param_by_name(defender, fallback_buff["Name"], "Hit Times", true)
+				elif fallback_buff.has("Power"):
+					buffs_handler.reduce_buff_param_by_name(defender, fallback_buff["Name"], "Power", true)
+		players_handler.rpc("play_unit_feedback_rpc", defender.to_dictionary(), Loc.t("FLOAT_BLOCKED"), Color(0.95, 0.85, 0.3), Color(2.0, 1.8, 0.8, 1.0))
 		gui.rpc("show_info_label_with_text_rpc", Loc.t("MSG_BLOCKED_SHIELD", {"defender": defender.servant_name, "shield": shield_label}))
 		return {"outcome": "damaged", "hitted": true, "is_crit": calc["is_crit"]}
 		
 	var dmg: int = int(calc["damage"])
 	damage_calculation.apply_damage_to_char_info(defender, dmg, true, attacker)
 	var dmg_key: String = "MSG_DEALT_DAMAGE_CRIT" if calc["is_crit"] else "MSG_DEALT_DAMAGE"
-	gui.rpc("show_info_label_with_text_rpc", Loc.t(dmg_key, {"attacker": attacker.servant_name, "damage": dmg, "damage_type": damage_type, "defender": defender.servant_name}))
+	gui.rpc("show_info_label_with_text_rpc", Loc.t(dmg_key, {
+		"attacker": attacker.servant_name,
+		"damage": dmg,
+		"damage_type": damage_type,
+		"defender": defender.servant_name
+	}))
 	return {"outcome": "damaged", "hitted": true, "is_crit": calc["is_crit"]}
 
 func handle_attack_finalize(action: GameAction) -> void:

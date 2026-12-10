@@ -16,6 +16,18 @@ enum State {
 	Resolving_stack
 }
 
+const CLIENT_ALLOWED_ACTIONS: Array[String] = [
+	"Move Requested",
+	"Attack Requested",
+	"Skill Usage Request",
+	"Phantasm Menu Requested",
+	"Unmount Requested",
+	"End Turn",
+	"Teams Menu Requested",
+	"Command Spell Menu Requested",
+	"Use Item Requested"
+]
+
 #current char_info turn
 var active_pu_id_turn: String = ""
 var active_char_info_turn: CharInfo  = null
@@ -66,7 +78,7 @@ func push_action(action: GameAction) -> void:
 	actions_stack.push_back(action)
 
 ## Кладёт массив действий так, чтобы actions[0] выполнилось ПЕРВЫМ (LIFO)
-func push_actions_in_order(actions: Array[GameAction]) -> void:
+func push_actions_in_order(actions: Array) -> void:
 	for i in range(actions.size() - 1, -1, -1):
 		actions_stack.push_back(actions[i])
 
@@ -189,6 +201,33 @@ func submit_input_response_rpc(request_id: String, response_data: Dictionary) ->
 	
 	_resume_after_input(req, response_data)
 
+func _build_safe_fallback_response(req: InputRequest) -> Dictionary:
+	match req.type:
+		InputRequest.Type.DEFENSE_REACTION:
+			if bool(req.payload.get("can_defence", false)): return {"reaction": "Defence"}
+			if bool(req.payload.get("can_evade", false)): return {"reaction": "Evade"}
+			if bool(req.payload.get("can_parry", false)): return {"reaction": "Parry"}
+			return {"reaction": "None"}
+		InputRequest.Type.DICE_ROLL:
+			return {"roll_requested": true}
+		InputRequest.Type.CONFIRM:
+			return {"agreed": false}
+		InputRequest.Type.DAMAGE_TYPE:
+			return {"damage_type": Globals.DAMAGE_TYPE.PHYSICAL}
+		InputRequest.Type.CELL_SELECT:
+			var cells: Array = req.payload.get("cells", [])
+			return {"cell_id": int(cells[0])} if not cells.is_empty() else {"cancelled": true}
+		InputRequest.Type.CHAR_SELECT:
+			var dics: Array = req.payload.get("char_info_dics", [])
+			return {"char_info_dic": dics[0]} if not dics.is_empty() else {"cancelled": true}
+		InputRequest.Type.CHOICE_LIST:
+			for ch in req.payload.get("choices", []):
+				if bool(ch.get("can_use", true)):
+					return {"choice_id": str(ch.get("id", ""))}
+			return {"cancelled": true}
+		_:
+			return {"cancelled": true}
+
 func submit_bot_input_response(request_id: String, response_data: Dictionary) -> void:
 	if not multiplayer.is_server() or active_input_request == null:
 		return
@@ -197,17 +236,20 @@ func submit_bot_input_response(request_id: String, response_data: Dictionary) ->
 	var req: InputRequest = active_input_request
 	active_input_request = null
 	
-	if response_data.get("cancelled", false) and req.allow_cancel:
+	var final_resp: Dictionary = response_data
+	if final_resp.get("cancelled", false) and req.allow_cancel:
 		resolve_action_stack()
 		return
-	if not _validate_input_response(req, response_data):
-		push_warning("FSM: rejected invalid bot response for ", req.resume_action_name, " data=", response_data)
-		resolve_action_stack()
-		return
+	if not _validate_input_response(req, final_resp):
+		push_warning("FSM: invalid bot response for ", req.resume_action_name, ", applying safe fallback")
+		final_resp = _build_safe_fallback_response(req)
+		if final_resp.get("cancelled", false):
+			resolve_action_stack()
+			return
 	if req.type == InputRequest.Type.DICE_ROLL:
 		_handle_dice_roll_response(req)
 		return
-	_resume_after_input(req, response_data)
+	_resume_after_input(req, final_resp)
 
 
 func _validate_input_response(req: InputRequest, response_data: Dictionary) -> bool:
@@ -277,27 +319,43 @@ func _handle_dice_roll_response(req: InputRequest) -> void:
 	var dice_action_type: String = str(req.payload.get("dice_action_type", ""))
 	var dice_result: Dictionary = _roll_dices_for_char_info(req.target_char, dice_action_type)
 	var roller_peer_id: int = req.target_char.peer_id
+	var action_label: String = dice_action_type if dice_action_type != "" else "Roll"
 	
-	NetworkManager.safe_rpc_to_peer(gui, roller_peer_id, "play_dice_roll_animation_from_server", [dice_result])
+	NetworkManager.safe_rpc_to_peer(gui, roller_peer_id, "hide_dices_panel_from_server")
 	NetworkManager.safe_rpc_to_peer(gui, roller_peer_id, "update_previous_roll_rpc", [dice_result])
+	gui.rpc("show_shared_dice_roll_rpc", req.target_char.to_dictionary(), action_label, dice_result)
+	
+	gui.rpc("show_info_label_with_text_rpc", Loc.t("MSG_ROLLED_DICE", {
+		"servant": req.target_char.servant_name,
+		"action": action_label,
+		"main": int(dice_result["main_dice"]),
+		"crit": int(dice_result["crit_dice"]),
+		"def": int(dice_result["defence_dice"])
+	}))
+	var float_txt: String = ("Def d4: %d" % int(dice_result["defence_dice"])) if dice_action_type == "Defence" \
+		else ("Roll: %d (Crit %d)" % [int(dice_result["main_dice"]), int(dice_result["crit_dice"])])
+	players_handler.rpc(
+		"play_unit_feedback_rpc",
+		req.target_char.to_dictionary(),
+		float_txt,
+		Color(0.85, 0.95, 1.0), Color(1.5, 1.8, 2.2, 1.0)
+	)
+	
 	gui.rpc("add_battle_log_rpc", "%s rolled: Main=%d, Crit=%d, Def=%d (%s)" % [
 		req.target_char.servant_name,
 		dice_result["main_dice"], dice_result["crit_dice"], dice_result["defence_dice"],
-		dice_action_type if dice_action_type != "" else "Roll"
+		action_label
 	])
 	
-	var wait_time: float = 0.55 if req.target_char.is_bot() else 1.5
+	var wait_time: float = 0.85 if req.target_char.is_bot() else 1.5
 	await get_tree().create_timer(wait_time).timeout
 	
-	var fresh_peer_id: int = req.target_char.peer_id if req.target_char != null else -1
-	NetworkManager.safe_rpc_to_peer(gui, fresh_peer_id, "hide_dices_panel_from_server")
 	is_waiting_animation = false
 	
 	if turns_handler.is_game_over or req.target_char == null or not req.target_char.is_valid() or req.target_char.get_node().total_dead:
 		resolve_action_stack()
 		return
 	
-	# Проверка баффа Dice Reroll
 	var rerolls_left: int = 0
 	if req.payload.has("rerolls_left"):
 		rerolls_left = int(req.payload["rerolls_left"])
@@ -312,7 +370,10 @@ func _handle_dice_roll_response(req: InputRequest) -> void:
 			InputRequest.Type.CONFIRM,
 			{
 				"question": Loc.t("PROMPT_REROLL_DICE", {
-					"main": dice_result["main_dice"], "crit": dice_result["crit_dice"], "def": dice_result["defence_dice"], "left": rerolls_left
+					"main": dice_result["main_dice"],
+					"crit": dice_result["crit_dice"],
+					"def": dice_result["defence_dice"],
+					"left": rerolls_left
 				}),
 				"agree_text": "BTN_REROLL",
 				"disagree_text": "BTN_KEEP"
@@ -428,7 +489,17 @@ func char_info_submited_action_rpc(action_data: Dictionary) -> void:
 	if action == null or action.source_char == null or not action.source_char.equals(active_char_info_turn):
 		push_warning("FSM: rejected action with mismatched source_char from peer ", sender_peer_id)
 		return
-		
+	
+	var allowed: bool = (action.action_name in CLIENT_ALLOWED_ACTIONS) or (OS.has_feature("editor") and action.action_name == "Debug Add NP")
+	if not allowed:
+		push_warning("FSM: rejected disallowed client action '", action.action_name, "' from peer ", sender_peer_id)
+		return
+	
+	var immob_reason: String = buffs_handler.get_immobilizing_buff_reason(active_char_info_turn)
+	if immob_reason != "" and not (action.action_name in ["End Turn", "Teams Menu Requested", "Command Spell Menu Requested"]):
+		NetworkManager.safe_rpc_to_char(gui, active_char_info_turn, "show_info_label_with_text_rpc", [Loc.t("MSG_IMMOBILIZED", {"reason": immob_reason})])
+		return
+	
 	if active_input_request != null:
 		if active_input_request.allow_cancel and active_input_request.target_char.peer_id == sender_peer_id and actions_stack.is_empty():
 			active_input_request = null
@@ -458,14 +529,16 @@ func handle_game_action(action:GameAction) -> void:
 		"Unit Turn End":
 			buffs_handler.on_unit_turn_end(source_char_info)
 		"Finish Unit Turn":
-			turns_handler.finish_unit_turn(source_char_info)
+			turns_handler.finish_unit_turn(source_char_info, bool(action.net_data.get("silent", false)))
 		"End Turn":
 			if active_pu_id_turn != pu_id_submitted or active_char_info_turn == null:
 				return
-			var taunt_check: Dictionary = players_handler.can_char_info_end_turn_under_taunt(active_char_info_turn)
-			if not taunt_check.get("allowed", true):
-				NetworkManager.safe_rpc_to_char(gui, active_char_info_turn, "show_info_label_with_text_rpc", [taunt_check.get("reason", "")])
-				return
+			var bypass_bot_stuck: bool = active_char_info_turn.is_bot() and bot_controller._non_progress_steps >= 5
+			if not bypass_bot_stuck:
+				var taunt_check: Dictionary = players_handler.can_char_info_end_turn_under_taunt(active_char_info_turn)
+				if not taunt_check.get("allowed", true):
+					NetworkManager.safe_rpc_to_char(gui, active_char_info_turn, "show_info_label_with_text_rpc", [taunt_check.get("reason", "")])
+					return
 			push_actions_in_order([
 				GameAction.new(active_char_info_turn, "Unit Turn End"),
 				GameAction.new(active_char_info_turn, "Finish Unit Turn")

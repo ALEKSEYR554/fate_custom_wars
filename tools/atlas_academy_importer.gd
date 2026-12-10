@@ -287,10 +287,13 @@ static func _parse_single_function_to_buff(
 					"Trigger": fcw_trig,
 					"Effect On Trigger": _infer_fallback_trigger_effects(b)
 				}
-				if turn > 0:
-					out_buff["Duration"] = max(1, turn)
-				if count > 0:
-					out_buff["Total Trigger Uses"] = count
+				if fcw_trig == "Delayed Effect":
+					out_buff["Effect After Turns"] = max(1, turn if turn > 0 else count)
+				else:
+					if turn > 0:
+						out_buff["Duration"] = max(1, turn)
+					if count > 0:
+						out_buff["Total Trigger Uses"] = count
 				if fcw_trig == "Delayed Effect":
 					out_buff["Effect After Turns"] = max(1, turn if turn > 0 else count)
 				if sub_skill_id > 0:

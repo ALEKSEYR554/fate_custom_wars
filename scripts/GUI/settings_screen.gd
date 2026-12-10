@@ -4,6 +4,7 @@ extends Control
 @onready var full_screen_toggle: CheckButton = %full_screen_toggle
 @onready var language_option_button: OptionButton = %language_OptionButton
 @onready var storage_option_button: OptionButton = %storage_OptionButton
+@onready var mode_25d_toggle: CheckButton = %mode_25d_toggle
 
 const RESOLUTIONS: Array[String] = [
 	"1280x720",
@@ -36,6 +37,10 @@ func _ready() -> void:
 
 func refresh_ui() -> void:
 	var current_loc: String = TranslationServer.get_locale().left(2).to_lower()
+	for i in range(resolution_choice.item_count):
+		if resolution_choice.get_item_text(i) == Globals.saved_resolution:
+			resolution_choice.select(i)
+			break
 	for i in range(language_option_button.item_count):
 		if str(language_option_button.get_item_metadata(i)) == current_loc:
 			language_option_button.select(i)
@@ -45,6 +50,8 @@ func refresh_ui() -> void:
 		if int(storage_option_button.get_item_metadata(i)) == int(Globals.choosen_store_type):
 			storage_option_button.select(i)
 			break
+	
+	mode_25d_toggle.set_pressed_no_signal(Globals.is_25d_mode)
 
 func _on_full_screen_toggle_toggled(toggled_on: bool) -> void:
 	DisplayServer.window_set_mode(
@@ -65,7 +72,13 @@ func _on_storage_option_button_item_selected(index: int) -> void:
 func _on_apply_button_pressed() -> void:
 	if full_screen_toggle.button_pressed:
 		return
+		
 	var res_text: String = resolution_choice.get_item_text(resolution_choice.get_selected_id())
 	var parts: PackedStringArray = res_text.split("x")
+	Globals.saved_resolution = res_text
+	Globals.save_user_settings()
 	if parts.size() == 2:
 		DisplayServer.window_set_size(Vector2i(int(parts[0]), int(parts[1])))
+
+func _on_mode_25d_toggle_toggled(toggled_on: bool) -> void:
+	Globals.set_25d_mode(toggled_on)

@@ -41,7 +41,11 @@ func _ready() -> void:
 	gui.visible = false
 	for node in get_tree().get_nodes_in_group("host_ui"):
 		node.visible = false
-		
+	
+	NetworkManager._bind_scene_nodes()
+	host_scene_node_3d.field = game_field
+	host_scene_node_3d.gui = gui
+	connect_scene_node_3d.field = game_field
 	_load_optional_textures()
 	for child in players_h_box_container.get_children():
 		_slot_nodes.append(child)

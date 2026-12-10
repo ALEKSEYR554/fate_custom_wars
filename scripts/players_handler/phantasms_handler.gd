@@ -104,6 +104,12 @@ func handle_phantasm_menu_requested(action: GameAction) -> void:
 	if not node.can_use_phantasm:
 		NetworkManager.safe_rpc_to_char(gui, caster, "show_info_label_with_text_rpc", [Loc.t("MSG_NP_CANNOT_USE")])
 		return
+		
+	var immob_reason: String = buffs_handler.get_immobilizing_buff_reason(caster)
+	if immob_reason != "":
+		NetworkManager.safe_rpc_to_char(gui, caster, "show_info_label_with_text_rpc", [Loc.t("MSG_IMMOBILIZED", {"reason": immob_reason})])
+		return
+	
 	if not buffs_handler.char_info_has_active_buff(caster, "NP Seal").is_empty():
 		NetworkManager.safe_rpc_to_char(gui, caster, "show_info_label_with_text_rpc", [Loc.t("MSG_NP_SEALED")])
 		return
@@ -180,6 +186,10 @@ func handle_phantasm_selected(action: GameAction) -> void:
 	var eff_idx: int = min(tier_idx + 1, sorted.size() - 1) if has_oc_up else tier_idx
 	var tier_name: String = str(sorted[eff_idx]["name"])
 	var cfg: Dictionary = sorted[eff_idx]["config"].duplicate(true)
+	
+	if cfg.get("Consume Action", true) and turns_handler.get_action_points(caster.pu_id) < 1:
+		NetworkManager.safe_rpc_to_char(gui, caster, "show_info_label_with_text_rpc", [Loc.t("MSG_NO_AP_SKILL")])
+		return
 	
 	var ctx: Dictionary = {
 		"phantasm_name": p_name,

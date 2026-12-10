@@ -76,6 +76,10 @@ func handle_move_cell_selected(action: GameAction) -> void:
 func handle_unmount_requested(action: GameAction) -> void:
 	var rider: CharInfo = action.source_char
 	var node = rider.get_node()
+	var immob_reason: String = %players_handler.buffs_handler.get_immobilizing_buff_reason(rider)
+	if immob_reason != "":
+		NetworkManager.safe_rpc_to_char(gui, rider, "show_info_label_with_text_rpc", [Loc.t("MSG_IMMOBILIZED", {"reason": immob_reason})])
+		return
 	if node.mounts_uniq_id_array.is_empty():
 		return
 	if turns_handler.get_action_points(rider.pu_id) < 1:

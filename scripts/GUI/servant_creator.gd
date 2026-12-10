@@ -184,6 +184,8 @@ func _connect_live_signals() -> void:
 		cb.toggled.connect(func(_on): _save_current_np_fields())
 	np_desc_ru_edit.text_changed.connect(_save_current_np_fields)
 	np_desc_en_edit.text_changed.connect(_save_current_np_fields)
+	
+	np_name_edit.text_submitted.connect(_on_np_name_submitted)
 
 func refresh_existing_servants() -> void:
 	existing_servants_option.clear()
@@ -316,6 +318,7 @@ func _on_save_servant_button_pressed() -> void:
 		return
 	f.store_string(AtlasAcademyImporter.serialize_servant_to_gdscript(current_model))
 	f.close()
+	Globals.preload_all_servant_sprites()
 	refresh_existing_servants()
 	status_footer_label.text = "Saved: %s (add sprite_stage_1.png manually into this folder)" % file_path
 
@@ -434,7 +437,9 @@ func _on_add_buff_button_pressed() -> void:
 		buff["Field Name"] = extra_s if extra_s != "" else "Burning"
 		buff["Duration"] = max(1, int(buff_duration_spin.value))
 	else:
-		if buff_power_spin.value > 0:
+		if b_name == "Guts":
+			buff["HP To Recover"] = max(1, int(buff_power_spin.value))
+		elif buff_power_spin.value > 0:
 			buff["Power"] = int(buff_power_spin.value)
 		if buff_duration_spin.value > 0:
 			buff["Duration"] = buff_duration_spin.value if abs(buff_duration_spin.value - round(buff_duration_spin.value)) > 0.01 else int(buff_duration_spin.value)
@@ -681,6 +686,7 @@ func _on_atlas_search_button_pressed() -> void:
 	_http_mode = "search"
 	atlas_status_label.text = "Searching Atlas Academy..."
 	var url: String = "https://api.atlasacademy.io/basic/%s/servant/search?name=%s" % [_get_selected_region(), q.uri_encode()]
+	_sub_skill_queue.clear()
 	http_request.cancel_request()
 	http_request.request(url)
 
@@ -798,3 +804,25 @@ func _on_generate_1024_button_pressed() -> void:
 	status_footer_label.text = "1024px generation complete!"
 	generate_1024_btn.disabled = false
 	refresh_sprite_stats()
+
+func _on_np_name_submitted(new_name_raw: String) -> void:
+	var old_key: String = _get_current_np_key()
+	var new_key: String = new_name_raw.strip_edges()
+	if old_key == "" or new_key == "" or old_key == new_key:
+		return
+	if not current_model["phantasms"].has(old_key) or current_model["phantasms"].has(new_key):
+		return
+	var np_data: Dictionary = current_model["phantasms"][old_key]
+	current_model["phantasms"].erase(old_key)
+	var old_desc_id: String = str(np_data.get("Description ID", old_key))
+	np_data["Description ID"] = new_key
+	current_model["phantasms"][new_key] = np_data
+	_ensure_translation_dicts()
+	for lang in ["ru", "en"]:
+		if current_model["translation"][lang].has(old_desc_id):
+			current_model["translation"][lang][new_key] = current_model["translation"][lang][old_desc_id]
+			current_model["translation"][lang].erase(old_desc_id)
+	_refresh_phantasms_tab()
+	_select_option_text(np_select_option, new_key)
+	_load_selected_np_into_ui()
+	_refresh_gdscript_preview()

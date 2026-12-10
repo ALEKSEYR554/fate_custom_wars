@@ -88,6 +88,11 @@ var _pending_runtime_state: Dictionary = {}
 
 var cs_bonus_moves_left: int = 0
 
+var _turn_ring_mesh: MeshInstance3D = null
+var _turn_ring_tween: Tween = null
+
+var _sprite_base_scale: float = 1.0
+
 var game_stats: Dictionary = {
 	"total_kletki_moved": 0,
 	"total_success_hit": 0,
@@ -146,49 +151,62 @@ func _load_gdscript_from_local_path(rel_path: String) -> GDScript:
 				return compiled
 	return null
 
+func _await_remote_resource(sig: Signal, expected_path: String, timeout_sec: float = 8.0) -> Variant:
+	var holder: Dictionary = {"done": false, "value": null}
+	var cb := func(rel_path: String, payload):
+		if rel_path == expected_path and not holder["done"]:
+			holder["done"] = true
+			holder["value"] = payload
+	sig.connect(cb)
+	var elapsed: float = 0.0
+	while not holder["done"] and elapsed < timeout_sec:
+		if not is_instance_valid(self) or not is_inside_tree():
+			break
+		await get_tree().create_timer(0.1).timeout
+		elapsed += 0.1
+	if sig.is_connected(cb):
+		sig.disconnect(cb)
+	return holder["value"]
 
 func on_script_path_set():
-	var script: GDScript = _load_gdscript_from_local_path(script_path)
+	var requested_path: String = script_path
+	var script: GDScript = _load_gdscript_from_local_path(requested_path)
 	if script == null:
 		if not is_inside_tree():
 			call_deferred("on_script_path_set")
 			return
 		if not multiplayer.has_multiplayer_peer() or multiplayer.is_server():
-			push_error("BaseServant: script not found on host/local at: ", script_path)
+			push_error("BaseServant: script not found on host/local at: ", requested_path)
 			return
 		var ph = get_parent()
 		if ph == null or not ph.has_method("request_servant_script_rpc"):
 			return
-		ph.rpc_id(1, "request_servant_script_rpc", script_path)
-		var script_source: String = ""
-		while true:
-			var res: Array = await ph.remote_script_received
-			if str(res[0]) == script_path:
-				script_source = str(res[1])
-				break
+		ph.rpc_id(1, "request_servant_script_rpc", requested_path)
+		var script_source_var = await _await_remote_resource(ph.remote_script_received, requested_path)
+		if not is_instance_valid(self) or script_path != requested_path:
+			return
+		var script_source: String = str(script_source_var) if script_source_var != null else ""
 		if script_source.is_empty():
-			push_error("Received empty script from host for: ", script_path)
+			push_error("Received empty/timed-out script from host for: ", requested_path)
 			return
 		script = GDScript.new()
 		script.set_source_code(script_source)
 		if script.reload() != OK:
-			push_error("Failed to reload remote script: ", script_path)
+			push_error("Failed to reload remote script: ", requested_path)
 			return
 			
 	var temp_servant = script.new()
 	var const_map: Dictionary = script.get_script_constant_map()
 	if const_map.has("default_stats") and typeof(const_map["default_stats"]) == TYPE_DICTIONARY:
 		default_stats = const_map["default_stats"].duplicate(true)
+	elif "default_stats" in temp_servant and typeof(temp_servant.default_stats) == TYPE_DICTIONARY:
+		default_stats = temp_servant.default_stats.duplicate(true)
+	else:
+		default_stats = {}
 		
-	for property: Dictionary in temp_servant.get_property_list():
-		var property_name: String = property["name"]
-		if (property_name in self) and (property.usage & PROPERTY_USAGE_SCRIPT_VARIABLE):
-			if property_name in ["skills", "phantasms", "passive_skills", "translation", "ascension_stage", "costume_stage"]:
-				continue
-			var val = temp_servant.get(property_name)
-			if val != null:
-				set(property_name, val.duplicate(true) if typeof(val) in [TYPE_DICTIONARY, TYPE_ARRAY] else val)
-				
+	if "current_weapon" in temp_servant and typeof(temp_servant.current_weapon) == TYPE_STRING and temp_servant.current_weapon != "":
+		current_weapon = temp_servant.current_weapon
+		
 	skills = temp_servant.skills.duplicate(true) if "skills" in temp_servant and temp_servant.skills != null else {}
 	phantasms = temp_servant.phantasms.duplicate(true) if "phantasms" in temp_servant and temp_servant.phantasms != null else {}
 	passive_skills = temp_servant.passive_skills.duplicate(true) if "passive_skills" in temp_servant and temp_servant.passive_skills != null else []
@@ -201,10 +219,47 @@ func on_script_path_set():
 		_apply_default_stats_and_translations()
 
 func _ready() -> void:
+	_init_turn_ring()
+	set_25d_mode(Globals.is_25d_mode)
 	servant_sprite_3d = self.get_child(0)
 	crosshair_sprite_3d = servant_sprite_3d.get_child(0)
 	if default_stats != null:
 		_apply_default_stats_and_translations()
+
+func _init_turn_ring() -> void:
+	_turn_ring_mesh = MeshInstance3D.new()
+	var torus := TorusMesh.new()
+	torus.inner_radius = 0.72
+	torus.outer_radius = 0.92
+	torus.rings = 24
+	torus.ring_segments = 12
+	_turn_ring_mesh.mesh = torus
+	_turn_ring_mesh.rotation_degrees.x = 90.0
+	_turn_ring_mesh.position = Vector3(0.0, 0.0, -0.8)
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.albedo_color = Color(0.2, 1.0, 0.45, 0.9)
+	_turn_ring_mesh.material_override = mat
+	_turn_ring_mesh.visible = false
+	add_child(_turn_ring_mesh)
+
+func set_active_turn_highlight(active: bool, is_mine: bool = false) -> void:
+	if not is_instance_valid(_turn_ring_mesh):
+		return
+	if _turn_ring_tween != null:
+		_turn_ring_tween.kill()
+		_turn_ring_tween = null
+	_turn_ring_mesh.visible = active
+	if not active:
+		_turn_ring_mesh.scale = Vector3.ONE
+		return
+	var mat: StandardMaterial3D = _turn_ring_mesh.material_override
+	mat.albedo_color = Color(0.2, 1.0, 0.45, 0.95) if is_mine else Color(1.0, 0.75, 0.2, 0.9)
+	_turn_ring_mesh.scale = Vector3.ONE
+	_turn_ring_tween = create_tween().set_loops()
+	_turn_ring_tween.tween_property(_turn_ring_mesh, "scale", Vector3(1.16, 1.16, 1.16), 0.65).set_trans(Tween.TRANS_SINE)
+	_turn_ring_tween.tween_property(_turn_ring_mesh, "scale", Vector3(0.95, 0.95, 0.95), 0.65).set_trans(Tween.TRANS_SINE)
 
 @rpc("any_peer", "call_local", "reliable")
 func request_script_from_host(rel_script_path: String) -> void:
@@ -222,6 +277,8 @@ func request_script_from_host(rel_script_path: String) -> void:
 	rpc_id(sender_id, "get_script_to_client", source)
 
 func _apply_default_stats_and_translations() -> void:
+	if default_stats == null or typeof(default_stats) != TYPE_DICTIONARY:
+		default_stats = {}
 	if self.get_parent() and self.get_parent().name == "players_handler":
 		var ph = get_parent()
 		ph.add_servants_translations_for_servant_name(self, servant_name, servant_name_just_name)
@@ -243,9 +300,10 @@ func _apply_default_stats_and_translations() -> void:
 	gender = default_stats["gender"]
 	strength = default_stats["strength"]
 	
-	# Гарантируем размер skill_cooldowns даже если у саммона < 3 обычных скиллов + есть Class Skill
 	var max_cd_size: int = skills.size() if skills != null else 0
 	if skills != null:
+		if skills.has("First Skill") or skills.has("Second Skill") or skills.has("Third Skill"):
+			max_cd_size = max(max_cd_size, 3)
 		for k in skills.keys():
 			if str(k).begins_with("Class Skill "):
 				var cls_num: int = int(str(k).trim_prefix("Class Skill "))
@@ -254,7 +312,6 @@ func _apply_default_stats_and_translations() -> void:
 		skill_cooldowns.append(0)
 		
 	_stats_initialized = true
-	# Если sync_unit_state_rpc / реконнект пришёл раньше конца загрузки скрипта — накатываем сейчас!
 	if not _pending_runtime_state.is_empty():
 		var pending := _pending_runtime_state.duplicate(true)
 		_pending_runtime_state.clear()
@@ -263,6 +320,7 @@ func _apply_default_stats_and_translations() -> void:
 		var pending_p := _pending_phantasms_merge.duplicate(true)
 		_pending_phantasms_merge.clear()
 		merge_phantasms(pending_p)
+
 
 func apply_runtime_state_from_sync(state_data: Dictionary) -> void:
 	if not _stats_initialized:
@@ -301,36 +359,32 @@ func _load_image_from_local_path(rel_path: String) -> Image:
 	return null
 
 func on_image_path_set() -> void:
-	print("----on_image_path_set---- image_path=", image_path)
-	
-	var img: Image = Globals.get_servant_image(image_path)
-	
+	var requested_path: String = image_path
+	var img: Image = Globals.get_servant_image(requested_path)
+			
 	if img == null:
 		if not is_inside_tree():
 			call_deferred("on_image_path_set")
 			return
 		if not multiplayer.has_multiplayer_peer() or multiplayer.is_server():
-			push_warning("BaseServant: sprite not found on host/local at: ", image_path)
+			push_warning("BaseServant: sprite not found on host/local at: ", requested_path)
 			return
 		var ph = get_parent()
 		if ph == null or not ph.has_method("request_servant_image_rpc"):
 			return
-		ph.rpc_id(1, "request_servant_image_rpc", image_path)
-		var png_bytes := PackedByteArray()
-		while true:
-			var res: Array = await ph.remote_image_received
-			if str(res[0]) == image_path:
-				png_bytes = res[1]
-				break
-		if png_bytes.is_empty():
-			push_warning("BaseServant: host returned empty sprite for: ", image_path)
+		ph.rpc_id(1, "request_servant_image_rpc", requested_path)
+		var png_var = await _await_remote_resource(ph.remote_image_received, requested_path)
+		if not is_instance_valid(self) or image_path != requested_path:
+			return
+		if not (png_var is PackedByteArray) or png_var.is_empty():
+			push_warning("BaseServant: host returned empty/timed-out sprite for: ", requested_path)
 			return
 		img = Image.new()
-		if img.load_png_from_buffer(png_bytes) != OK:
-			push_warning("BaseServant: failed to decode PNG buffer for: ", image_path)
+		if img.load_png_from_buffer(png_var) != OK:
+			push_warning("BaseServant: failed to decode PNG buffer for: ", requested_path)
 			return
-		if Globals.choosen_store_type == Globals.Servants_store_type.Memory:
-			Globals.local_path_to_servant_sprite[image_path] = img
+		if Globals.choosen_store_type != Globals.Servants_store_type.Disk:
+			Globals.local_path_to_servant_sprite[requested_path] = img
 			
 	var tex_size: Vector2 = img.get_size()
 	var max_dim: float = max(1.0, max(tex_size.x, tex_size.y))
@@ -338,12 +392,26 @@ func on_image_path_set() -> void:
 	var final_scale: float = normalize_scale * Globals.FieldScaleMultiplier
 	
 	var char_sprite: Sprite3D = self.get_child(0)
+	_sprite_base_scale = final_scale
 	char_sprite.texture = ImageTexture.create_from_image(img)
 	char_sprite.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	char_sprite.scale = Vector3(final_scale, final_scale, final_scale)
 	char_sprite.offset = Vector2(0.0, tex_size.y / 2.0)
 	
 	update_crosshair()
+	set_25d_mode(Globals.is_25d_mode)
+
+func set_25d_mode(enabled: bool) -> void:
+	if is_instance_valid(servant_sprite_3d):
+		if enabled:
+			servant_sprite_3d.position.z = -0.45
+			_align_banner_to_camera()
+		else:
+			servant_sprite_3d.position.z = 0.0
+			servant_sprite_3d.rotation = Vector3.ZERO
+			servant_sprite_3d.scale = Vector3.ONE * _sprite_base_scale
+	if is_instance_valid(_turn_ring_mesh):
+		_turn_ring_mesh.position.z = -0.47 if enabled else -0.8
 
 func update_crosshair() -> void:
 	var char_sprite: Sprite3D = $servant_sprite_3D
@@ -511,3 +579,18 @@ func modify_counter(counter_name: String, value: int, mode: String = "Add", min_
 	cur = clamp(cur, min_val, max_val)
 	counters[counter_name] = cur
 	return cur
+
+func _process(_delta: float) -> void:
+	if Globals.is_25d_mode:
+		_align_banner_to_camera()
+		
+func _align_banner_to_camera() -> void:
+	if not is_instance_valid(servant_sprite_3d) or not is_inside_tree():
+		return
+	if total_dead:
+		servant_sprite_3d.rotation = Vector3.ZERO
+		servant_sprite_3d.scale = Vector3.ONE * _sprite_base_scale
+		return
+	var cam: Camera3D = get_viewport().get_camera_3d()
+	if is_instance_valid(cam):
+		servant_sprite_3d.global_basis = cam.global_basis.orthonormalized().scaled(Vector3.ONE * _sprite_base_scale)

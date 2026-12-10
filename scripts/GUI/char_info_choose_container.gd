@@ -82,4 +82,6 @@ func get_char_info_selected()->CharInfo:
 
 
 func _on_char_info_choose_button_pressed() -> void:
+	if char_info_selected == null:
+		return
 	char_info_selected_confirmed.emit(char_info_selected)

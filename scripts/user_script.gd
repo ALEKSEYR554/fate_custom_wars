@@ -120,10 +120,26 @@ func _on_connection_failed() -> void:
 	_unlock_connect_ui("CONNECT")
 	main_menu.get_node("%connect_status_Label").text = Loc.resolve("CONNECTING_SCREEN_FAILED")
 
+@rpc("authority", "call_remote", "reliable")
+func rpc_kicked_with_reason(reason_payload: Variant) -> void:
+	_unlock_connect_ui("CONNECT")
+	main_menu.get_node("%connect_status_Label").text = Loc.resolve(reason_payload)
+
 func _on_server_disconnected() -> void:
 	print("Сервер разорвал соединение.")
-	field.visible = false
-	main_menu.gui.visible = false
+	if not is_instance_valid(field) and is_instance_valid(main_menu):
+		field = main_menu.game_field
+	var was_in_match: bool = Globals.is_game_started or Globals.is_in_char_select
+	if multiplayer.multiplayer_peer != null:
+		multiplayer.multiplayer_peer.close()
+		multiplayer.multiplayer_peer = null
+	if was_in_match:
+		main_menu.return_to_main_menu()
+		return
+	if is_instance_valid(field):
+		field.visible = false
+	if is_instance_valid(main_menu) and is_instance_valid(main_menu.gui):
+		main_menu.gui.visible = false
 	main_menu._show_screen("connect")
 	_unlock_connect_ui("CONNECT")
 

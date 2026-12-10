@@ -57,7 +57,7 @@
 	"UI_ATTACKED_DICES": "Осн.: {main}, Крит: {crit}",
 	"UI_YOU_WERE_ATTACKED": "Вас атакует {attacker}\nКубики: {dices}\nВаши действия?",
 
-	"INSPECTOR_STATS": "Имя: {name}{dead}\nОЗ: {hp}/{max_hp} | НФ: {np}/12\nКласс: {class} | Пол: {gender}\nМировоззрение: {ideology}\nСила: {str} (АТК {atk}) | Радиус: {range}\nЛовкость: {agi} | Выносливость: {end} | Удача: {luck}\nМагия: {mag_rank} (Урон {mag_pow} / Защ {mag_res})",
+	"INSPECTOR_STATS": "Имя: {name}{dead}\nОЗ: {hp}/{max_hp} | НФ: {np}/12 | КЗ: {cs}\nКласс: {class} | Пол: {gender}\nМировоззрение: {ideology}\nСила: {str} (АТК {atk}) | Радиус: {range}\nЛовкость: {agi} | Выносливость: {end} | Удача: {luck}\nМагия: {mag_rank} (Урон {mag_pow} / Защ {mag_res})",
 	"INSPECTOR_BUFF_LVL": "ур. {power}",
 	"INSPECTOR_BUFF_TURNS": "на {turns} ход.",
 	"INSPECTOR_COUNTERS_HEADER": "Счётчики:",
@@ -277,5 +277,42 @@
 	"HUD_TAG_YOU": "[Вы]",
 	"HUD_TAG_ALLY": "[Союзник]",
 	"HUD_TAG_ENEMY": "[Враг]",
-	"HUD_TAG_NEUTRAL": "[Нейтрал]"
+	"HUD_TAG_NEUTRAL": "[Нейтрал]",
+	
+	"ERR_PUID_IN_USE": "Этот ID игрока уже подключён к серверу!",
+	"MSG_NOT_YOUR_TURN": "Это действие доступно только в ваш ход!",
+	"MSG_POTION_LIMIT": "Достигнут лимит предметов (макс. {limit})!",
+	
+	"UI_LOG_BUTTON": "Лог",
+	"INSPECTOR_PHANTASMS_HEADER": "Небесные Фантазмы:",
+	"MSG_ROLLED_DICE": "{servant} бросил(а) ({action}): Осн. {main} | Крит {crit} | Защ. {def}",
+	"MSG_USED_SKILL": "{servant} использует {skill}!",
+	"MSG_USED_CS": "{servant} применил(а) Командное Заклинание ({spell}) на {target}!",
+	"MSG_SWITCHED_WEAPON": "{servant} сменил(а) оружие на {weapon}!",
+	"MSG_USED_ITEM": "{servant} использует предмет: {item}!",
+	
+	"HUD_YOUR_TURN": "★ ВАШ ХОД! ★",
+	"HUD_CS_SHORT": "КЗ",
+	"HUD_CAM_SELF": "Камера на себя",
+	"HUD_CAM_UNLOCK": "Открепить камеру",
+	"HUD_CAM_LOCK_BTN": "Кам.",
+	"HUD_CAM_LOCKED_BTN": "Кам.*",
+	"INSPECTOR_CAM_FOCUS": "Фикс. камеру",
+	"INSPECTOR_CAM_UNLOCK": "Открепить камеру",
+	"FLOAT_EVADED": "УКЛОНЕНИЕ!",
+	"FLOAT_BLOCKED": "БЛОК!",
+	"MSG_EVADED_ATTACK_DETAIL": "{defender} уклонился от атаки! (Укл. {evade} против АТК {atk})",
+	"MSG_YOUR_ATTACK_EVADED": "{defender} уклонился от вашей атаки! (Укл. {evade} против АТК {atk})",
+	"MSG_YOUR_ATTACK_EVADED_BUFF": "{defender} уклонился от вашей атаки (бафф уклонения)!",
+	"DICE_TRAY_SUMMARY": "Осн.: {main} | Крит: {crit} | Защ.: {def}",
+	"DICE_TRAY_CRIT": "КРИТ!",
+	"Resist": "Сопротивление",
+	"Instant-Kill": "Мгн. смерть",
+	"Roll": "Бросок",
+	
+	"HUD_YOUR_TURN": "ВАШ ХОД",
+	"HUD_WAIT_TURN": "ХОД: {name}",
+	"SETTINGS_25D_LABEL": "Режим 2.5D:",
+	
+	"MSG_IMMOBILIZED": "Вы обездвижены ({reason})! Доступны только Командные заклинания и завершение хода.",
 }

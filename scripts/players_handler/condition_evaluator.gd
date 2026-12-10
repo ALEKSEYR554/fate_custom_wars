@@ -22,10 +22,6 @@ static func contains_all(required: Array, actual: Array) -> bool:
 
 
 
-
-
-
-
 ## Проверяет условие buff["Condition"] для конкретного персонажа
 static func check_condition(
 	condition: Dictionary,
@@ -35,17 +31,19 @@ static func check_condition(
 ) -> bool:
 	if condition.is_empty():
 		return true
-	var guard_key: String = "%s|%s|%s" % [
-		char_info.get_uniq_id() if char_info != null else "",
-		str(condition.get("Who To Check", "")),
-		str(condition.get("What To Check", ""))
-	]
-	if guard_key != "||" and _active_eval_keys.has(guard_key):
-		return false
-	if guard_key != "||":
+	var what_to_check: String = str(condition.get("What To Check", ""))
+	var guard_key: String = ""
+	if what_to_check != "":
+		guard_key = "%s|%s|%s" % [
+			char_info.get_uniq_id() if char_info != null else "",
+			str(condition.get("Who To Check", "")),
+			what_to_check
+		]
+		if _active_eval_keys.has(guard_key):
+			return false
 		_active_eval_keys[guard_key] = true
 	var res: bool = _check_condition_inner(condition, char_info, players_handler, target_char)
-	if guard_key != "||":
+	if guard_key != "":
 		_active_eval_keys.erase(guard_key)
 	return res
 

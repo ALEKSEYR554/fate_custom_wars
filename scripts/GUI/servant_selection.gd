@@ -15,14 +15,16 @@ func open_folder_pressed():
 	OS.shell_open(ProjectSettings.globalize_path("user://"))
 
 func _ready():
-	#character_image.queue_free()
-	print("\nGlobals.characters=", Globals.characters)
 	for character in Globals.characters:
 		if character["Name"].contains('/'):
 			continue
 		characters_without_summons.append(character)
-	print("characters_without_summons=",characters_without_summons)
-	_update_character_display()
+	visibility_changed.connect(func():
+		if is_visible_in_tree():
+			_update_character_display()
+	)
+	if not Globals.needs_memory_warning_prompt:
+		_update_character_display()
 
 func _update_character_display():
 	if characters_without_summons.is_empty(): return

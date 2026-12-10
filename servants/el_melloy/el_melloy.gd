@@ -105,6 +105,7 @@ var skills = {
 				"Buffs": [
 					{
 						"Name": "Potion creation",
+						"Max Limit": 2,
 						"Potions": {
 							"Heal Potion": {
 								"Description ID": "Heal Potion",

@@ -42,6 +42,7 @@ func sync_game_over_rpc(flag: bool) -> void:
 		Globals.is_my_turn = false
 		Globals.self_action_points = 0
 		gui.hide_all_gui_windows("all")
+		players_handler.set_active_turn_visual(null)
 	gui.update_turn_ui_state()
 	gui.refresh_hud()
 
@@ -96,6 +97,8 @@ func consume_action_point(pu_id: String, amount: int = 1, reason: String = "") -
 func can_char_info_move(char_info: CharInfo) -> bool:
 	if char_info == null or not char_info.is_valid():
 		return false
+	if players_handler.buffs_handler.get_immobilizing_buff_reason(char_info) != "":
+		return false
 	var node = char_info.get_node()
 	return get_action_points(char_info.pu_id) >= 1 or node.additional_moves >= 1
 
@@ -113,6 +116,8 @@ func consume_move_cost(char_info: CharInfo) -> void:
 
 func can_char_info_attack(char_info: CharInfo) -> bool:
 	if char_info == null or not char_info.is_valid():
+		return false
+	if players_handler.buffs_handler.get_immobilizing_buff_reason(char_info) != "":
 		return false
 	var node = char_info.get_node()
 	if not node.can_attack:
@@ -166,12 +171,12 @@ func start_pu_id_turn(pu_id: String) -> void:
 			
 	_start_next_unit_for_pu_id(pu_id)
 
-func _start_next_unit_for_pu_id(pu_id: String) -> void:
+func _start_next_unit_for_pu_id(pu_id: String, silent_end: bool = false) -> void:
 	var peer_info: PeerInfo = Globals.pu_id_player_info[pu_id]
 	var available_units: Array[CharInfo] = get_unplayed_playable_char_infos(pu_id)
 	
 	if available_units.is_empty():
-		_advance_to_next_player(pu_id)
+		_advance_to_next_player(pu_id, silent_end)
 		return
 		
 	if available_units.size() == 1:
@@ -224,7 +229,18 @@ func begin_unit_turn(char_info: CharInfo) -> void:
 				node.mount_bonus_attacks_left += m_node.attack_points
 	players_handler.broadcast_unit_state(char_info)
 	
-	# Основной слуга получает 3 ОД; саммон — сумму move_points + attack_points (или 3 по умолчанию)
+	set_action_points(pu_id, 0)
+	rpc("sync_active_turn_rpc", char_info.to_dictionary(), 0)
+	
+	fsm.push_action(GameAction.new(char_info, "Unit Turn Start"))
+	fsm.resolve_action_stack()
+
+func activate_unit_turn_for_player(char_info: CharInfo) -> void:
+	if is_game_over or char_info == null or not char_info.is_valid():
+		return
+	var pu_id: String = char_info.pu_id
+	var peer_info: PeerInfo = Globals.pu_id_player_info[pu_id]
+	var node = char_info.get_node()
 	var starting_ap: int = DEFAULT_ACTION_POINTS
 	if node.summon_check:
 		starting_ap = max(1, node.move_points + node.attack_points)
@@ -235,11 +251,8 @@ func begin_unit_turn(char_info: CharInfo) -> void:
 	
 	if not peer_info.is_bot and peer_info.current_peer_id > 0:
 		rpc_id(peer_info.current_peer_id, "start_turn_locally_for_player", char_info.to_dictionary(), starting_ap)
-		
-	fsm.push_action(GameAction.new(char_info, "Unit Turn Start"))
-	fsm.resolve_action_stack()
 
-func finish_unit_turn(char_info: CharInfo) -> void:
+func finish_unit_turn(char_info: CharInfo, silent_end: bool = false) -> void:
 	if is_game_over:
 		return
 	var pu_id: String = char_info.pu_id
@@ -250,14 +263,14 @@ func finish_unit_turn(char_info: CharInfo) -> void:
 	clear_mount_bonuses_for_char_info(char_info)
 	clear_cs_move_bonuses_for_char_info(char_info)
 	
-	_start_next_unit_for_pu_id(pu_id)
+	_start_next_unit_for_pu_id(pu_id, silent_end)
 
-func _advance_to_next_player(previous_pu_id: String) -> void:
+func _advance_to_next_player(previous_pu_id: String, silent_end: bool = false) -> void:
 	if Globals.pu_id_player_info.has(previous_pu_id):
 		var prev_peer_info: PeerInfo = Globals.pu_id_player_info[previous_pu_id]
 		set_action_points(previous_pu_id, 0)
 		if not prev_peer_info.is_bot and prev_peer_info.current_peer_id > 0:
-			rpc_id(prev_peer_info.current_peer_id, "end_turn_locally_for_player")
+			rpc_id(prev_peer_info.current_peer_id, "end_turn_locally_for_player", silent_end)
 		
 	if turns_order.is_empty():
 		players_handler.teams_handler.announce_victory()
@@ -296,7 +309,7 @@ func start_turn_locally_for_player(active_char_dic: Dictionary, starting_ap: int
 	}))
 
 @rpc("authority", "call_local", "reliable")
-func end_turn_locally_for_player() -> void:
+func end_turn_locally_for_player(silent: bool = false) -> void:
 	Globals.is_my_turn = false
 	Globals.self_action_points = 0
 	if Globals.pu_id_player_info.has(Globals.self_pu_id):
@@ -306,7 +319,8 @@ func end_turn_locally_for_player() -> void:
 	gui.hide_all_gui_windows("all")
 	gui.update_turn_ui_state()
 	gui.refresh_hud()
-	gui.show_info_label_with_text(Loc.t("MSG_TURN_ENDED"))
+	if not silent:
+		gui.show_info_label_with_text(Loc.t("MSG_TURN_ENDED"))
 
 
 @rpc("authority", "call_local", "reliable")
@@ -324,6 +338,7 @@ func sync_round_info_rpc(new_round: int, time_of_day: String) -> void:
 @rpc("authority", "call_local", "reliable")
 func sync_active_turn_rpc(active_char_dic: Dictionary, starting_ap: int) -> void:
 	var ci: CharInfo = CharInfo.from_dictionary(active_char_dic)
+	players_handler.set_active_turn_visual(ci)
 	if is_instance_valid(gui.game_hud):
 		gui.game_hud.set_active_turn_info(ci, starting_ap)
 

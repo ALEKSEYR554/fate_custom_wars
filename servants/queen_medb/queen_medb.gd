@@ -158,6 +158,7 @@ var skills = {
 								"Servant Data Location": "Sub",
 								"Can Be Played": true,
 								"Can Attack": true,
+								"Limit Group": "medb_army",
 								"Move Points": 1,
 								"Attack Points": 1,
 								"Limit": 6
@@ -175,6 +176,7 @@ var skills = {
 								"Servant Data Location": "Sub",
 								"Can Be Played": true,
 								"Can Attack": true,
+								"Limit Group": "medb_army",
 								"Move Points": 1,
 								"Attack Points": 1,
 								"Limit": 6

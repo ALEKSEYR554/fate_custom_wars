@@ -132,12 +132,11 @@ offset_bottom = 82.0
 grow_horizontal = 2
 
 [node name="InfoLabel" type="Label" parent="main_game_holder_node3d/GUI/info_PanelContainer" unique_id=921772882]
-custom_minimum_size = Vector2(500, 0)
+custom_minimum_size = Vector2(460, 0)
 layout_mode = 2
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 16
 horizontal_alignment = 1
-clip_text = true
-metadata/_edit_lock_ = true
+autowrap_mode = 3
 
 [node name="actions_choose_VBoxContainer" type="VBoxContainer" parent="main_game_holder_node3d/GUI" unique_id=846944636]
 anchors_preset = 8

@@ -49,7 +49,8 @@ func check_if_char_info_got_crit(attacker: CharInfo, dice_results: Dictionary) -
 	return false if crit_removed else is_crit
 
 func calculate_crit_damage(attacker: CharInfo, damage: float) -> Dictionary:
-	var new_damage: float = damage
+	var new_damage: float = damage * 2.0
+	var crit_mult: float = 1.0
 	var consume_uses_indices: Array[int] = []
 	var consume_trigger_indices: Array[int] = []
 	var node = attacker.get_node()
@@ -64,13 +65,13 @@ func calculate_crit_damage(attacker: CharInfo, damage: float) -> Dictionary:
 			var b_name: String = str(buff.get("Name", ""))
 			match b_name:
 				"Critical Strength Up":
-					new_damage += float(buff.get("Power", 1))
+					new_damage += _get_scaled_buff_power(attacker, buff, 1.0)
 					if buff.has("Uses"):
 						consume_uses_indices.append(i)
 					elif buff.has("Total Trigger Uses"):
 						consume_trigger_indices.append(i)
 				"Critical Strength Up X":
-					new_damage *= float(buff.get("Power", 1))
+					crit_mult *= max(0.01, float(buff.get("Power", 1)))
 					if buff.has("Uses"):
 						consume_uses_indices.append(i)
 					elif buff.has("Total Trigger Uses"):
@@ -83,12 +84,12 @@ func calculate_crit_damage(attacker: CharInfo, damage: float) -> Dictionary:
 			continue
 		match str(buff.get("Name", "")):
 			"Critical Strength Up":
-				new_damage += float(buff.get("Power", 1))
+				new_damage += _get_scaled_buff_power(attacker, buff, 1.0)
 			"Critical Strength Up X":
-				new_damage *= float(buff.get("Power", 1))
+				crit_mult *= max(0.01, float(buff.get("Power", 1)))
 				
 	return {
-		"damage": new_damage * 2.0,
+		"damage": new_damage * crit_mult,
 		"consume_uses_indices": consume_uses_indices,
 		"consume_trigger_indices": consume_trigger_indices
 	}
@@ -211,8 +212,10 @@ func calculate_damage_to_take(
 ) -> Dictionary:
 	var result: Dictionary = {
 		"evaded_by_buff": false,
+		"evade_buff_idx": -1,
 		"zero_by_invincible": false,
 		"blocking_invul_buff_name": "",
+		"blocking_invul_buff_idx": -1,
 		"is_crit": false,
 		"damage": 0,
 		"logs": [],
@@ -222,6 +225,7 @@ func calculate_damage_to_take(
 	
 	# 1. Базовый урон атакующего с учётом его баффов
 	var damage_to_take: float = calculate_attack_power(attacker, defender, damage_type, phantasm_config)
+	var base_atk_power: float = damage_to_take
 	result["logs"].append("Base+Buffs ATK: %d (%s)" % [int(damage_to_take), damage_type])
 	
 	# 2. Критический удар (чистый расчёт — заряды спишутся только при попадании)
@@ -284,9 +288,9 @@ func calculate_damage_to_take(
 				if b.get("Pierce Evade", false):
 					buff_types_to_ignore.append("Buff Evade")
 			"Sure Hit":
-				buff_types_to_ignore.append("Buff Evade") # пробивает БАФФ уклонения
+				buff_types_to_ignore.append("Buff Evade")
 			"Ignore Evade":
-				buff_types_to_ignore.append("Evade")      # игнорирует ДЕЙСТВИЕ уклонения (бросок)
+				buff_types_to_ignore.append("Evade")
 			"Damage Plus":
 				final_damage_plus += _get_scaled_buff_power(attacker, b, 0.0)
 				
@@ -296,14 +300,24 @@ func calculate_damage_to_take(
 		buff_types_to_ignore.append("Buff Increase Defence")
 		buff_types_to_ignore.append("Defence")
 		
-	# 4. Разбираем защитные баффы цели по стадиям rules.tex и слоям DefenseTier
+	# 4. Разбираем защитные баффы цели с сохранением точных индексов в node.buffs
 	var attacker_traits: Array = stats_handler.get_char_info_traits(attacker)
 	var flat_def_reduction: float = 0.0
 	var defence_multiplier: float = 1.0
 	var damage_cuts: Array[Dictionary] = []
 	var best_blocking_tier: int = -1
 	
-	for buff in buffs_handler.get_char_info_buffs(defender):
+	var def_entries: Array[Dictionary] = []
+	var def_node = defender.get_node()
+	if is_instance_valid(def_node):
+		for i in range(def_node.buffs.size()):
+			def_entries.append({"buff": def_node.buffs[i], "idx": i})
+	for fb in field.get_field_buffs_under_char_info(defender):
+		def_entries.append({"buff": fb, "idx": -1})
+		
+	for entry in def_entries:
+		var buff = entry["buff"]
+		var b_idx: int = int(entry["idx"])
 		if typeof(buff) != TYPE_DICTIONARY:
 			continue
 		if buff.has("Condition") and not ConditionEvaluator.check_condition(buff["Condition"], defender, players_handler, attacker):
@@ -311,7 +325,7 @@ func calculate_damage_to_take(
 		var b_name: String = str(buff.get("Name", ""))
 		var b_types: Array = buffs_handler.get_buff_types(buff)
 		
-		# Anti-Purge Defense (Tier 4): не пробивается обычным Ignore Invincible (Tier 3)
+		# Anti-Purge Defense (Tier 4) и Invincible (Tier 3+) проверяем строго по DefenseTier ДО buff_types_to_ignore
 		if b_name == "Anti-Purge Defense":
 			var eff_tier: int = int(buff.get("Defense Tier", DefenseTier.ANTI_PURGE))
 			if pierce_tier <= eff_tier:
@@ -319,9 +333,21 @@ func calculate_damage_to_take(
 				if eff_tier > best_blocking_tier:
 					best_blocking_tier = eff_tier
 					result["blocking_invul_buff_name"] = b_name
+					result["blocking_invul_buff_idx"] = b_idx
 				result["logs"].append("Blocked by Anti-Purge Defense!")
 			else:
 				result["logs"].append("Anti-Purge Defense pierced (Tier %d)!" % pierce_tier)
+			continue
+			
+		if b_name in ["Invincible", "Invincibility"]:
+			var eff_tier: int = int(buff.get("Defense Tier", DefenseTier.INVINCIBLE))
+			if pierce_tier < eff_tier:
+				result["zero_by_invincible"] = true
+				if eff_tier > best_blocking_tier:
+					best_blocking_tier = eff_tier
+					result["blocking_invul_buff_name"] = b_name
+					result["blocking_invul_buff_idx"] = b_idx
+				result["logs"].append("Blocked by Invincible!")
 			continue
 			
 		if ConditionEvaluator.intersect(b_types, buff_types_to_ignore):
@@ -331,18 +357,10 @@ func calculate_damage_to_take(
 		match b_name:
 			"Evade":
 				result["evaded_by_buff"] = true
+				result["evade_buff_idx"] = b_idx
 				result["damage"] = 0
 				result["logs"].append("Evaded by buff!")
 				return result
-			"Invincible", "Invincibility":
-				var eff_tier: int = int(buff.get("Defense Tier", DefenseTier.INVINCIBLE))
-				if pierce_tier < eff_tier:
-					result["zero_by_invincible"] = true
-					if eff_tier > best_blocking_tier:
-						best_blocking_tier = eff_tier
-						result["blocking_invul_buff_name"] = b_name
-					result["logs"].append("Blocked by Invincible!")
-			# Стадия 1: плоские баффы защиты
 			"Def Down", "DEF Down":
 				flat_def_reduction -= power
 			"Def Up":
@@ -355,7 +373,6 @@ func calculate_damage_to_take(
 			"Def Down Against Trait":
 				if ConditionEvaluator.intersect([buff.get("Trait", "")], attacker_traits):
 					flat_def_reduction -= power
-			# Стадия 2: мультипликативные баффы защиты
 			"Def Down X":
 				defence_multiplier *= max(0.01, power)
 			"Def Up X":
@@ -368,7 +385,6 @@ func calculate_damage_to_take(
 			"Def Down X Against Trait":
 				if ConditionEvaluator.intersect([buff.get("Trait", "")], attacker_traits):
 					defence_multiplier *= max(0.01, power)
-			# Стадия 3: плоское снижение итогового урона (FGO Damage Cut)
 			"Damage Cut":
 				damage_cuts.append(buff)
 			"Damage Cut Against Trait":
@@ -428,7 +444,7 @@ func calculate_damage_to_take(
 		damage_to_take = floor(damage_to_take * 0.5)
 		result["logs"].append("Ruler Class Advantage (x0.5) -> %d" % int(damage_to_take))
 		
-	# --- СТАДИЯ 3 (rules.tex): FGO Damage Cut / Damage Plus после всех множителей ---
+	# --- СТАДИЯ 3 (rules.tex): FGO Damage Cut / Damage Plus ---
 	for cut_cfg in damage_cuts:
 		if cut_cfg.get("Ignore Phantasm", false) and damage_type == Globals.DAMAGE_TYPE.PHANTASM:
 			continue
@@ -443,6 +459,8 @@ func calculate_damage_to_take(
 		result["logs"].append("Damage Plus +%d -> %d" % [int(final_damage_plus), int(damage_to_take)])
 		
 	if result["zero_by_invincible"]:
+		result["damage"] = 0
+	elif base_atk_power <= 0.0 and final_damage_plus <= 0.0:
 		result["damage"] = 0
 	else:
 		result["damage"] = max(1, int(damage_to_take))

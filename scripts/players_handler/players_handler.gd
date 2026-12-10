@@ -281,6 +281,7 @@ func sync_unit_state_rpc(char_info_dic: Dictionary, state_data: Dictionary) -> v
 	var node = char_info.get_node()
 	if is_instance_valid(node):
 		node.apply_runtime_state_from_sync(state_data)
+	gui.update_turn_ui_state()
 	gui.refresh_hud()
 
 
@@ -398,13 +399,13 @@ func change_char_info_sprite_from_local_path_rpc(char_info_dic: Dictionary, spri
 	var ci: CharInfo = CharInfo.from_dictionary(char_info_dic)
 	if ci == null or not ci.is_valid():
 		return
-	var node = ci.get_node()
-	var full_path: String = Globals.servants_folder + sprite_local_path
-	if Globals.local_path_to_servant_sprite.has(sprite_local_path) or FileAccess.file_exists(full_path):
-		node.image_path = sprite_local_path
-		gui.refresh_hud()
-	else:
-		push_warning("Sprite not found for change_char_info_sprite: ", full_path)
+	ci.get_node().image_path = sprite_local_path
+	gui.refresh_hud()
+
+func _is_safe_servant_rel_path(rel_path: String, expected_ext: String) -> bool:
+	if rel_path.is_empty() or rel_path.contains("..") or rel_path.contains("\\") or rel_path.is_absolute_path():
+		return false
+	return rel_path.get_extension().to_lower() == expected_ext
 
 @rpc("authority", "call_local", "reliable")
 func sync_char_info_phantasms_rpc(char_info_dic: Dictionary, new_phantasms: Dictionary) -> void:
@@ -533,10 +534,10 @@ func set_unit_visibility_rpc(char_info_dic: Dictionary, is_visible: bool) -> voi
 		gui.refresh_hud()
 
 @rpc("authority", "call_local", "reliable")
-func play_unit_feedback_rpc(char_info_dic: Dictionary, text: String, text_color: Color, flash_color: Color) -> void:
+func play_unit_feedback_rpc(char_info_dic: Dictionary, text: Variant, text_color: Color, flash_color: Color) -> void:
 	var ci: CharInfo = CharInfo.from_dictionary(char_info_dic)
 	if ci != null and ci.is_valid():
-		ci.get_node().play_floating_feedback(text, text_color, flash_color)
+		ci.get_node().play_floating_feedback(Loc.resolve(text), text_color, flash_color)
 
 @rpc("any_peer", "call_local", "reliable")
 func request_flip_sprite_rpc(char_info_dic: Dictionary) -> void:
@@ -794,7 +795,7 @@ func change_command_spells(pu_id: String, delta: int, allow_overcap: bool = fals
 
 @rpc("any_peer", "call_remote", "reliable")
 func request_servant_script_rpc(rel_script_path: String) -> void:
-	if not multiplayer.is_server():
+	if not multiplayer.is_server() or not _is_safe_servant_rel_path(rel_script_path, "gd"):
 		return
 	var sender_id: int = multiplayer.get_remote_sender_id()
 	var full_path: String = Globals.user_folder + "/servants/" + rel_script_path
@@ -813,7 +814,7 @@ func receive_servant_script_rpc(rel_script_path: String, source: String) -> void
 
 @rpc("any_peer", "call_remote", "reliable")
 func request_servant_image_rpc(rel_image_path: String) -> void:
-	if not multiplayer.is_server():
+	if not multiplayer.is_server() or not _is_safe_servant_rel_path(rel_image_path, "png"):
 		return
 	var sender_id: int = multiplayer.get_remote_sender_id()
 	var full_path: String = Globals.user_folder + "/servants/" + rel_image_path
@@ -830,3 +831,12 @@ func request_servant_image_rpc(rel_image_path: String) -> void:
 @rpc("authority", "call_remote", "reliable")
 func receive_servant_image_rpc(rel_image_path: String, png_bytes: PackedByteArray) -> void:
 	remote_image_received.emit(rel_image_path, png_bytes)
+
+func set_active_turn_visual(active_char: CharInfo) -> void:
+	for ci: CharInfo in get_all_char_infos():
+		if not ci.is_valid():
+			continue
+		var node = ci.get_node()
+		var is_active: bool = (active_char != null and ci.equals(active_char))
+		var is_mine: bool = (ci.pu_id == Globals.self_pu_id)
+		node.set_active_turn_highlight(is_active, is_mine)

@@ -124,47 +124,54 @@ func can_char_info_get_buff(char_info: CharInfo, buff_info: Dictionary, caster_c
 	if buff_info.get("Type", "") != "":
 		return true
 		
-	var buff_types: Array = get_buff_types(buff_info)
-	var char_buffs: Array = get_char_info_buffs(char_info)
-	
 	if buff_info.has("Cast Condition"):
 		var valid_targets: Array = ConditionEvaluator.filter_char_infos_by_cast_condition([char_info], buff_info["Cast Condition"], players_handler)
 		if valid_targets.is_empty():
 			return false
-	
-	# В Presence Concealment другие игроки не могут накладывать дебаффы (rules.tex)
+			
+	var buff_types: Array = get_buff_types(buff_info)
 	if not char_info_has_active_buff(char_info, "Presence Concealment").is_empty():
 		if caster_char != null and not caster_char.equals(char_info) and ("Buff Negative Effect" in buff_types):
 			return false
 			
-	for buff in char_buffs:
+	var entries: Array[Dictionary] = []
+	var node = char_info.get_node()
+	if is_instance_valid(node):
+		for i in range(node.buffs.size()):
+			entries.append({"buff": node.buffs[i], "idx": i})
+	for fb in field.get_field_buffs_under_char_info(char_info):
+		entries.append({"buff": fb, "idx": -1})
+		
+	for entry in entries:
+		var buff = entry["buff"]
+		var b_idx: int = int(entry["idx"])
 		if typeof(buff) != TYPE_DICTIONARY:
 			continue
-		
 		var b_name: String = str(buff.get("Name", ""))
 		if not (b_name in ["Nullify Buff", "Nullify Debuff", "Debuff Immune"]):
 			continue
-		
 		if buff.has("Condition") and not ConditionEvaluator.check_condition(buff["Condition"], char_info, players_handler):
 			continue
 		match b_name:
 			"Nullify Buff":
 				var blocked_types: Array = buff.get("Types To Block", ["Buff Positive Effect"])
 				if ConditionEvaluator.intersect(blocked_types, buff_types):
-					if buff.has("Uses"):
-						reduce_buff_param_by_name(char_info, "Nullify Buff", "Uses")
+					if buff.has("Uses") and b_idx >= 0:
+						reduce_buff_params_at_indices(char_info, [b_idx] as Array[int], "Uses")
 					return false
 			"Nullify Debuff", "Debuff Immune":
 				var blocked_types: Array = buff.get("Types To Block", ["Buff Negative Effect"])
 				if ConditionEvaluator.intersect(blocked_types, buff_types):
-					if buff.has("Uses"):
-						reduce_buff_param_by_name(char_info, buff["Name"], "Uses")
+					if buff.has("Uses") and b_idx >= 0:
+						reduce_buff_params_at_indices(char_info, [b_idx] as Array[int], "Uses")
 					return false
 					
 	var has_resistance: bool = false
-	var res_has_uses: bool = false
+	var res_idx: int = -1
 	var resistance_disabled: bool = false
-	for buff in char_buffs:
+	for entry in entries:
+		var buff = entry["buff"]
+		var b_idx: int = int(entry["idx"])
 		if typeof(buff) != TYPE_DICTIONARY:
 			continue
 		var b_name: String = str(buff.get("Name", ""))
@@ -176,19 +183,17 @@ func can_char_info_get_buff(char_info: CharInfo, buff_info: Dictionary, caster_c
 			"Resistance For Buff":
 				if ConditionEvaluator.intersect(buff.get("Types", []), buff_types):
 					has_resistance = true
-					if buff.has("Uses"):
-						res_has_uses = true
+					if buff.has("Uses") and res_idx == -1:
+						res_idx = b_idx
 			"Disable Resistance For Buff":
 				if ConditionEvaluator.intersect(buff.get("Types", []), buff_types):
 					resistance_disabled = true
 					
 	if has_resistance and not resistance_disabled:
-		if res_has_uses:
-			reduce_buff_param_by_name(char_info, "Resistance For Buff", "Uses")
+		if res_idx >= 0:
+			reduce_buff_params_at_indices(char_info, [res_idx] as Array[int], "Uses")
 		return false
 		
-	
-			
 	return true
 
 func _find_buff_absorber(buff_name: String, caster_char: CharInfo = null) -> CharInfo:
@@ -584,6 +589,7 @@ func charge_np_for_char_info(char_info: CharInfo, amount: int, source: String = 
 # ТРИГГЕРЫ И ЖИЗНЕННЫЙ ЦИКЛ ХОДА
 # ==========================================
 
+# Заменить on_unit_turn_start полностью (ОД и start_turn_locally_for_player выдаются только если ход НЕ пропущен):
 func on_unit_turn_start(char_info: CharInfo) -> void:
 	# 1. Сначала уменьшаем длительности баффов (учитывая is_new), КД, поле и max HP (rules.tex)
 	reduce_buffs_durations(char_info, "Turn Started")
@@ -618,41 +624,53 @@ func on_unit_turn_start(char_info: CharInfo) -> void:
 		else:
 			var left: int = min_turns - turns_passed
 			NetworkManager.safe_rpc_to_char(gui, char_info, "show_info_label_with_text_rpc", [Loc.t("MSG_PC_WAIT", {"turns": left})])
-			# Кладём пропуск хода ВНИЗ стека, а триггеры Turn Started ПОВЕРХ (LIFO)
-			fsm.push_actions_in_order([
+			var pc_skip_actions: Array[GameAction] = [
 				GameAction.new(char_info, "Unit Turn End"),
-				GameAction.new(char_info, "Finish Unit Turn")
-			])
+				GameAction.new(char_info, "Finish Unit Turn", null, {"silent": true})
+			]
+			fsm.push_actions_in_order(pc_skip_actions)
 			trigger_buffs_on(char_info, "Turn Started")
 		players_handler.broadcast_unit_state(char_info)
 		return
 	
 	# 3. Проверка контроля хода (после тика длительностей — по rules.tex)
-	var stun_buff: Dictionary = char_info_has_active_buff(char_info, "Stun")
-	var para_buff: Dictionary = char_info_has_active_buff(char_info, "Paralysis")
-	var charm_buff: Dictionary = char_info_has_active_buff(char_info, "Charm")
-	var is_immobilized: bool = (not stun_buff.is_empty()) or (not para_buff.is_empty()) or (not charm_buff.is_empty())
-	var immobilize_reason: String = "Charm" if not charm_buff.is_empty() else "Stun/Paralysis"
+	turns_handler.activate_unit_turn_for_player(char_info)
 	
-	if is_immobilized and not char_info.get_node().total_dead:
-		gui.rpc("add_battle_log_rpc", "%s skips turn due to %s!" % [char_info.servant_name, immobilize_reason])
-		NetworkManager.safe_rpc_to_char(gui, char_info, "show_info_label_with_text_rpc", [Loc.t("MSG_IMMOBILIZED", {"reason": immobilize_reason})])
-		fsm.push_actions_in_order([
-			GameAction.new(char_info, "Unit Turn End"),
-			GameAction.new(char_info, "Finish Unit Turn")
-		])
+	var immobilize_reason: String = get_immobilizing_buff_reason(char_info)
+	if immobilize_reason != "" and not char_info.get_node().total_dead:
+		gui.rpc("add_battle_log_rpc", 
+			"%s is immobilized (%s) — only Command Spells & End Turn available!" % 
+			[char_info.servant_name, immobilize_reason]
+		)
+		NetworkManager.safe_rpc_to_char(gui,
+			char_info, "show_info_label_with_text_rpc", 
+			[Loc.t("MSG_IMMOBILIZED", {"reason": immobilize_reason})]
+		)
 		
-	# 4. Триггеры начала хода (поверх пропуска хода в LIFO-стеке)
+	# 4. Юнит не обездвижен — выдаём ОД и передаём управление игроку
 	trigger_buffs_on(char_info, "Turn Started")
 	players_handler.broadcast_unit_state(char_info)
 
 func on_non_playable_unit_turn_tick(char_info: CharInfo) -> void:
 	if char_info == null or not char_info.is_valid() or char_info.get_node().total_dead:
 		return
+	var node = char_info.get_node()
+	
+	# Немедленно проверяем истечение срока жизни саммона (Death After Turns), чтобы мёртвый маунт не дал шаги
+	for i in range(node.buffs.size() - 1, -1, -1):
+		var b = node.buffs[i]
+		if typeof(b) == TYPE_DICTIONARY and str(b.get("Name", "")) == "Death After Turns" and b.has("Effect After Turns"):
+			b["Effect After Turns"] = int(b["Effect After Turns"]) - 1
+			if int(b["Effect After Turns"]) <= 0:
+				node.buffs.remove_at(i)
+				node.hp = 0
+				damage_calculation.handle_unit_death(char_info, null, true)
+				return
+				
 	reduce_buffs_durations(char_info, "Turn Started")
 	clamp_hp_to_max(char_info)
 	trigger_buffs_on(char_info, "Turn Started")
-	if not char_info.get_node().total_dead:
+	if not node.total_dead:
 		trigger_buffs_on(char_info, "End Turn")
 		reduce_buffs_durations(char_info, "End Turn")
 	players_handler.broadcast_unit_state(char_info)
@@ -706,6 +724,7 @@ func reduce_buffs_durations(char_info: CharInfo, phase: String = "Turn Started")
 					# Новый бафф от другого игрока на первом тике не уменьшает длительность (rules.tex)
 					if buff.get("is_new", false):
 						buff.erase("is_new")
+						buff.erase("skip_next_turn_only")
 						continue
 					dur_f -= 1.0
 					if dur_f <= 0.0:
@@ -713,6 +732,16 @@ func reduce_buffs_durations(char_info: CharInfo, phase: String = "Turn Started")
 						node.buffs.remove_at(i)
 					else:
 						buff["Duration"] = int(round(dur_f))
+
+# Добавить вспомогательную функцию проверки активного обездвиживания:
+func get_immobilizing_buff_reason(char_info: CharInfo) -> String:
+	if char_info == null or not char_info.is_valid():
+		return ""
+	for buff_name in ["Charm", "Stun", "Paralysis"]:
+		for b in get_all_buffs_with_name(char_info, buff_name, true):
+			if not bool(b.get("skip_next_turn_only", false)):
+				return "Charm" if buff_name == "Charm" else "Stun/Paralysis"
+	return ""
 
 func reduce_skill_cooldowns_for_char_info(char_info: CharInfo, amount: int = 1) -> void:
 	var node = char_info.get_node()

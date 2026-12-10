@@ -81,6 +81,19 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 24
 
+[node name="Mode25DHBox" type="HBoxContainer" parent="VBoxContainer"]
+layout_mode = 2
+alignment = 1
+
+[node name="mode_25d_Label" type="Label" parent="VBoxContainer/Mode25DHBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "SETTINGS_25D_LABEL"
+
+[node name="mode_25d_toggle" type="CheckButton" parent="VBoxContainer/Mode25DHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+
 [node name="apply_button" type="Button" parent="VBoxContainer" unique_id=1090804018]
 layout_mode = 2
 size_flags_horizontal = 4
@@ -91,3 +104,4 @@ text = "SETTINGS_APPLY_BUTTON"
 [connection signal="item_selected" from="VBoxContainer/LanguageHBox/language_OptionButton" to="." method="_on_language_option_button_item_selected"]
 [connection signal="item_selected" from="VBoxContainer/StorageHBox/storage_OptionButton" to="." method="_on_storage_option_button_item_selected"]
 [connection signal="pressed" from="VBoxContainer/apply_button" to="." method="_on_apply_button_pressed"]
+[connection signal="toggled" from="VBoxContainer/Mode25DHBox/mode_25d_toggle" to="." method="_on_mode_25d_toggle_toggled"]

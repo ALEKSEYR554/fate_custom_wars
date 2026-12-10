@@ -20,10 +20,11 @@ anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
 offset_left = 10.0
-offset_top = -315.0
+offset_top = -350.0
 offset_right = 190.0
-offset_bottom = -185.0
+offset_bottom = -182.0
 grow_vertical = 0
+alignment = 2
 
 [node name="flip_sprite_Button" type="Button" parent="left_bottom_tools_VBoxContainer" unique_id=1824341172]
 layout_mode = 2
@@ -208,9 +209,9 @@ anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -450.0
-offset_top = -200.0
-offset_right = -100.0
+offset_left = -435.0
+offset_top = -140.0
+offset_right = -165.0
 offset_bottom = -10.0
 grow_horizontal = 0
 grow_vertical = 0
@@ -218,6 +219,8 @@ grow_vertical = 0
 [node name="battle_log_TextEdit" type="TextEdit" parent="battle_log_PanelContainer" unique_id=222230728]
 unique_name_in_owner = true
 layout_mode = 2
+theme_override_constants/line_spacing = 1
+theme_override_font_sizes/font_size = 12
 editable = false
 wrap_mode = 1
 

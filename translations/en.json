@@ -57,7 +57,7 @@
 	"UI_ATTACKED_DICES": "Main: {main}, Crit: {crit}",
 	"UI_YOU_WERE_ATTACKED": "You were attacked by {attacker}\nWith dices {dices}\nWhat are you gonna do?",
 
-	"INSPECTOR_STATS": "Name: {name}{dead}\nHP: {hp}/{max_hp} | NP: {np}/12\nClass: {class} | Gender: {gender}\nIdeology: {ideology}\nStrength: {str} (ATK {atk}) | Range: {range}\nAgility: {agi} | Endurance: {end} | Luck: {luck}\nMagic: {mag_rank} (Pow {mag_pow} / Res {mag_res})",
+	"INSPECTOR_STATS": "Name: {name}{dead}\nHP: {hp}/{max_hp} | NP: {np}/12 | CS: {cs}\nClass: {class} | Gender: {gender}\nIdeology: {ideology}\nStrength: {str} (ATK {atk}) | Range: {range}\nAgility: {agi} | Endurance: {end} | Luck: {luck}\nMagic: {mag_rank} (Pow {mag_pow} / Res {mag_res})",
 	"INSPECTOR_BUFF_LVL": "lvl {power}",
 	"INSPECTOR_BUFF_TURNS": "for {turns} turns",
 	"INSPECTOR_COUNTERS_HEADER": "Counters:",
@@ -277,5 +277,42 @@
 	"HUD_TAG_YOU": "[You]",
 	"HUD_TAG_ALLY": "[Ally]",
 	"HUD_TAG_ENEMY": "[Enemy]",
-	"HUD_TAG_NEUTRAL": "[Neutral]"
+	"HUD_TAG_NEUTRAL": "[Neutral]",
+	
+	"ERR_PUID_IN_USE": "This player ID is already connected to the server!",
+	"MSG_NOT_YOUR_TURN": "You can only use this on your turn!",
+	"MSG_POTION_LIMIT": "Item limit reached (max {limit})!",
+	
+	"UI_LOG_BUTTON": "Log",
+	"INSPECTOR_PHANTASMS_HEADER": "Noble Phantasms:",
+	"MSG_ROLLED_DICE": "{servant} rolled ({action}): Main {main} | Crit {crit} | Def {def}",
+	"MSG_USED_SKILL": "{servant} used {skill}!",
+	"MSG_USED_CS": "{servant} used Command Spell ({spell}) on {target}!",
+	"MSG_SWITCHED_WEAPON": "{servant} switched weapon to {weapon}!",
+	"MSG_USED_ITEM": "{servant} used item: {item}!",
+	
+	"HUD_YOUR_TURN": "★ YOUR TURN! ★",
+	"HUD_CS_SHORT": "CS",
+	"HUD_CAM_SELF": "Focus Self",
+	"HUD_CAM_UNLOCK": "Unlock Camera",
+	"HUD_CAM_LOCK_BTN": "Cam",
+	"HUD_CAM_LOCKED_BTN": "Cam*",
+	"INSPECTOR_CAM_FOCUS": "Lock Camera",
+	"INSPECTOR_CAM_UNLOCK": "Unlock Camera",
+	"FLOAT_EVADED": "EVADED!",
+	"FLOAT_BLOCKED": "BLOCKED!",
+	"MSG_EVADED_ATTACK_DETAIL": "{defender} evaded the attack! (Evade {evade} vs ATK {atk})",
+	"MSG_YOUR_ATTACK_EVADED": "{defender} evaded your attack! (Evade {evade} vs ATK {atk})",
+	"MSG_YOUR_ATTACK_EVADED_BUFF": "{defender} evaded your attack using an Evade buff!",
+	"DICE_TRAY_SUMMARY": "Main: {main} | Crit: {crit} | Def: {def}",
+	"DICE_TRAY_CRIT": "CRIT!",
+	"Resist": "Resist",
+	"Instant-Kill": "Instant-Kill",
+	"Roll": "Roll",
+	
+	"HUD_YOUR_TURN": "YOUR TURN",
+	"HUD_WAIT_TURN": "TURN: {name}",
+	"SETTINGS_25D_LABEL": "2.5D Mode:",
+	
+	"MSG_IMMOBILIZED": "You are immobilized by {reason}! Only Command Spells and End Turn are available.",
 }

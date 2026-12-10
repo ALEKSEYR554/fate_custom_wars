@@ -1,0 +1,2464 @@
+{
+  "bufficon_300.png": {
+    "name": "ATK Up",
+    "source": "NA",
+    "sample_buff_id": 126,
+    "alternatives": [
+      "ATK Up",
+      "ATK Up [Forest]",
+      "ATK Up [Near Water]",
+      "ATK Up [Burning]",
+      "One Who Has Reached Human Limit"
+    ]
+  },
+  "bufficon_301.png": {
+    "name": "DEF Up",
+    "source": "NA",
+    "sample_buff_id": 146,
+    "alternatives": [
+      "DEF Up",
+      "Damage Cut",
+      "DEF Up [Evil]",
+      "Gold Mistletoe",
+      "???"
+    ]
+  },
+  "bufficon_302.png": {
+    "name": "Strength Up",
+    "source": "NA",
+    "sample_buff_id": 129,
+    "alternatives": [
+      "Strength Up",
+      "Strength Up (Curse)",
+      "Damage Plus",
+      "Will to Fight D",
+      "Will to Fight C"
+    ]
+  },
+  "bufficon_303.png": {
+    "name": "NP Gain Up",
+    "source": "NA",
+    "sample_buff_id": 140,
+    "alternatives": [
+      "NP Gain Up",
+      "NP Gain After Use",
+      "Blessing of Kur",
+      "Late Fee Payment: NP Stockpile",
+      "Battle Drop: Load NP"
+    ]
+  },
+  "bufficon_304.png": {
+    "name": "Guts",
+    "source": "NA",
+    "sample_buff_id": 180,
+    "alternatives": [
+      "Guts",
+      "Demon God of Death and Rebirth",
+      "I Am Having Fun",
+      "God Hand Megalos",
+      "Man-Eating Bath Guardian"
+    ]
+  },
+  "bufficon_305.png": {
+    "name": "Evade",
+    "source": "NA",
+    "sample_buff_id": 151,
+    "alternatives": [
+      "Evade",
+      "Chance to Evade",
+      "Wind Protection",
+      "Arrow Protection",
+      "Cloak of Evasion vs. Quick"
+    ]
+  },
+  "bufficon_306.png": {
+    "name": "Debuff Resist Up",
+    "source": "NA",
+    "sample_buff_id": 162,
+    "alternatives": [
+      "Debuff Resist Up",
+      "Delayed Effect (Buff)",
+      "Mental Resist Up",
+      "Charm Resist Up",
+      "Activate on Defeat (Buff)"
+    ]
+  },
+  "bufficon_307.png": {
+    "name": "Debuff Chance Up",
+    "source": "NA",
+    "sample_buff_id": 158,
+    "alternatives": [
+      "Debuff Chance Up",
+      "Mental Debuff Chance Up",
+      "Quasi-Stellar Signal",
+      "Buff Chance Up",
+      "Charm Chance Up"
+    ]
+  },
+  "bufficon_308.png": {
+    "name": "Delete Individuality",
+    "source": "NA",
+    "sample_buff_id": 552,
+    "alternatives": [
+      "Delete Individuality",
+      "Genderless"
+    ]
+  },
+  "bufficon_309.png": {
+    "name": "Sure Hit",
+    "source": "NA",
+    "sample_buff_id": 154,
+    "alternatives": [
+      "Sure Hit",
+      "KP-S",
+      "Gold Mistletoe",
+      "Virus detected",
+      "Wardrobe Effect: Sure Hit"
+    ]
+  },
+  "bufficon_310.png": {
+    "name": "NP Strength Up",
+    "source": "NA",
+    "sample_buff_id": 138,
+    "alternatives": [
+      "NP Strength Up",
+      "Super Writhe Expansion",
+      "NP Strength Up [Near Water]",
+      "NP Strength Up [Forest]",
+      "NP Strength Up [Burning]"
+    ]
+  },
+  "bufficon_311.png": {
+    "name": "Invincible",
+    "source": "NA",
+    "sample_buff_id": 155,
+    "alternatives": [
+      "Invincible",
+      "Chance for Invincible",
+      "Galactic Theory of Life",
+      "MISS",
+      "Invincible Upon Entry"
+    ]
+  },
+  "bufficon_312.png": {
+    "name": "Quick Up",
+    "source": "NA",
+    "sample_buff_id": 100,
+    "alternatives": [
+      "Quick Up",
+      "Quick Up <ATK>",
+      "Quick Up <C. Star Drop>",
+      "Quick Up <NP Gain>",
+      "Mana Rampage"
+    ]
+  },
+  "bufficon_313.png": {
+    "name": "Arts Up",
+    "source": "NA",
+    "sample_buff_id": 101,
+    "alternatives": [
+      "Arts Up",
+      "Arts Up <ATK>",
+      "Arts Up <C. Star Drop>",
+      "Arts Up <NP Gain>",
+      "ATK Up (Weak)"
+    ]
+  },
+  "bufficon_314.png": {
+    "name": "Buster Up",
+    "source": "NA",
+    "sample_buff_id": 102,
+    "alternatives": [
+      "Buster Up",
+      "Buster Up <ATK>",
+      "Buster Up <C. Star Drop>",
+      "ATK Up (Strong)",
+      "Late Fee Payment: Buster Dynamic"
+    ]
+  },
+  "bufficon_315.png": {
+    "name": null,
+    "source": "NONE"
+  },
+  "bufficon_316.png": {
+    "name": null,
+    "source": "NONE"
+  },
+  "bufficon_317.png": {
+    "name": null,
+    "source": "NONE"
+  },
+  "bufficon_318.png": {
+    "name": "HP Recovery Per Turn",
+    "source": "NA",
+    "sample_buff_id": 122,
+    "alternatives": [
+      "HP Recovery Per Turn",
+      "???",
+      "HP Recovery Each Turn",
+      "Restoration Manjyu",
+      "Wish Register"
+    ]
+  },
+  "bufficon_319.png": {
+    "name": "Charge Plus Each Turn",
+    "source": "NA",
+    "sample_buff_id": 333,
+    "alternatives": [
+      "Charge Plus Each Turn",
+      "NP Gain Per Turn",
+      "Unvoiced Love",
+      "Charge Up Each Turn",
+      "Infinite Magical Energy C"
+    ]
+  },
+  "bufficon_320.png": {
+    "name": "C. Star Gain Per Turn",
+    "source": "NA",
+    "sample_buff_id": 121,
+    "alternatives": [
+      "C. Star Gain Per Turn",
+      "Throw/Retrieve",
+      "Child of Lightning",
+      "C. Star Gain Per Turn (Sunlight)",
+      "C. Star Gain Each Turn [Near Water]"
+    ]
+  },
+  "bufficon_321.png": {
+    "name": "C. Star Drop Rate Up",
+    "source": "NA",
+    "sample_buff_id": 117,
+    "alternatives": [
+      "C. Star Drop Rate Up",
+      "Dazzling Eyeglasses",
+      "C. Star Drop Rate Up vs. Saber",
+      "Late Fee Payment: Stars Galore",
+      "Battle Drop: Generate C. Star"
+    ]
+  },
+  "bufficon_322.png": {
+    "name": "Debuff Immune",
+    "source": "NA",
+    "sample_buff_id": 171,
+    "alternatives": [
+      "Debuff Immune",
+      "Mental Debuff Immune",
+      "Burn Immune",
+      "Immobilize Immune",
+      "ATK Debuff Immune"
+    ]
+  },
+  "bufficon_323.png": {
+    "name": "Target Focused",
+    "source": "NA",
+    "sample_buff_id": 181,
+    "alternatives": [
+      "Target Focused",
+      "Target Focus Up",
+      "Target Focus",
+      "Target Focused [Male]",
+      "Athlete"
+    ]
+  },
+  "bufficon_324.png": {
+    "name": "Critical Up",
+    "source": "NA",
+    "sample_buff_id": 142,
+    "alternatives": [
+      "Critical Up",
+      "Critical Strength Up",
+      "Critical STR Up (Human Attribute)",
+      "Critical Strength Up (Saber)",
+      "Critical STR Up (Sunlight)"
+    ]
+  },
+  "bufficon_325.png": {
+    "name": "C. Star Gather Up",
+    "source": "NA",
+    "sample_buff_id": 115,
+    "alternatives": [
+      "C. Star Gather Up",
+      "C. Star Gain Upon Entry",
+      "C. Star Gather Rate Up",
+      "C. Star Gather Up: Buster",
+      "C. Star Gather Up: Arts"
+    ]
+  },
+  "bufficon_326.png": {
+    "name": null,
+    "source": "NONE"
+  },
+  "bufficon_327.png": {
+    "name": "Critical Hit Rate Up",
+    "source": "NA",
+    "sample_buff_id": 144,
+    "alternatives": [
+      "Critical Hit Rate Up",
+      "Critical Hit Rate Up vs. Saber",
+      "KP-S",
+      "Snowy Town",
+      "Critical Hit Rate Up vs. King"
+    ]
+  },
+  "bufficon_328.png": {
+    "name": "HP Recover Up",
+    "source": "NA",
+    "sample_buff_id": 188,
+    "alternatives": [
+      "HP Recover Up",
+      "HP Recovery Up",
+      "Imperial Feast of the Fury God",
+      "Yuga of Peace",
+      "HP Recovery Up [Near Water]"
+    ]
+  },
+  "bufficon_329.png": {
+    "name": "Ignore Invincible",
+    "source": "NA",
+    "sample_buff_id": 189,
+    "alternatives": [
+      "Ignore Invincible",
+      "Unbreakable Iron Will",
+      "Diffraction Interference",
+      "Festive Fighting Spirit",
+      "Super Unified Divinity"
+    ]
+  },
+  "bufficon_330.png": {
+    "name": "Max HP Plus",
+    "source": "NA",
+    "sample_buff_id": 201,
+    "alternatives": [
+      "Max HP Plus",
+      "Growth",
+      "Max HP Up",
+      "Blessing of Kur",
+      "HP Lv. 1"
+    ]
+  },
+  "bufficon_331.png": {
+    "name": "Activate when Damaged",
+    "source": "NA",
+    "sample_buff_id": 565,
+    "alternatives": [
+      "Activate when Damaged",
+      "Delayed Effect",
+      "Activate when Damaged (NP)",
+      "Delayed Effect (Buff)",
+      "Goes Into Effect Upon Entering"
+    ]
+  },
+  "bufficon_332.png": {
+    "name": "Healing Up",
+    "source": "NA",
+    "sample_buff_id": 231,
+    "alternatives": [
+      "Healing Up",
+      "Delivery: Advanced Medical Equipment",
+      "Love Injected",
+      "Afterglow: Earth Stance",
+      "Afterglow: Water Stance"
+    ]
+  },
+  "bufficon_333.png": {
+    "name": "Bonus Effect with Attack",
+    "source": "NA",
+    "sample_buff_id": 4432,
+    "alternatives": [
+      "Bonus Effect with Attack",
+      "Bonus Effect with Normal Attack",
+      "Bonus Effect with Command Code Attack",
+      "Bonus Effect with Noble Phantasm Attack",
+      "Bonus Effect (Buff)"
+    ]
+  },
+  "bufficon_334.png": {
+    "name": "Special Resist Up",
+    "source": "NA",
+    "sample_buff_id": 315,
+    "alternatives": [
+      "Special Resist Up",
+      "Blessing of the Dead",
+      "Magical Energy Barrier",
+      "NP Resist Up",
+      "???"
+    ]
+  },
+  "bufficon_335.png": {
+    "name": "NP Gain Up When Damaged",
+    "source": "NA",
+    "sample_buff_id": 228,
+    "alternatives": [
+      "NP Gain Up When Damaged"
+    ]
+  },
+  "bufficon_336.png": {
+    "name": "Overcharge Lv. Up",
+    "source": "NA",
+    "sample_buff_id": 227,
+    "alternatives": [
+      "Overcharge Lv. Up",
+      "Overcharge Lv. Up (Roman)"
+    ]
+  },
+  "bufficon_337.png": {
+    "name": "Death Chance Up",
+    "source": "NA",
+    "sample_buff_id": 248,
+    "alternatives": [
+      "Death Chance Up",
+      "NP Death Chance Up",
+      "Monster Killer",
+      "Purchased Item \"10 Best Akihabara Date Spots\"",
+      "Humane Executioner"
+    ]
+  },
+  "bufficon_338.png": {
+    "name": "Guardian of the Boundary",
+    "source": "NA",
+    "sample_buff_id": 5190,
+    "alternatives": [
+      "Guardian of the Boundary"
+    ]
+  },
+  "bufficon_340.png": {
+    "name": "Immune to Death",
+    "source": "NA",
+    "sample_buff_id": 341,
+    "alternatives": [
+      "Immune to Death",
+      "Story",
+      "King of the Ocelomeh"
+    ]
+  },
+  "bufficon_342.png": {
+    "name": "Bonus Effect when Defeated",
+    "source": "NA",
+    "sample_buff_id": 4801,
+    "alternatives": [
+      "Bonus Effect when Defeated",
+      "Bonus Effect when Defeated (Increase ATK)",
+      "Raniment Predation",
+      "Blood Shower",
+      "Egg of a Hero"
+    ]
+  },
+  "bufficon_343.png": {
+    "name": "Triggers Each Turn",
+    "source": "NA",
+    "sample_buff_id": 3083,
+    "alternatives": [
+      "Triggers Each Turn",
+      "Triggers each Turn",
+      "Protection of Sakatsuki",
+      "Triggers Each Turn (HP Recovery)",
+      "Triggers Each Turn (Buff)"
+    ]
+  },
+  "bufficon_344.png": {
+    "name": null,
+    "source": "NONE"
+  },
+  "bufficon_345.png": {
+    "name": "Quick Card Resist",
+    "source": "NA",
+    "sample_buff_id": 323,
+    "alternatives": [
+      "Quick Card Resist",
+      "Blessing of the Mentor",
+      "Special Resist Up (Quick)",
+      "Single Jet Line Formation, Quick",
+      "Quick Resist Up"
+    ]
+  },
+  "bufficon_346.png": {
+    "name": "Arts Card Resist",
+    "source": "NA",
+    "sample_buff_id": 324,
+    "alternatives": [
+      "Arts Card Resist",
+      "Special Resist Up (Arts)",
+      "Blessing of the Attendant",
+      "Single Jet Line Formation, Arts",
+      "Arts Resist Up"
+    ]
+  },
+  "bufficon_347.png": {
+    "name": "Buster Card Resist",
+    "source": "NA",
+    "sample_buff_id": 325,
+    "alternatives": [
+      "Buster Card Resist",
+      "Special Resist Up (Buster)",
+      "Blessing of the Faithful",
+      "Single Jet Line Formation, Buster",
+      "Buster Resist Up"
+    ]
+  },
+  "bufficon_348.png": {
+    "name": "Buff Removal Resist Up",
+    "source": "NA",
+    "sample_buff_id": 314,
+    "alternatives": [
+      "Buff Removal Resist Up",
+      "Verdandi's Thread",
+      "Party Effect: Buff Removal Resist Up"
+    ]
+  },
+  "bufficon_349.png": {
+    "name": "Hit Count Up",
+    "source": "NA",
+    "sample_buff_id": 386,
+    "alternatives": [
+      "Hit Count Up",
+      "Hit Count Up: Arts"
+    ]
+  },
+  "bufficon_350.png": {
+    "name": "Activate on Defeat",
+    "source": "NA",
+    "sample_buff_id": 1191,
+    "alternatives": [
+      "Activate on Defeat",
+      "Activated when Exiting",
+      "Activate on Defeat (Buff)",
+      "Activate on Defeat (Oni Musashi's Last Will and Testament)",
+      "Activate on Defeat (ATK Up)"
+    ]
+  },
+  "bufficon_351.png": {
+    "name": "Ignore DEF",
+    "source": "NA",
+    "sample_buff_id": 510,
+    "alternatives": [
+      "Ignore DEF",
+      "Gunplay",
+      "???",
+      "Lizard-Patterned Cover",
+      "Perish Statute (Ignore DEF)"
+    ]
+  },
+  "bufficon_352.png": {
+    "name": "Field Set [Sunlight]",
+    "source": "NA",
+    "sample_buff_id": 1739,
+    "alternatives": [
+      "Field Set [Sunlight]"
+    ]
+  },
+  "bufficon_353.png": {
+    "name": "Field Set [Burning]",
+    "source": "NA",
+    "sample_buff_id": 1215,
+    "alternatives": [
+      "Field Set [Burning]"
+    ]
+  },
+  "bufficon_354.png": {
+    "name": "Field Set [Near Water]",
+    "source": "NA",
+    "sample_buff_id": 1216,
+    "alternatives": [
+      "Field Set [Near Water]",
+      "Field Change [Near Water]"
+    ]
+  },
+  "bufficon_355.png": {
+    "name": "Field Set [Forest]",
+    "source": "NA",
+    "sample_buff_id": 1217,
+    "alternatives": [
+      "Field Set [Forest]"
+    ]
+  },
+  "bufficon_356.png": {
+    "name": "Quick ATK Strength Up",
+    "source": "NA",
+    "sample_buff_id": 1380,
+    "alternatives": [
+      "Quick ATK Strength Up",
+      "Quick Up <ATK>"
+    ]
+  },
+  "bufficon_357.png": {
+    "name": "Arts ATK Strength Up",
+    "source": "NA",
+    "sample_buff_id": 1381,
+    "alternatives": [
+      "Arts ATK Strength Up",
+      "Arts Up <ATK>"
+    ]
+  },
+  "bufficon_358.png": {
+    "name": "Buster ATK Strength Up",
+    "source": "NA",
+    "sample_buff_id": 1382,
+    "alternatives": [
+      "Buster ATK Strength Up",
+      "Buster Up <ATK>"
+    ]
+  },
+  "bufficon_359.png": {
+    "name": "Increase Special Strength",
+    "source": "NA",
+    "sample_buff_id": 4173,
+    "alternatives": [
+      "Increase Special Strength",
+      "Fiery Love, Burning Hate",
+      "Magical Energy Support",
+      "???",
+      "Fangs of Humanity"
+    ]
+  },
+  "bufficon_360.png": {
+    "name": "Apply Trait (Roman)",
+    "source": "NA",
+    "sample_buff_id": 2820,
+    "alternatives": [
+      "Apply Trait (Roman)",
+      "You're Rome Too",
+      "Glory"
+    ]
+  },
+  "bufficon_361.png": {
+    "name": "NP Type Change",
+    "source": "NA",
+    "sample_buff_id": 2533,
+    "alternatives": [
+      "NP Type Change",
+      "NP Type Change: Arts",
+      "NP Type Change: Buster",
+      "NP Type Change: Quick",
+      "NP Type Change: Offensive"
+    ]
+  },
+  "bufficon_362.png": {
+    "name": "Living Flame",
+    "source": "NA",
+    "sample_buff_id": 2663,
+    "alternatives": [
+      "Living Flame"
+    ]
+  },
+  "bufficon_363.png": {
+    "name": "Critical Resistance Up",
+    "source": "NA",
+    "sample_buff_id": 2888,
+    "alternatives": [
+      "Critical Resistance Up",
+      "Party Effect: Critical Resistance Up",
+      "Critical Resistance Up (Anti-Saber)",
+      "Critical Resistance Up (Anti-Archer)",
+      "Critical Resistance Up (Anti-Lancer)"
+    ]
+  },
+  "bufficon_364.png": {
+    "name": "C. Star Generation Resistance Up",
+    "source": "NA",
+    "sample_buff_id": 2889,
+    "alternatives": [
+      "C. Star Generation Resistance Up",
+      "Skuld's Thread",
+      "Party Effect: Resistance Up when C. Star Drops"
+    ]
+  },
+  "bufficon_365.png": {
+    "name": "Activate when Guts is Triggered",
+    "source": "NA",
+    "sample_buff_id": 3491,
+    "alternatives": [
+      "Activate when Guts is Triggered",
+      "Activate when Guts Is Triggered",
+      "Activate when Guts is Triggered (Buff)",
+      "Activate when Guts is Triggered (NP Gain)",
+      "Activate when Guts is Triggered (ATK Up)"
+    ]
+  },
+  "bufficon_366.png": {
+    "name": "Command Card Type Change",
+    "source": "NA",
+    "sample_buff_id": 2923,
+    "alternatives": [
+      "Command Card Type Change"
+    ]
+  },
+  "bufficon_367.png": {
+    "name": "Skill Rank Up",
+    "source": "NA",
+    "sample_buff_id": 2937,
+    "alternatives": [
+      "Skill Rank Up"
+    ]
+  },
+  "bufficon_368.png": {
+    "name": "Anti-Enforcement DEF",
+    "source": "NA",
+    "sample_buff_id": 2926,
+    "alternatives": [
+      "Anti-Enforcement DEF",
+      "Crazy Skin"
+    ]
+  },
+  "bufficon_369.png": {
+    "name": "Grudge of Vengeance",
+    "source": "NA",
+    "sample_buff_id": 3328,
+    "alternatives": [
+      "Grudge of Vengeance"
+    ]
+  },
+  "bufficon_370.png": {
+    "name": "Boost NP Strength Up",
+    "source": "NA",
+    "sample_buff_id": 3711,
+    "alternatives": [
+      "Boost NP Strength Up"
+    ]
+  },
+  "bufficon_371.png": {
+    "name": "Fragarach Counter",
+    "source": "NA",
+    "sample_buff_id": 4081,
+    "alternatives": [
+      "Fragarach Counter"
+    ]
+  },
+  "bufficon_372.png": {
+    "name": "Like!",
+    "source": "NA",
+    "sample_buff_id": 4264,
+    "alternatives": [
+      "Like!"
+    ]
+  },
+  "bufficon_373.png": {
+    "name": "[Poison] Recovery",
+    "source": "NA",
+    "sample_buff_id": 5351,
+    "alternatives": [
+      "[Poison] Recovery"
+    ]
+  },
+  "bufficon_374.png": {
+    "name": "Flaming Rage",
+    "source": "NA",
+    "sample_buff_id": 5000,
+    "alternatives": [
+      "Flaming Rage",
+      "Solar Core",
+      "Flame Body",
+      "Might of Monster"
+    ]
+  },
+  "bufficon_375.png": {
+    "name": "Shackles of Servitude",
+    "source": "NA",
+    "sample_buff_id": 94096103,
+    "alternatives": [
+      "Shackles of Servitude"
+    ]
+  },
+  "bufficon_376.png": {
+    "name": "Master Skill Effect Up",
+    "source": "NA",
+    "sample_buff_id": 5323,
+    "alternatives": [
+      "Master Skill Effect Up"
+    ]
+  },
+  "bufficon_377.png": {
+    "name": "Apply Anti-Enforcement DEF",
+    "source": "NA",
+    "sample_buff_id": 5326,
+    "alternatives": [
+      "Apply Anti-Enforcement DEF"
+    ]
+  },
+  "bufficon_381.png": {
+    "name": "Paradigm Inflation",
+    "source": "NA",
+    "sample_buff_id": 94081421,
+    "alternatives": [
+      "Paradigm Inflation"
+    ]
+  },
+  "bufficon_384.png": {
+    "name": "Guts at Break",
+    "source": "NA",
+    "sample_buff_id": 5315,
+    "alternatives": [
+      "Guts at Break",
+      "Studying",
+      "Sun God's Power"
+    ]
+  },
+  "bufficon_385.png": {
+    "name": null,
+    "source": "NONE"
+  },
+  "bufficon_386.png": {
+    "name": "Command Spell Excitation",
+    "source": "NA",
+    "sample_buff_id": 30042,
+    "alternatives": [
+      "Command Spell Excitation"
+    ]
+  },
+  "bufficon_387.png": {
+    "name": "Command Spell Excitation",
+    "source": "NA",
+    "sample_buff_id": 30043,
+    "alternatives": [
+      "Command Spell Excitation"
+    ]
+  },
+  "bufficon_388.png": {
+    "name": "Extra Attack Up",
+    "source": "NA",
+    "sample_buff_id": 5242,
+    "alternatives": [
+      "Extra Attack Up"
+    ]
+  },
+  "bufficon_389.png": {
+    "name": "Ignore Debuff Resist",
+    "source": "NA",
+    "sample_buff_id": 5347,
+    "alternatives": [
+      "Ignore Debuff Resist"
+    ]
+  },
+  "bufficon_390.png": {
+    "name": "Critical Strength Up (Quick)",
+    "source": "NA",
+    "sample_buff_id": 30053,
+    "alternatives": [
+      "Critical Strength Up (Quick)"
+    ]
+  },
+  "bufficon_391.png": {
+    "name": "Critical Strength Up (Arts)",
+    "source": "NA",
+    "sample_buff_id": 30054,
+    "alternatives": [
+      "Critical Strength Up (Arts)"
+    ]
+  },
+  "bufficon_392.png": {
+    "name": "Critical Strength Up (Buster)",
+    "source": "NA",
+    "sample_buff_id": 30055,
+    "alternatives": [
+      "Critical Strength Up (Buster)"
+    ]
+  },
+  "bufficon_393.png": {
+    "name": "NP Change",
+    "source": "NA",
+    "sample_buff_id": 5460,
+    "alternatives": [
+      "NP Change"
+    ]
+  },
+  "bufficon_394.png": {
+    "name": "出力向上",
+    "jp_name": "出力向上",
+    "source": "JP",
+    "sample_buff_id": 94142605,
+    "alternatives_jp": [
+      "出力向上",
+      "道具作成（術）",
+      "神獣の怒り",
+      "左手にレンゲ"
+    ]
+  },
+  "bufficon_395.png": {
+    "name": "スキル使用時追加効果",
+    "jp_name": "スキル使用時追加効果",
+    "source": "JP",
+    "sample_buff_id": 94159055,
+    "alternatives_jp": [
+      "スキル使用時追加効果"
+    ]
+  },
+  "bufficon_396.png": {
+    "name": "宝具使用時追加効果",
+    "jp_name": "宝具使用時追加効果",
+    "source": "JP",
+    "sample_buff_id": 94155648,
+    "alternatives_jp": [
+      "宝具使用時追加効果",
+      "対魔力（剣）",
+      "一刺にて城を穿つ（槍）",
+      "理の傍ら（彼方）",
+      "境域掌握（騎）"
+    ]
+  },
+  "bufficon_397.png": {
+    "name": "凪の訪れ",
+    "jp_name": "凪の訪れ",
+    "source": "JP",
+    "sample_buff_id": 94149800,
+    "alternatives_jp": [
+      "凪の訪れ",
+      "再創世の試練：宝具"
+    ]
+  },
+  "bufficon_398.png": {
+    "name": "Magic Bullets",
+    "source": "NA",
+    "sample_buff_id": 5586,
+    "alternatives": [
+      "Magic Bullets"
+    ]
+  },
+  "bufficon_399.png": {
+    "name": "Evade Lethal Damage",
+    "source": "NA",
+    "sample_buff_id": 5567,
+    "alternatives": [
+      "Evade Lethal Damage"
+    ]
+  },
+  "bufficon_400.png": {
+    "name": "Substitute",
+    "source": "NA",
+    "sample_buff_id": 5564,
+    "alternatives": [
+      "Substitute"
+    ]
+  },
+  "bufficon_401.png": {
+    "name": "Robin Counter",
+    "source": "NA",
+    "sample_buff_id": 5561,
+    "alternatives": [
+      "Robin Counter"
+    ]
+  },
+  "bufficon_402.png": {
+    "name": "Guts ([Death] Activated)",
+    "source": "NA",
+    "sample_buff_id": 5559,
+    "alternatives": [
+      "Guts ([Death] Activated)"
+    ]
+  },
+  "bufficon_403.png": {
+    "name": "Ignore Anti-Enforcement DEF (Does Not Ignore Evade)",
+    "source": "NA",
+    "sample_buff_id": 5689,
+    "alternatives": [
+      "Ignore Anti-Enforcement DEF (Does Not Ignore Evade)"
+    ]
+  },
+  "bufficon_404.png": {
+    "name": "Reduce Cooldown after Skill Use",
+    "source": "NA",
+    "sample_buff_id": 30059,
+    "alternatives": [
+      "Reduce Cooldown after Skill Use"
+    ]
+  },
+  "bufficon_406.png": {
+    "name": "Change Class",
+    "source": "NA",
+    "sample_buff_id": 5724,
+    "alternatives": [
+      "Change Class"
+    ]
+  },
+  "bufficon_407.png": {
+    "name": "Field Change [City]",
+    "source": "NA",
+    "sample_buff_id": 5751,
+    "alternatives": [
+      "Field Change [City]"
+    ]
+  },
+  "bufficon_408.png": {
+    "name": null,
+    "source": "NONE"
+  },
+  "bufficon_409.png": {
+    "name": null,
+    "source": "NONE"
+  },
+  "bufficon_410.png": {
+    "name": null,
+    "source": "NONE"
+  },
+  "bufficon_411.png": {
+    "name": "Extra Attack全体攻撃化",
+    "jp_name": "Extra Attack全体攻撃化",
+    "source": "JP",
+    "sample_buff_id": 5781,
+    "alternatives_jp": [
+      "Extra Attack全体攻撃化"
+    ]
+  },
+  "bufficon_412.png": {
+    "name": "フィールド変化〔暗闇〕",
+    "jp_name": "フィールド変化〔暗闇〕",
+    "source": "JP",
+    "sample_buff_id": 5774,
+    "alternatives_jp": [
+      "フィールド変化〔暗闇〕"
+    ]
+  },
+  "bufficon_413.png": {
+    "name": "宝具威力耐性アップ〔サーヴァント〕",
+    "jp_name": "宝具威力耐性アップ〔サーヴァント〕",
+    "source": "JP",
+    "sample_buff_id": 5833,
+    "alternatives_jp": [
+      "宝具威力耐性アップ〔サーヴァント〕",
+      "軍事拠点の領有権",
+      "難攻不落",
+      "魅惑のスイーツ"
+    ]
+  },
+  "bufficon_414.png": {
+    "name": "クリティカル威力耐性アップ",
+    "jp_name": "クリティカル威力耐性アップ",
+    "source": "JP",
+    "sample_buff_id": 6065,
+    "alternatives_jp": [
+      "クリティカル威力耐性アップ",
+      "監視拠点の領有権",
+      "索敵伝令",
+      "洋式の衣裳"
+    ]
+  },
+  "bufficon_415.png": {
+    "name": "罪の刻印",
+    "jp_name": "罪の刻印",
+    "source": "JP",
+    "sample_buff_id": 5807,
+    "alternatives_jp": [
+      "罪の刻印"
+    ]
+  },
+  "bufficon_416.png": {
+    "name": "フィールド変化〔天国〕",
+    "jp_name": "フィールド変化〔天国〕",
+    "source": "JP",
+    "sample_buff_id": 5810,
+    "alternatives_jp": [
+      "フィールド変化〔天国〕"
+    ]
+  },
+  "bufficon_417.png": {
+    "name": "フィールド変化〔地獄〕",
+    "jp_name": "フィールド変化〔地獄〕",
+    "source": "JP",
+    "sample_buff_id": 5811,
+    "alternatives_jp": [
+      "フィールド変化〔地獄〕"
+    ]
+  },
+  "bufficon_418.png": {
+    "name": "自陣防御",
+    "jp_name": "自陣防御",
+    "source": "JP",
+    "sample_buff_id": 5830,
+    "alternatives_jp": [
+      "自陣防御"
+    ]
+  },
+  "bufficon_419.png": {
+    "name": null,
+    "source": "NONE"
+  },
+  "bufficon_420.png": {
+    "name": "クイックチェイン成立時発動効果",
+    "jp_name": "クイックチェイン成立時発動効果",
+    "source": "JP",
+    "sample_buff_id": 30073,
+    "alternatives_jp": [
+      "クイックチェイン成立時発動効果"
+    ]
+  },
+  "bufficon_421.png": {
+    "name": "アーツチェイン成立時発動効果",
+    "jp_name": "アーツチェイン成立時発動効果",
+    "source": "JP",
+    "sample_buff_id": 30074,
+    "alternatives_jp": [
+      "アーツチェイン成立時発動効果"
+    ]
+  },
+  "bufficon_422.png": {
+    "name": "バスターチェイン成立時発動効果",
+    "jp_name": "バスターチェイン成立時発動効果",
+    "source": "JP",
+    "sample_buff_id": 30075,
+    "alternatives_jp": [
+      "バスターチェイン成立時発動効果"
+    ]
+  },
+  "bufficon_423.png": {
+    "name": "魔力放出（剣）",
+    "jp_name": "魔力放出（剣）",
+    "source": "JP",
+    "sample_buff_id": 30085,
+    "alternatives_jp": [
+      "魔力放出（剣）",
+      "駿馬、戦場を駆る（騎）"
+    ]
+  },
+  "bufficon_424.png": {
+    "name": "マイティチェイン成立時発動効果",
+    "jp_name": "マイティチェイン成立時発動効果",
+    "source": "JP",
+    "sample_buff_id": 30076,
+    "alternatives_jp": [
+      "マイティチェイン成立時発動効果"
+    ]
+  },
+  "bufficon_425.png": {
+    "name": "毒・呪い・やけど効果ダウン",
+    "jp_name": "毒・呪い・やけど効果ダウン",
+    "source": "JP",
+    "sample_buff_id": 5869,
+    "alternatives_jp": [
+      "毒・呪い・やけど効果ダウン",
+      "ラストインヒビター"
+    ]
+  },
+  "bufficon_426.png": {
+    "name": null,
+    "source": "NONE"
+  },
+  "bufficon_427.png": {
+    "name": null,
+    "source": "NONE"
+  },
+  "bufficon_428.png": {
+    "name": "ダメージ吸収",
+    "jp_name": "ダメージ吸収",
+    "source": "JP",
+    "sample_buff_id": 5888,
+    "alternatives_jp": [
+      "ダメージ吸収"
+    ]
+  },
+  "bufficon_429.png": {
+    "name": "勇気の王女",
+    "jp_name": "勇気の王女",
+    "source": "JP",
+    "sample_buff_id": 5906,
+    "alternatives_jp": [
+      "勇気の王女"
+    ]
+  },
+  "bufficon_430.png": {
+    "name": "白馬の王子",
+    "jp_name": "白馬の王子",
+    "source": "JP",
+    "sample_buff_id": 5905,
+    "alternatives_jp": [
+      "白馬の王子"
+    ]
+  },
+  "bufficon_431.png": {
+    "name": "夜の死",
+    "jp_name": "夜の死",
+    "source": "JP",
+    "sample_buff_id": 94150511,
+    "alternatives_jp": [
+      "夜の死"
+    ]
+  },
+  "bufficon_432.png": {
+    "name": "フィールドセット〔ハロウィン〕",
+    "jp_name": "フィールドセット〔ハロウィン〕",
+    "source": "JP",
+    "sample_buff_id": 5970,
+    "alternatives_jp": [
+      "フィールドセット〔ハロウィン〕"
+    ]
+  },
+  "bufficon_433.png": {
+    "name": "Quickブースト〔鈍の矢弾〕",
+    "jp_name": "Quickブースト〔鈍の矢弾〕",
+    "source": "JP",
+    "sample_buff_id": 30223,
+    "alternatives_jp": [
+      "Quickブースト〔鈍の矢弾〕"
+    ]
+  },
+  "bufficon_434.png": {
+    "name": "Artsブースト〔鈍の矢弾〕",
+    "jp_name": "Artsブースト〔鈍の矢弾〕",
+    "source": "JP",
+    "sample_buff_id": 30224,
+    "alternatives_jp": [
+      "Artsブースト〔鈍の矢弾〕"
+    ]
+  },
+  "bufficon_435.png": {
+    "name": "Busterブースト〔鈍の矢弾〕",
+    "jp_name": "Busterブースト〔鈍の矢弾〕",
+    "source": "JP",
+    "sample_buff_id": 30225,
+    "alternatives_jp": [
+      "Busterブースト〔鈍の矢弾〕"
+    ]
+  },
+  "bufficon_436.png": {
+    "name": "宝具使用時NP還元",
+    "jp_name": "宝具使用時NP還元",
+    "source": "JP",
+    "sample_buff_id": 5981,
+    "alternatives_jp": [
+      "宝具使用時NP還元",
+      "宝具使用時チャージ還元",
+      "見敵迎撃"
+    ]
+  },
+  "bufficon_439.png": {
+    "name": null,
+    "source": "NONE"
+  },
+  "bufficon_440.png": {
+    "name": "フィールド効果〔即死無効〕",
+    "jp_name": "フィールド効果〔即死無効〕",
+    "source": "JP",
+    "sample_buff_id": 94152146,
+    "alternatives_jp": [
+      "フィールド効果〔即死無効〕"
+    ]
+  },
+  "bufficon_441.png": {
+    "name": "フィールド効果〔クリティカル耐性アップ〕",
+    "jp_name": "フィールド効果〔クリティカル耐性アップ〕",
+    "source": "JP",
+    "sample_buff_id": 94152147,
+    "alternatives_jp": [
+      "フィールド効果〔クリティカル耐性アップ〕"
+    ]
+  },
+  "bufficon_442.png": {
+    "name": "フィールド効果〔呪い無効〕",
+    "jp_name": "フィールド効果〔呪い無効〕",
+    "source": "JP",
+    "sample_buff_id": 94152177,
+    "alternatives_jp": [
+      "フィールド効果〔呪い無効〕"
+    ]
+  },
+  "bufficon_443.png": {
+    "name": "Class Affinity Change",
+    "jp_name": "クラス相性変更",
+    "source": "JP",
+    "sample_buff_id": 94152139,
+    "alternatives_jp": [
+      "クラス相性変更"
+    ]
+  },
+  "bufficon_444.png": {
+    "name": "Class Affinity Change",
+    "jp_name": "クラス相性変更",
+    "source": "JP",
+    "sample_buff_id": 94152115,
+    "alternatives_jp": [
+      "クラス相性変更"
+    ]
+  },
+  "bufficon_445.png": {
+    "name": "Class Affinity Change",
+    "jp_name": "クラス相性変更",
+    "source": "JP",
+    "sample_buff_id": 94152153,
+    "alternatives_jp": [
+      "クラス相性変更"
+    ]
+  },
+  "bufficon_446.png": {
+    "name": "Class Affinity Change",
+    "jp_name": "クラス相性変更",
+    "source": "JP",
+    "sample_buff_id": 94152166,
+    "alternatives_jp": [
+      "クラス相性変更"
+    ]
+  },
+  "bufficon_447.png": {
+    "name": "Class Affinity Change",
+    "jp_name": "クラス相性変更",
+    "source": "JP",
+    "sample_buff_id": 94152126,
+    "alternatives_jp": [
+      "クラス相性変更"
+    ]
+  },
+  "bufficon_448.png": {
+    "name": "Class Affinity Change",
+    "jp_name": "クラス相性変更",
+    "source": "JP",
+    "sample_buff_id": 94152154,
+    "alternatives_jp": [
+      "クラス相性変更"
+    ]
+  },
+  "bufficon_449.png": {
+    "name": "Class Affinity Change",
+    "jp_name": "クラス相性変更",
+    "source": "JP",
+    "sample_buff_id": 94152116,
+    "alternatives_jp": [
+      "クラス相性変更"
+    ]
+  },
+  "bufficon_450.png": {
+    "name": "Class Affinity Change",
+    "jp_name": "クラス相性変更",
+    "source": "JP",
+    "sample_buff_id": 94152140,
+    "alternatives_jp": [
+      "クラス相性変更"
+    ]
+  },
+  "bufficon_451.png": {
+    "name": "Class Affinity Change",
+    "jp_name": "クラス相性変更",
+    "source": "JP",
+    "sample_buff_id": 94152127,
+    "alternatives_jp": [
+      "クラス相性変更"
+    ]
+  },
+  "bufficon_452.png": {
+    "name": "Class Affinity Change",
+    "jp_name": "クラス相性変更",
+    "source": "JP",
+    "sample_buff_id": 94152106,
+    "alternatives_jp": [
+      "クラス相性変更"
+    ]
+  },
+  "bufficon_453.png": {
+    "name": "Class Affinity Change",
+    "jp_name": "クラス相性変更",
+    "source": "JP",
+    "sample_buff_id": 94152183,
+    "alternatives_jp": [
+      "クラス相性変更"
+    ]
+  },
+  "bufficon_454.png": {
+    "name": "Class Affinity Change",
+    "jp_name": "クラス相性変更",
+    "source": "JP",
+    "sample_buff_id": 94152167,
+    "alternatives_jp": [
+      "クラス相性変更"
+    ]
+  },
+  "bufficon_455.png": {
+    "name": "Class Affinity Change",
+    "jp_name": "クラス相性変更",
+    "source": "JP",
+    "sample_buff_id": 94152117,
+    "alternatives_jp": [
+      "クラス相性変更"
+    ]
+  },
+  "bufficon_456.png": {
+    "name": null,
+    "source": "NONE"
+  },
+  "bufficon_457.png": {
+    "name": null,
+    "source": "NONE"
+  },
+  "bufficon_458.png": {
+    "name": "フィールド効果〔毎ターン発動〕",
+    "jp_name": "フィールド効果〔毎ターン発動〕",
+    "source": "JP",
+    "sample_buff_id": 94152102,
+    "alternatives_jp": [
+      "フィールド効果〔毎ターン発動〕"
+    ]
+  },
+  "bufficon_459.png": {
+    "name": "フィールド効果〔毎ターン発動〕",
+    "jp_name": "フィールド効果〔毎ターン発動〕",
+    "source": "JP",
+    "sample_buff_id": 94153423,
+    "alternatives_jp": [
+      "フィールド効果〔毎ターン発動〕"
+    ]
+  },
+  "bufficon_500.png": {
+    "name": "Poison",
+    "source": "NA",
+    "sample_buff_id": 123,
+    "alternatives": [
+      "Poison",
+      "Mushroom Poisoning",
+      "Poison (Non-stackable)",
+      "Infection",
+      "Hydra Venom"
+    ]
+  },
+  "bufficon_501.png": {
+    "name": "Stun",
+    "source": "NA",
+    "sample_buff_id": 178,
+    "alternatives": [
+      "Stun",
+      "Fall",
+      "Bind",
+      "Wild Metztliapan",
+      "Petrify"
+    ]
+  },
+  "bufficon_502.png": {
+    "name": "Charm",
+    "source": "NA",
+    "sample_buff_id": 175,
+    "alternatives": [
+      "Charm",
+      "Flutter",
+      "Falling for Big Boss",
+      "Charm (Benefits)"
+    ]
+  },
+  "bufficon_503.png": {
+    "name": "ATK Down",
+    "source": "NA",
+    "sample_buff_id": 127,
+    "alternatives": [
+      "ATK Down",
+      "Debuff Effect when Attacking",
+      "???",
+      "Weight of the Anchor",
+      "Electric Current Death Match"
+    ]
+  },
+  "bufficon_504.png": {
+    "name": "DEF Down",
+    "source": "NA",
+    "sample_buff_id": 148,
+    "alternatives": [
+      "DEF Down",
+      "DEF Down (Critical)",
+      "Damage Up",
+      "SG \"Hypersensitivity\"",
+      "Amazon's Roar"
+    ]
+  },
+  "bufficon_505.png": {
+    "name": "Strength Down",
+    "source": "NA",
+    "sample_buff_id": 135,
+    "alternatives": [
+      "Strength Down",
+      "Damage Minus",
+      "Strength Down [Invincible]",
+      "Prioritizing Search"
+    ]
+  },
+  "bufficon_506.png": {
+    "name": "Debuff Resist Down",
+    "source": "NA",
+    "sample_buff_id": 169,
+    "alternatives": [
+      "Debuff Resist Down",
+      "Death Resist Down",
+      "Decrease Buff Success Rate when receiving a Buff",
+      "Buff Chance Down",
+      "Mental Debuff Resist Down"
+    ]
+  },
+  "bufficon_507.png": {
+    "name": "Status Chance Down",
+    "source": "NA",
+    "sample_buff_id": 160,
+    "alternatives": [
+      "Status Chance Down",
+      "Buff Success Rate Down",
+      "Debuff Removal Success Down",
+      "NP Seal Guard Mask",
+      "Burn Chance Down [Near Water]"
+    ]
+  },
+  "bufficon_508.png": {
+    "name": "NP Strength Down",
+    "source": "NA",
+    "sample_buff_id": 139,
+    "alternatives": [
+      "NP Strength Down",
+      "Bren Lapis Necklace",
+      "Harshness of the Big City",
+      "Inexperienced Trampling",
+      "\"Is this okay?\""
+    ]
+  },
+  "bufficon_509.png": {
+    "name": "NP Gain Down",
+    "source": "NA",
+    "sample_buff_id": 141,
+    "alternatives": [
+      "NP Gain Down",
+      "NP Gain Amount Down",
+      "Yuga of the End",
+      "NP Gain Down [NP]",
+      "Aqua Ether, Chi"
+    ]
+  },
+  "bufficon_510.png": {
+    "name": "C. Star Drop Rate Down",
+    "source": "NA",
+    "sample_buff_id": 118,
+    "alternatives": [
+      "C. Star Drop Rate Down",
+      "???",
+      "Villagers' Anger",
+      "C. Star Drop Rate ■■■",
+      "Happy Halloween"
+    ]
+  },
+  "bufficon_511.png": {
+    "name": "Skill Seal",
+    "source": "NA",
+    "sample_buff_id": 182,
+    "alternatives": [
+      "Skill Seal",
+      "Black Barrel Not Usable",
+      "Infinite Growth Seal",
+      "My Fair Soldier",
+      "Floor Guardian Authority"
+    ]
+  },
+  "bufficon_512.png": {
+    "name": "NP Seal",
+    "source": "NA",
+    "sample_buff_id": 183,
+    "alternatives": [
+      "NP Seal",
+      "Cornerman",
+      "???",
+      "Indelible Discomfort",
+      "Captain of a Superficial Ship"
+    ]
+  },
+  "bufficon_513.png": {
+    "name": "Burn",
+    "source": "NA",
+    "sample_buff_id": 124,
+    "alternatives": [
+      "Burn",
+      "Burn (Self/Non-stackable)",
+      "Burn (Non-stackable)",
+      "Deelish Dandan Noodles",
+      "Expiration Date"
+    ]
+  },
+  "bufficon_514.png": {
+    "name": "Critical Down",
+    "source": "NA",
+    "sample_buff_id": 143,
+    "alternatives": [
+      "Critical Down",
+      "Critical Strength Down",
+      "Santa-fying",
+      "Mallet of Fortune's Wish \"Sluggish\""
+    ]
+  },
+  "bufficon_515.png": {
+    "name": "Quick Down",
+    "source": "NA",
+    "sample_buff_id": 112,
+    "alternatives": [
+      "Quick Down",
+      "????",
+      "Unforgiving World",
+      "Quick Cuisine (Sold Out)"
+    ]
+  },
+  "bufficon_516.png": {
+    "name": "Arts Down",
+    "source": "NA",
+    "sample_buff_id": 113,
+    "alternatives": [
+      "Arts Down",
+      "Unforgiving World (-1)",
+      "Unforgiving World (-2)",
+      "Unforgiving World (-3)",
+      "Arts ■■■"
+    ]
+  },
+  "bufficon_517.png": {
+    "name": "Buster Down",
+    "source": "NA",
+    "sample_buff_id": 114,
+    "alternatives": [
+      "Buster Down",
+      "Unforgiving World (-3)",
+      "Buster Cuisine (Sold Out)"
+    ]
+  },
+  "bufficon_518.png": {
+    "name": "C. Star Gather Down",
+    "source": "NA",
+    "sample_buff_id": 116,
+    "alternatives": [
+      "C. Star Gather Down"
+    ]
+  },
+  "bufficon_519.png": {
+    "name": "Charge Down Each Turn",
+    "source": "NA",
+    "sample_buff_id": 1693,
+    "alternatives": [
+      "Charge Down Each Turn",
+      "NP Loss Per Turn",
+      "Parched Land"
+    ]
+  },
+  "bufficon_520.png": {
+    "name": "Class Affinity Change",
+    "source": "NA",
+    "sample_buff_id": 918,
+    "alternatives": [
+      "Class Affinity Change",
+      "Add Individuality",
+      "Change DEF Affinity",
+      "???",
+      "Saber Badge"
+    ]
+  },
+  "bufficon_521.png": {
+    "name": "Curse",
+    "source": "NA",
+    "sample_buff_id": 125,
+    "alternatives": [
+      "Curse",
+      "???",
+      "Currently Last Place",
+      "Mors Illness",
+      "Layered Curse"
+    ]
+  },
+  "bufficon_522.png": {
+    "name": "Minus Maximum HP",
+    "source": "NA",
+    "sample_buff_id": 202,
+    "alternatives": [
+      "Minus Maximum HP",
+      "Max HP Down",
+      "Caledfwlch Caladbolg",
+      "Item Price",
+      "Cosmic Ray Interference"
+    ]
+  },
+  "bufficon_523.png": {
+    "name": "Critical Hit Rate Down",
+    "source": "NA",
+    "sample_buff_id": 145,
+    "alternatives": [
+      "Critical Hit Rate Down",
+      "Unspoken Formation",
+      "Failnaught Strummed",
+      "Happy Halloween"
+    ]
+  },
+  "bufficon_525.png": {
+    "name": "Activate when Damaged",
+    "source": "NA",
+    "sample_buff_id": 529,
+    "alternatives": [
+      "Activate when Damaged",
+      "Terror",
+      "Delayed Effect",
+      "Delayed Effect (Death)",
+      "Assignment Reception"
+    ]
+  },
+  "bufficon_527.png": {
+    "name": "HP Recover Down",
+    "source": "NA",
+    "sample_buff_id": 235,
+    "alternatives": [
+      "HP Recover Down",
+      "HP Recovery Down",
+      "SG \"Codependency\"",
+      "Growth Inhibitor Anticell",
+      "Recovery Disabled"
+    ]
+  },
+  "bufficon_528.png": {
+    "name": "Bonus Effect with Normal Attack",
+    "source": "NA",
+    "sample_buff_id": 4430,
+    "alternatives": [
+      "Bonus Effect with Normal Attack",
+      "Bonus Effect with Attack",
+      "Bonus Effect (Debuff)",
+      "Bonus Effect with Noble Phantasm Attack",
+      "Activate when Attacking (Inflict Burn)"
+    ]
+  },
+  "bufficon_529.png": {
+    "name": "Special Resist Down",
+    "source": "NA",
+    "sample_buff_id": 549,
+    "alternatives": [
+      "Special Resist Down",
+      "Special Resist Down [NP]",
+      "Brittle",
+      "Special Resist Down (Critical)",
+      "Quick Attack Resistance Down"
+    ]
+  },
+  "bufficon_530.png": {
+    "name": "NP Gain Down When Damaged",
+    "source": "NA",
+    "sample_buff_id": 229,
+    "alternatives": [
+      "NP Gain Down When Damaged",
+      "NP Gain from Damage Dealt Decreased"
+    ]
+  },
+  "bufficon_531.png": {
+    "name": "Nullify Buff",
+    "source": "NA",
+    "sample_buff_id": 230,
+    "alternatives": [
+      "Nullify Buff",
+      "Nullify DEF Buff",
+      "Nullify ATK Buff",
+      "Clear Cache",
+      "Villagers' Anger"
+    ]
+  },
+  "bufficon_532.png": {
+    "name": "Death Chance Down",
+    "source": "NA",
+    "sample_buff_id": 935,
+    "alternatives": [
+      "Death Chance Down"
+    ]
+  },
+  "bufficon_533.png": {
+    "name": null,
+    "source": "NONE"
+  },
+  "bufficon_536.png": {
+    "name": "Negligence",
+    "source": "NA",
+    "sample_buff_id": 4784,
+    "alternatives": [
+      "Negligence",
+      "Oath to Forgo Killing"
+    ]
+  },
+  "bufficon_537.png": {
+    "name": "Triggers Each Turn (Debuff)",
+    "source": "NA",
+    "sample_buff_id": 222,
+    "alternatives": [
+      "Triggers Each Turn (Debuff)",
+      "Headache",
+      "Triggers Each Turn",
+      "Triggers Each Turn (HP Loss)",
+      "???"
+    ]
+  },
+  "bufficon_538.png": {
+    "name": null,
+    "source": "NONE"
+  },
+  "bufficon_539.png": {
+    "name": "Quick X-Accuracy",
+    "source": "NA",
+    "sample_buff_id": 454,
+    "alternatives": [
+      "Quick X-Accuracy",
+      "Quick Card Resist Down",
+      "Fracture",
+      "Peruse Yomi-hon",
+      "Ice Attribute"
+    ]
+  },
+  "bufficon_540.png": {
+    "name": "Arts X-Accuracy",
+    "source": "NA",
+    "sample_buff_id": 455,
+    "alternatives": [
+      "Arts X-Accuracy",
+      "Arts Card Resist Down",
+      "Fracture",
+      "Appreciating Ukiyo-e",
+      "Serpent Wedge"
+    ]
+  },
+  "bufficon_541.png": {
+    "name": "Buster X-Accuracy",
+    "source": "NA",
+    "sample_buff_id": 456,
+    "alternatives": [
+      "Buster X-Accuracy",
+      "Buster Card Resist Down",
+      "Fracture",
+      "Wind Attribute",
+      "Buster Resist Down"
+    ]
+  },
+  "bufficon_542.png": {
+    "name": "Buff Removal Resist Down",
+    "source": "NA",
+    "sample_buff_id": 5667,
+    "alternatives": [
+      "Buff Removal Resist Down",
+      "Sea Serpent's Stranglehold"
+    ]
+  },
+  "bufficon_543.png": {
+    "name": "Activate on Defeat",
+    "source": "NA",
+    "sample_buff_id": 2785,
+    "alternatives": [
+      "Activate on Defeat",
+      "Cheery Breakfast",
+      "Time Lapse",
+      "Activate on Defeat (Debuff)",
+      "Marking"
+    ]
+  },
+  "bufficon_544.png": {
+    "name": "Debuff Removal Resist Up",
+    "source": "NA",
+    "sample_buff_id": 983,
+    "alternatives": [
+      "Debuff Removal Resist Up",
+      "Debuff Removal Resist Down",
+      "Debuff Removal Chance Down"
+    ]
+  },
+  "bufficon_545.png": {
+    "name": "Corroding Poison",
+    "source": "NA",
+    "sample_buff_id": 850,
+    "alternatives": [
+      "Corroding Poison"
+    ]
+  },
+  "bufficon_546.png": {
+    "name": "Spreading Fire",
+    "source": "NA",
+    "sample_buff_id": 721,
+    "alternatives": [
+      "Spreading Fire",
+      "Melty Body"
+    ]
+  },
+  "bufficon_547.png": {
+    "name": "Curse Effect Up",
+    "source": "NA",
+    "sample_buff_id": 856,
+    "alternatives": [
+      "Curse Effect Up",
+      "Disastrous Curse",
+      "Mors' Curse",
+      "???",
+      "Big Hook"
+    ]
+  },
+  "bufficon_548.png": {
+    "name": "Pigify",
+    "source": "NA",
+    "sample_buff_id": 854,
+    "alternatives": [
+      "Pigify"
+    ]
+  },
+  "bufficon_549.png": {
+    "name": "Card Burning",
+    "source": "NA",
+    "sample_buff_id": 3194,
+    "alternatives": [
+      "Card Burning",
+      "Bonus Effect with Attack",
+      "Bonus Effect with Noble Phantasm Attack",
+      "Activate when Attacking (Debuff)",
+      "Bonus Effect with Normal Attack"
+    ]
+  },
+  "bufficon_550.png": {
+    "name": "Cover the Wound",
+    "source": "NA",
+    "sample_buff_id": 94091583,
+    "alternatives": [
+      "Cover the Wound",
+      "Cold Body"
+    ]
+  },
+  "bufficon_551.png": {
+    "name": "Quick Seal",
+    "source": "NA",
+    "sample_buff_id": 1135,
+    "alternatives": [
+      "Quick Seal",
+      "Agility-Zooming Apple Rice Ball"
+    ]
+  },
+  "bufficon_552.png": {
+    "name": "Arts Seal",
+    "source": "NA",
+    "sample_buff_id": 1136,
+    "alternatives": [
+      "Arts Seal",
+      "Wisdom-Brimming Salmon Rice Ball"
+    ]
+  },
+  "bufficon_553.png": {
+    "name": "Buster Seal",
+    "source": "NA",
+    "sample_buff_id": 1137,
+    "alternatives": [
+      "Buster Seal",
+      "Muscle-Ripping BBQ Rice Ball"
+    ]
+  },
+  "bufficon_554.png": {
+    "name": "Unable to Change Order",
+    "source": "NA",
+    "sample_buff_id": 2409,
+    "alternatives": [
+      "Unable to Change Order",
+      "Deadline Extension"
+    ]
+  },
+  "bufficon_555.png": {
+    "name": "Command Card Unselectable",
+    "source": "NA",
+    "sample_buff_id": 2408,
+    "alternatives": [
+      "Command Card Unselectable",
+      "Command Card Seal"
+    ]
+  },
+  "bufficon_556.png": {
+    "name": "Absolute Death and Expulsion",
+    "source": "NA",
+    "sample_buff_id": 4681,
+    "alternatives": [
+      "Absolute Death and Expulsion",
+      "Activate when Guts Is Triggered"
+    ]
+  },
+  "bufficon_557.png": {
+    "name": "Sleep",
+    "source": "NA",
+    "sample_buff_id": 2935,
+    "alternatives": [
+      "Sleep"
+    ]
+  },
+  "bufficon_558.png": {
+    "name": "Eternal Slumber",
+    "source": "NA",
+    "sample_buff_id": 3757,
+    "alternatives": [
+      "Eternal Slumber"
+    ]
+  },
+  "bufficon_559.png": {
+    "name": "Decrease Critical Resistance",
+    "source": "NA",
+    "sample_buff_id": 4172,
+    "alternatives": [
+      "Decrease Critical Resistance"
+    ]
+  },
+  "bufficon_560.png": {
+    "name": "Decrease C. Star Drop Resistance",
+    "source": "NA",
+    "sample_buff_id": 94085110,
+    "alternatives": [
+      "Decrease C. Star Drop Resistance"
+    ]
+  },
+  "bufficon_562.png": {
+    "name": "Starring Invade",
+    "source": "NA",
+    "sample_buff_id": 5318,
+    "alternatives": [
+      "Starring Invade",
+      "Apply Field Trait Immune"
+    ]
+  },
+  "bufficon_563.png": {
+    "name": "Revolution Web",
+    "source": "NA",
+    "sample_buff_id": 94081413,
+    "alternatives": [
+      "Revolution Web",
+      "Orbital Silver Thread"
+    ]
+  },
+  "bufficon_564.png": {
+    "name": "Normal Attack Seal",
+    "source": "NA",
+    "sample_buff_id": 5292,
+    "alternatives": [
+      "Normal Attack Seal",
+      "Beast Hunting"
+    ]
+  },
+  "bufficon_565.png": {
+    "name": "Negate Field Trait [Sunlight]",
+    "source": "NA",
+    "sample_buff_id": 5325,
+    "alternatives": [
+      "Negate Field Trait [Sunlight]"
+    ]
+  },
+  "bufficon_566.png": {
+    "name": "Bomb",
+    "source": "NA",
+    "sample_buff_id": 94083817,
+    "alternatives": [
+      "Bomb"
+    ]
+  },
+  "bufficon_567.png": {
+    "name": "Recovery Disabled",
+    "source": "NA",
+    "sample_buff_id": 1054,
+    "alternatives": [
+      "Recovery Disabled",
+      "Book Master"
+    ]
+  },
+  "bufficon_568.png": {
+    "name": "Brutal Bomb",
+    "source": "NA",
+    "sample_buff_id": 94083818,
+    "alternatives": [
+      "Brutal Bomb"
+    ]
+  },
+  "bufficon_569.png": {
+    "name": "Oath to Forgo Skills",
+    "source": "NA",
+    "sample_buff_id": 94094819,
+    "alternatives": [
+      "Oath to Forgo Skills"
+    ]
+  },
+  "bufficon_570.png": {
+    "name": null,
+    "source": "NONE"
+  },
+  "bufficon_571.png": {
+    "name": "Oath to Forgo Noble Phantasms",
+    "source": "NA",
+    "sample_buff_id": 94094820,
+    "alternatives": [
+      "Oath to Forgo Noble Phantasms"
+    ]
+  },
+  "bufficon_572.png": {
+    "name": null,
+    "source": "NONE"
+  },
+  "bufficon_573.png": {
+    "name": "Critical Attack Resist Down",
+    "source": "NA",
+    "sample_buff_id": 5740,
+    "alternatives": [
+      "Critical Attack Resist Down"
+    ]
+  },
+  "bufficon_574.png": {
+    "name": "宝具威力耐性ダウン",
+    "jp_name": "宝具威力耐性ダウン",
+    "source": "JP",
+    "sample_buff_id": 6059,
+    "alternatives_jp": [
+      "宝具威力耐性ダウン",
+      "クラックポイント",
+      "職業スキル：『アイアイ、キャプテン』"
+    ]
+  },
+  "bufficon_575.png": {
+    "name": "クリティカル威力耐性ダウン",
+    "jp_name": "クリティカル威力耐性ダウン",
+    "source": "JP",
+    "sample_buff_id": 5835,
+    "alternatives_jp": [
+      "クリティカル威力耐性ダウン",
+      "電蝕",
+      "クラックポイント",
+      "職業スキル：キャンセル・チート・クレジット"
+    ]
+  },
+  "bufficon_576.png": {
+    "name": null,
+    "source": "NONE"
+  },
+  "bufficon_577.png": {
+    "name": null,
+    "source": "NONE"
+  },
+  "bufficon_578.png": {
+    "name": null,
+    "source": "NONE"
+  },
+  "bufficon_579.png": {
+    "name": null,
+    "source": "NONE"
+  },
+  "bufficon_580.png": {
+    "name": null,
+    "source": "NONE"
+  },
+  "bufficon_581.png": {
+    "name": "対敵注視",
+    "jp_name": "対敵注視",
+    "source": "JP",
+    "sample_buff_id": 30148,
+    "alternatives_jp": [
+      "対敵注視"
+    ]
+  },
+  "bufficon_582.png": {
+    "name": "宝具使用時追加効果",
+    "jp_name": "宝具使用時追加効果",
+    "source": "JP",
+    "sample_buff_id": 6117,
+    "alternatives_jp": [
+      "宝具使用時追加効果"
+    ]
+  },
+  "bufficon_583.png": {
+    "name": "Class Affinity Change",
+    "jp_name": "クラス相性変更",
+    "source": "JP",
+    "sample_buff_id": 94152118,
+    "alternatives_jp": [
+      "クラス相性変更"
+    ]
+  },
+  "bufficon_584.png": {
+    "name": "Class Affinity Change",
+    "jp_name": "クラス相性変更",
+    "source": "JP",
+    "sample_buff_id": 94152155,
+    "alternatives_jp": [
+      "クラス相性変更"
+    ]
+  },
+  "bufficon_585.png": {
+    "name": "Class Affinity Change",
+    "jp_name": "クラス相性変更",
+    "source": "JP",
+    "sample_buff_id": 94152141,
+    "alternatives_jp": [
+      "クラス相性変更"
+    ]
+  },
+  "bufficon_586.png": {
+    "name": "Class Affinity Change",
+    "jp_name": "クラス相性変更",
+    "source": "JP",
+    "sample_buff_id": 94152156,
+    "alternatives_jp": [
+      "クラス相性変更"
+    ]
+  },
+  "bufficon_587.png": {
+    "name": "Class Affinity Change",
+    "jp_name": "クラス相性変更",
+    "source": "JP",
+    "sample_buff_id": 94152168,
+    "alternatives_jp": [
+      "クラス相性変更"
+    ]
+  },
+  "bufficon_588.png": {
+    "name": "Class Affinity Change",
+    "jp_name": "クラス相性変更",
+    "source": "JP",
+    "sample_buff_id": 94152128,
+    "alternatives_jp": [
+      "クラス相性変更"
+    ]
+  },
+  "bufficon_589.png": {
+    "name": "Class Affinity Change",
+    "jp_name": "クラス相性変更",
+    "source": "JP",
+    "sample_buff_id": 94152107,
+    "alternatives_jp": [
+      "クラス相性変更"
+    ]
+  },
+  "bufficon_590.png": {
+    "name": "Class Affinity Change",
+    "jp_name": "クラス相性変更",
+    "source": "JP",
+    "sample_buff_id": 94152129,
+    "alternatives_jp": [
+      "クラス相性変更"
+    ]
+  },
+  "bufficon_591.png": {
+    "name": "Class Affinity Change",
+    "jp_name": "クラス相性変更",
+    "source": "JP",
+    "sample_buff_id": 94152108,
+    "alternatives_jp": [
+      "クラス相性変更"
+    ]
+  },
+  "bufficon_592.png": {
+    "name": "Class Affinity Change",
+    "jp_name": "クラス相性変更",
+    "source": "JP",
+    "sample_buff_id": 94152142,
+    "alternatives_jp": [
+      "クラス相性変更"
+    ]
+  },
+  "bufficon_593.png": {
+    "name": "Class Affinity Change",
+    "jp_name": "クラス相性変更",
+    "source": "JP",
+    "sample_buff_id": 94152119,
+    "alternatives_jp": [
+      "クラス相性変更"
+    ]
+  },
+  "bufficon_594.png": {
+    "name": "Class Affinity Change",
+    "jp_name": "クラス相性変更",
+    "source": "JP",
+    "sample_buff_id": 94152184,
+    "alternatives_jp": [
+      "クラス相性変更"
+    ]
+  },
+  "bufficon_595.png": {
+    "name": "Class Affinity Change",
+    "jp_name": "クラス相性変更",
+    "source": "JP",
+    "sample_buff_id": 94152169,
+    "alternatives_jp": [
+      "クラス相性変更"
+    ]
+  },
+  "bufficon_596.png": {
+    "name": null,
+    "source": "NONE"
+  },
+  "bufficon_597.png": {
+    "name": "Class Affinity Change",
+    "jp_name": "クラス相性変更",
+    "source": "JP",
+    "sample_buff_id": 94152185,
+    "alternatives_jp": [
+      "クラス相性変更"
+    ]
+  },
+  "bufficon_598.png": {
+    "name": "フィールド効果〔Quick攻撃耐性ダウン〕",
+    "jp_name": "フィールド効果〔Quick攻撃耐性ダウン〕",
+    "source": "JP",
+    "sample_buff_id": 30264,
+    "alternatives_jp": [
+      "フィールド効果〔Quick攻撃耐性ダウン〕"
+    ]
+  },
+  "bufficon_599.png": {
+    "name": "フィールド効果〔Arts攻撃耐性ダウン〕",
+    "jp_name": "フィールド効果〔Arts攻撃耐性ダウン〕",
+    "source": "JP",
+    "sample_buff_id": 30265,
+    "alternatives_jp": [
+      "フィールド効果〔Arts攻撃耐性ダウン〕"
+    ]
+  },
+  "bufficon_600.png": {
+    "name": "フィールド効果〔Buster攻撃耐性ダウン〕",
+    "jp_name": "フィールド効果〔Buster攻撃耐性ダウン〕",
+    "source": "JP",
+    "sample_buff_id": 30266,
+    "alternatives_jp": [
+      "フィールド効果〔Buster攻撃耐性ダウン〕"
+    ]
+  },
+  "bufficon_601.png": {
+    "name": "リミットカウント99",
+    "jp_name": "リミットカウント99",
+    "source": "JP",
+    "sample_buff_id": 94153409,
+    "alternatives_jp": [
+      "リミットカウント99"
+    ]
+  },
+  "bufficon_602.png": {
+    "name": "フィールド効果〔毎ターン発動〕",
+    "jp_name": "フィールド効果〔毎ターン発動〕",
+    "source": "JP",
+    "sample_buff_id": 94152135,
+    "alternatives_jp": [
+      "フィールド効果〔毎ターン発動〕"
+    ]
+  },
+  "bufficon_603.png": {
+    "name": "ケルヌンノスの呪い",
+    "jp_name": "ケルヌンノスの呪い",
+    "source": "JP",
+    "sample_buff_id": 94152162,
+    "alternatives_jp": [
+      "ケルヌンノスの呪い"
+    ]
+  },
+  "bufficon_604.png": {
+    "name": "フィールド効果〔毎ターン発動〕",
+    "jp_name": "フィールド効果〔毎ターン発動〕",
+    "source": "JP",
+    "sample_buff_id": 94152103,
+    "alternatives_jp": [
+      "フィールド効果〔毎ターン発動〕"
+    ]
+  },
+  "bufficon_605.png": {
+    "name": "フィールド効果〔毎ターン発動〕",
+    "jp_name": "フィールド効果〔毎ターン発動〕",
+    "source": "JP",
+    "sample_buff_id": 94153424,
+    "alternatives_jp": [
+      "フィールド効果〔毎ターン発動〕"
+    ]
+  },
+  "bufficon_700.png": {
+    "name": "Field Change [Millennium Castle]",
+    "source": "NA",
+    "sample_buff_id": 4423,
+    "alternatives": [
+      "Field Change [Millennium Castle]"
+    ]
+  },
+  "bufficon_701.png": {
+    "name": "Starring Invade",
+    "source": "NA",
+    "sample_buff_id": 5319,
+    "alternatives": [
+      "Starring Invade"
+    ]
+  },
+  "bufficon_702.png": {
+    "name": "月下",
+    "jp_name": "月下",
+    "source": "JP",
+    "sample_buff_id": 5911,
+    "alternatives_jp": [
+      "月下"
+    ]
+  },
+  "bufficon_703.png": {
+    "name": "日輪",
+    "jp_name": "日輪",
+    "source": "JP",
+    "sample_buff_id": 5910,
+    "alternatives_jp": [
+      "日輪"
+    ]
+  },
+  "bufficon_1001.png": {
+    "name": "Quick Boost",
+    "source": "NA",
+    "sample_buff_id": 260,
+    "alternatives": [
+      "Quick Boost"
+    ]
+  },
+  "bufficon_1002.png": {
+    "name": "Arts Boost",
+    "source": "NA",
+    "sample_buff_id": 261,
+    "alternatives": [
+      "Arts Boost"
+    ]
+  },
+  "bufficon_1003.png": {
+    "name": "Buster Boost",
+    "source": "NA",
+    "sample_buff_id": 262,
+    "alternatives": [
+      "Buster Boost"
+    ]
+  },
+  "bufficon_1004.png": {
+    "name": "Reversal",
+    "source": "NA",
+    "sample_buff_id": 282,
+    "alternatives": [
+      "Reversal",
+      "Fierce",
+      "Nightless",
+      "Rampage",
+      "Holy Grail Obtained"
+    ]
+  },
+  "bufficon_1005.png": {
+    "name": "Strength Up [Bond]",
+    "source": "NA",
+    "sample_buff_id": 364,
+    "alternatives": [
+      "Strength Up [Bond]"
+    ]
+  },
+  "bufficon_1006.png": {
+    "name": "Strength Up [Bond]",
+    "source": "NA",
+    "sample_buff_id": 380,
+    "alternatives": [
+      "Strength Up [Bond]"
+    ]
+  },
+  "bufficon_1007.png": {
+    "name": "Strength Up [Bond]",
+    "source": "NA",
+    "sample_buff_id": 382,
+    "alternatives": [
+      "Strength Up [Bond]"
+    ]
+  },
+  "bufficon_1008.png": {
+    "name": "Blessing of Kur (Debuff)",
+    "source": "NA",
+    "sample_buff_id": 881,
+    "alternatives": [
+      "Blessing of Kur (Debuff)",
+      "Blessing of Kur"
+    ]
+  },
+  "bufficon_1009.png": {
+    "name": null,
+    "source": "NONE"
+  },
+  "bufficon_1014.png": {
+    "name": null,
+    "source": "NONE"
+  },
+  "bufficon_1015.png": {
+    "name": null,
+    "source": "NONE"
+  },
+  "bufficon_1022.png": {
+    "name": "Lock Command Cards",
+    "source": "NA",
+    "sample_buff_id": 1118,
+    "alternatives": [
+      "Lock Command Cards"
+    ]
+  }
+}

@@ -99,6 +99,11 @@ func check_if_char_info_can_use_skill(char_info: CharInfo, skill_id: int, class_
 		NetworkManager.safe_rpc_to_char(gui, char_info, "show_info_label_with_text_rpc", [Loc.t("MSG_NO_SKILLS_UNIT")])
 		return false
 	
+	var immob_reason: String = buffs_handler.get_immobilizing_buff_reason(char_info)
+	if immob_reason != "":
+		NetworkManager.safe_rpc_to_char(gui, char_info, "show_info_label_with_text_rpc", [Loc.t("MSG_IMMOBILIZED", {"reason": immob_reason})])
+		return false
+	
 	var skill_name: String = _get_skill_name_by_ids(skill_id, class_skill_id)
 	if skill_name == "" or not node.skills.has(skill_name):
 		push_warning("SkillsHandler: skill not found: ", skill_name)
@@ -154,6 +159,13 @@ func check_if_char_info_can_use_skill(char_info: CharInfo, skill_id: int, class_
 		var cur_cell: int = field.get_current_cell_id_for_char_info(char_info)
 		if cur_cell == -1 or not field.cell_preference.get(cur_cell, {}).is_empty():
 			NetworkManager.safe_rpc_to_char(gui, char_info, "show_info_label_with_text_rpc", [Loc.t("MSG_TERRITORY_OCCUPIED")])
+			return false
+	
+	var pot_buff: Dictionary = _find_buff_in_effects(effs, "Potion creation")
+	if not pot_buff.is_empty():
+		var max_potions: int = int(pot_buff.get("Max Limit", 2))
+		if node.items_owned.size() >= max_potions:
+			NetworkManager.safe_rpc_to_char(gui, char_info, "show_info_label_with_text_rpc", [Loc.t("MSG_POTION_LIMIT", {"limit": max_potions})])
 			return false
 	
 	if _effect_contains_buff_name(effs, "Faceless Moon") and node.last_rolled_dice.is_empty():
@@ -243,6 +255,7 @@ func use_skill_id_for_char_info_from_action(action: GameAction) -> void:
 		_consume_skill_limit_after_cast(source_char_info)
 	
 	gui.rpc("add_battle_log_rpc", "%s used %s" % [source_char_info.servant_name, skill_name])
+	gui.rpc("show_info_label_with_text_rpc", Loc.t("MSG_USED_SKILL", {"servant": source_char_info.servant_name, "skill": skill_name}))
 	NetworkManager.safe_rpc_to_char(gui, source_char_info, "hide_all_windows_from_server")
 	players_handler.broadcast_unit_state(source_char_info)
 	
@@ -363,9 +376,9 @@ func handle_weapon_selected(action: GameAction) -> void:
 	var costume_suffix: String = ("_costume_" + str(node.costume_stage)) if (node.costume_stage != null and int(node.costume_stage) > 0) else ""
 	var weapon_sprite_path: String = "%s/sprite_stage_%d_%s.png" % [node.servant_name, asc, weapon_name.to_lower()]
 	var base_sprite_path: String = "%s/sprite_stage_%d%s.png" % [node.servant_name, asc, costume_suffix]
-	if FileAccess.file_exists(Globals.servants_folder + weapon_sprite_path):
+	if Globals._servant_file_exists(Globals.servants_folder + weapon_sprite_path):
 		players_handler.rpc("change_char_info_sprite_from_local_path_rpc", char_info.to_dictionary(), weapon_sprite_path)
-	elif weapon_name == base_weapon_name and FileAccess.file_exists(Globals.servants_folder + base_sprite_path):
+	elif weapon_name == base_weapon_name and Globals._servant_file_exists(Globals.servants_folder + base_sprite_path):
 		players_handler.rpc("change_char_info_sprite_from_local_path_rpc", char_info.to_dictionary(), base_sprite_path)
 		
 	# Кулдаун и ОД
@@ -381,6 +394,10 @@ func handle_weapon_selected(action: GameAction) -> void:
 	gui.rpc("add_battle_log_rpc", "%s switched weapon to %s (DMG: %d, Range: %d)" % [
 		char_info.servant_name, weapon_name, node.attack_power, node.attack_range
 	])
+	gui.rpc("show_info_label_with_text_rpc", 
+		Loc.t("MSG_SWITCHED_WEAPON", 
+		{"servant": char_info.servant_name, "weapon": weapon_name})
+	)
 	players_handler.broadcast_unit_state(char_info)
 
 # ==========================================
@@ -390,6 +407,10 @@ func handle_weapon_selected(action: GameAction) -> void:
 func execute_single_skill_effect(action: GameAction) -> void:
 	var source_char: CharInfo = action.source_char
 	var ctx: Dictionary = action.net_data.duplicate(true)
+	if source_char == null or not source_char.is_valid():
+		return
+	if source_char.get_node().total_dead and not bool(ctx.get("allow_dead_caster", false)):
+		return
 	var single_effect: Dictionary = ctx.get("single_skill_effect", {})
 	if single_effect.is_empty():
 		return
@@ -686,6 +707,8 @@ func handle_roll_dice_effect_attacker_rolled(action: GameAction) -> void:
 
 func handle_roll_dice_effect_defender_step(action: GameAction) -> void:
 	var target_ci: CharInfo = CharInfo.from_dictionary(action.net_data["target_dic"])
+	if target_ci == null or not target_ci.is_valid() or target_ci.get_node().total_dead:
+		return
 	var atk_roll: int = int(action.net_data["attacker_dices"].get("main_dice", 1))
 	fsm.request_input(
 		target_ci,
@@ -724,6 +747,10 @@ func handle_roll_dice_effect_defender_rolled(action: GameAction) -> void:
 
 # --- Potion creation ---
 func _start_potion_creation(caster: CharInfo, buff_dict: Dictionary) -> void:
+	var max_potions: int = int(buff_dict.get("Max Limit", 2))
+	if caster.get_node().items_owned.size() >= max_potions:
+		NetworkManager.safe_rpc_to_char(gui, caster, "show_info_label_with_text_rpc", [Loc.t("MSG_POTION_LIMIT", {"limit": max_potions})])
+		return
 	var potions: Dictionary = buff_dict.get("Potions", {})
 	if potions.is_empty():
 		return
@@ -1044,7 +1071,6 @@ func _start_create_new_field_cell(caster: CharInfo, buff_dict: Dictionary) -> vo
 	if not cfg.is_empty():
 		cfg["Owner"] = caster.get_uniq_id()
 		cfg["Turn Casted"] = turns_handler.round_number
-	
 	var connections: int = int(buff_dict.get("Min Connections", 2))
 	fsm.request_input(
 		caster,
@@ -1052,7 +1078,7 @@ func _start_create_new_field_cell(caster: CharInfo, buff_dict: Dictionary) -> vo
 		{"prompt_text": Loc.t("PROMPT_NEW_CELL"), "connections": connections},
 		"Skill New Cell Placed",
 		{"cell_config": cfg, "connections": connections},
-		true
+		false
 	)
 	
 
@@ -1073,10 +1099,22 @@ func _apply_presence_concealment(caster: CharInfo, buff_dict: Dictionary) -> voi
 		gui.rpc("add_battle_log_rpc", "%s cannot activate Presence Concealment (blocked)!" % caster.servant_name)
 		NetworkManager.safe_rpc_to_char(gui, caster, "show_info_label_with_text_rpc", [Loc.t("MSG_PC_BLOCKED")])
 		return
+		
+	# Если юнит верхом на маунте — спешиваем, чтобы маунт не продублировался после выхода из невидимости
+	var node = caster.get_node()
+	if not node.mounts_uniq_id_array.is_empty():
+		for mount_uid in node.mounts_uniq_id_array.duplicate():
+			var mount_ci: CharInfo = players_handler.get_char_info_from_uniq_id(mount_uid)
+			if mount_ci != null and mount_ci.is_valid():
+				mount_ci.get_node().mounted_by_uniq_ids_array.erase(caster.get_uniq_id())
+				players_handler.broadcast_unit_state(mount_ci)
+		node.mounts_uniq_id_array.clear()
+		turns_handler.clear_mount_bonuses_for_char_info(caster)
+		
 	var pc_copy: Dictionary = buff_dict.duplicate(true)
 	pc_copy["Turn Casted"] = turns_handler.round_number
 	pc_copy["Type"] = "Status"
-	caster.get_node().buffs.append(pc_copy)
+	node.buffs.append(pc_copy)
 	field.remove_char_info_from_field(caster)
 	players_handler.rpc("set_unit_visibility_rpc", caster.to_dictionary(), false)
 	players_handler.broadcast_unit_state(caster)
@@ -1087,10 +1125,11 @@ func handle_presence_concealment_choice(action: GameAction) -> void:
 	if agreed:
 		fsm.push_action(GameAction.new(action.source_char, "Presence Concealment Emerge", null, {"apply_paralysis": true}))
 	else:
-		fsm.push_actions_in_order([
+		var skip_actions: Array[GameAction] = [
 			GameAction.new(action.source_char, "Unit Turn End"),
-			GameAction.new(action.source_char, "Finish Unit Turn")
-		])
+			GameAction.new(action.source_char, "Finish Unit Turn", null, {"silent": true})
+		]
+		fsm.push_actions_in_order(skip_actions)
 
 func handle_presence_concealment_emerge(action: GameAction) -> void:
 	var free_cells: Array[int] = field.get_unoccupied_cells()
@@ -1124,9 +1163,19 @@ func handle_presence_concealment_cell_selected(action: GameAction) -> void:
 			"Type": "Status",
 			"Duration": 1,
 			"Power": 1,
-			"is_new": true
+			"is_new": true,
+			"skip_next_turn_only": true
 		}, ci)
 	players_handler.broadcast_unit_state(ci)
+	
+	turns_handler.activate_unit_turn_for_player(ci)
+	var immob_reason: String = buffs_handler.get_immobilizing_buff_reason(ci)
+	if immob_reason != "":
+		gui.rpc("add_battle_log_rpc", "%s is immobilized (%s) — only Command Spells & End Turn available!" % [ci.servant_name, immob_reason])
+		NetworkManager.safe_rpc_to_char(gui, ci, 
+			"show_info_label_with_text_rpc", 
+			[Loc.t("MSG_IMMOBILIZED", {"reason": immob_reason})]
+		)
 
 func _find_buff_in_effects(effects: Array, target_buff_name: String) -> Dictionary:
 	for eff in effects:
@@ -1234,7 +1283,10 @@ func _execute_command_spell(caster: CharInfo, target: CharInfo, cs_type: String)
 			players_handler.change_command_spells(target.pu_id, 1, false)
 				
 	gui.rpc("add_battle_log_rpc", "%s used Command Spell: %s on %s" % [caster.servant_name, cs_type, target.servant_name])
-
+	gui.rpc("show_info_label_with_text_rpc", 
+		Loc.t("MSG_USED_CS", 
+		{"servant": caster.servant_name, "spell": cs_type, "target": target.servant_name})
+	)
 
 
 # ==========================================
@@ -1244,6 +1296,10 @@ func _execute_command_spell(caster: CharInfo, target: CharInfo, cs_type: String)
 func handle_use_item_requested(action: GameAction) -> void:
 	var caster: CharInfo = action.source_char
 	var items: Dictionary = caster.get_node().items_owned
+	var immob_reason: String = buffs_handler.get_immobilizing_buff_reason(caster)
+	if immob_reason != "":
+		NetworkManager.safe_rpc_to_char(gui, caster, "show_info_label_with_text_rpc", [Loc.t("MSG_IMMOBILIZED", {"reason": immob_reason})])
+		return
 	if items.is_empty():
 		NetworkManager.safe_rpc_to_char(gui, caster, "show_info_label_with_text_rpc", [Loc.t("MSG_NO_ITEMS")])
 		return
@@ -1297,6 +1353,9 @@ func handle_item_selected(action: GameAction) -> void:
 		turns_handler.consume_action_point(caster.pu_id, 1, "item:" + item_name)
 	node.items_owned.erase(item_name)
 	players_handler.broadcast_unit_state(caster)
+	gui.rpc("show_info_label_with_text_rpc", 
+		Loc.t("MSG_USED_ITEM", {"servant": caster.servant_name, "item": item_name})
+	)
 	
 	# Все эффекты предмета применяются на выбранную цель
 	fsm.push_action(GameAction.new(caster, "Execute Skill Effect", null, {

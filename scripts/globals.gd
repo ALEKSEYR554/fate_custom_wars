@@ -41,7 +41,9 @@ var current_action
 var is_game_over: bool = false
 var is_in_char_select: bool = false
 
-const GAME_VERSION: String = "0.1.0"
+var GAME_VERSION: String = "0.5.0"
+var saved_resolution: String = "1280x720"
+var _preload_token: int = 0
 var last_connect_ip: String = "127.0.0.1"
 var last_connect_port: String = "1234"
 
@@ -85,6 +87,8 @@ const MAX_NICKNAME_SIZE: int = 20
 
 var unit_uniq_id_to_action:Dictionary = {}
 
+var is_25d_mode: bool = false
+
 const RANKS: Array[String] = [
 	"EX",
 	"A+++", "A++", "A+", "A", "A-",
@@ -108,7 +112,8 @@ func _ready() -> void:
 		Globals.user_folder = OS.get_executable_path().get_base_dir()
 	if OS.has_feature("editor"):
 		Globals.user_folder = "res:/"
-		
+	
+	GAME_VERSION = str(ProjectSettings.get_setting("application/config/version", "0.5.0"))
 	servants_folder = Globals.user_folder + "/servants/"
 	load_translation_files()
 	load_user_settings()
@@ -227,6 +232,8 @@ func preload_sprites_to_memory() -> void:
 	preload_sprites_to_memory_async()
 
 func preload_sprites_to_memory_async(progress_cb: Callable = Callable()) -> void:
+	_preload_token += 1
+	var my_token: int = _preload_token
 	local_path_to_servant_sprite.clear()
 	if choosen_store_type == Servants_store_type.Disk:
 		return
@@ -239,13 +246,16 @@ func preload_sprites_to_memory_async(progress_cb: Callable = Callable()) -> void
 				
 	var total: int = all_paths.size()
 	for i in range(total):
+		if my_token != _preload_token or choosen_store_type == Servants_store_type.Disk:
+			return
 		var local_path: String = all_paths[i]
 		var img: Image = _load_image_from_disk(local_path, max_dim)
+		if my_token != _preload_token or choosen_store_type == Servants_store_type.Disk:
+			return
 		if img != null:
 			local_path_to_servant_sprite[local_path] = img
 		if progress_cb.is_valid():
 			progress_cb.call(i + 1, total, local_path)
-		# Отдаём кадр движку, чтобы GUI не фризился
 		if i % 2 == 1:
 			await get_tree().process_frame
 
@@ -334,6 +344,7 @@ func optimize_servant_png_files_on_disk(max_dim: int = SPRITE_COMPRESSED_MAX_DIM
 	return resized_count
 
 func apply_store_type(new_type: Servants_store_type, mark_confirmed: bool = true) -> void:
+	_preload_token += 1
 	choosen_store_type = new_type
 	if mark_confirmed:
 		store_type_confirmed = true
@@ -407,6 +418,10 @@ func load_user_settings() -> void:
 		var os_lang: String = OS.get_locale_language().to_lower()
 		set_language("ru" if os_lang == "ru" else "en")
 		return
+	
+	var saved_res: String = str(cfg.get_value("video", "resolution", "")).strip_edges()
+	if saved_res.contains("x"):
+		saved_resolution = saved_res
 		
 	var saved_lang: String = str(cfg.get_value("general", "language", ""))
 	if saved_lang != "":
@@ -418,6 +433,8 @@ func load_user_settings() -> void:
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
 	choosen_store_type = int(cfg.get_value("memory", "store_type", int(Servants_store_type.Memory))) as Servants_store_type
 	store_type_confirmed = bool(cfg.get_value("memory", "store_type_confirmed", false))
+	is_25d_mode = bool(cfg.get_value("video", "mode_25d", false))
+	
 	
 	var saved_nick: String = str(cfg.get_value("network", "nickname", "")).strip_edges()
 	if saved_nick != "":
@@ -439,6 +456,8 @@ func save_user_settings() -> void:
 	cfg.set_value("network", "nickname", self_nickname)
 	cfg.set_value("network", "last_ip", last_connect_ip)
 	cfg.set_value("network", "last_port", last_connect_port)
+	cfg.set_value("video", "resolution", saved_resolution)
+	cfg.set_value("video", "mode_25d", is_25d_mode)
 	if cfg.save(get_settings_path()) != OK:
 		cfg.save(SETTINGS_SAVE_PATH)
 
@@ -568,3 +587,17 @@ func get_game_root_dir() -> String:
 
 func get_settings_path() -> String:
 	return get_game_root_dir().path_join("settings.cfg")
+
+
+func set_25d_mode(enabled: bool) -> void:
+	is_25d_mode = enabled
+	save_user_settings()
+	var tree := get_tree()
+	if tree == null:
+		return
+	var cam: Camera3D = tree.root.get_viewport().get_camera_3d()
+	if is_instance_valid(cam) and cam.has_method("set_25d_mode"):
+		cam.set_25d_mode(enabled)
+	for node in tree.get_nodes_in_group("servants_nodes"):
+		if is_instance_valid(node) and node.has_method("set_25d_mode"):
+			node.set_25d_mode(enabled)

@@ -58,6 +58,7 @@ var gui_windows_dictionary: Dictionary = {}
 
 var phantasm_action_button: Button
 var unmount_action_button: Button
+var choose_effect_cancel_button: Button
 
 func _ready() -> void:
 	gui_windows_dictionary = {
@@ -113,6 +114,12 @@ func _ready() -> void:
 	actions_choose_v_box_container.add_child(unmount_action_button)
 	actions_choose_v_box_container.move_child(unmount_action_button, 4)
 	
+	choose_effect_cancel_button = Button.new()
+	choose_effect_cancel_button.text = "Cancel"
+	choose_effect_cancel_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	choose_effect_cancel_button.pressed.connect(cancel_active_cancellable_request)
+	choose_effect_use_button.get_parent().add_child(choose_effect_cancel_button)
+	
 	items_action_button = Button.new()
 	items_action_button.text = "Items"
 	items_action_button.theme = move_action_button.theme
@@ -123,6 +130,14 @@ func _ready() -> void:
 	)
 	actions_choose_v_box_container.add_child(items_action_button)
 	actions_choose_v_box_container.move_child(items_action_button, 5)
+	
+	var log_btn := Button.new()
+	log_btn.text = "UI_LOG_BUTTON"
+	log_btn.pressed.connect(func():
+		if is_instance_valid(game_hud):
+			game_hud.toggle_log()
+	)
+	right_botton_vbox.add_child(log_btn)
 	
 	var lang_btn := Button.new()
 	lang_btn.text = "Lang: " + TranslationServer.get_locale().left(2).to_upper()
@@ -175,7 +190,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed:
 		if event.keycode == KEY_ESCAPE:
 			cancel_active_cancellable_request()
-		elif event.keycode == KEY_TAB:
+		elif event.keycode == KEY_QUOTELEFT or event.keycode == KEY_F2:
 			if is_instance_valid(game_hud):
 				game_hud.toggle_log()
 
@@ -299,13 +314,20 @@ func _populate_choose_effect(payload: Dictionary) -> void:
 		choose_effect_tab_container.remove_child(child)
 		child.queue_free()
 		
+	if is_instance_valid(choose_effect_cancel_button):
+		choose_effect_cancel_button.visible = (current_input_request != null and current_input_request.allow_cancel)
+		
+	var summary_prefix: String = ""
+	if bool(payload.get("prepend_teams_summary", false)):
+		summary_prefix = players_handler.teams_handler._format_relations_summary(Globals.self_pu_id) + "\n\n"
+		
 	var choices: Array = payload.get("choices", [])
 	for i in range(choices.size()):
 		var choice: Dictionary = choices[i]
 		var title_str: String = Loc.resolve(choice.get("title", "Option"))
 		var rtl := RichTextLabel.new()
 		rtl.name = "choice_tab_%d" % i
-		rtl.text = Loc.resolve(choice.get("description", ""))
+		rtl.text = summary_prefix + Loc.resolve(choice.get("description", ""))
 		rtl.set_meta("choice_id", choice.get("id", title_str))
 		rtl.set_meta("cost_text", Loc.resolve(choice.get("cost_text", "")))
 		rtl.set_meta("can_use", bool(choice.get("can_use", true)))
@@ -454,6 +476,11 @@ func _on_move_action_button_pressed() -> void:
 func _on_attack_action_button_pressed() -> void:
 	if not can_open_free_gui_window():
 		return
+	if Globals.current_self_char_info != null and Globals.current_self_char_info.is_valid():
+		var immob_reason: String = players_handler.buffs_handler.get_immobilizing_buff_reason(Globals.current_self_char_info)
+		if immob_reason != "":
+			show_info_label_with_text(Loc.t("MSG_IMMOBILIZED", {"reason": immob_reason}))
+			return
 	var can_magic: bool = false
 	if Globals.current_self_char_info != null and Globals.current_self_char_info.is_valid():
 		can_magic = players_handler.stats_handler.can_char_info_use_magic_attack(Globals.current_self_char_info)
@@ -486,6 +513,7 @@ func _on_end_turn_button_pressed() -> void:
 func _on_dice_show_button_pressed() -> void:
 	if not can_open_free_gui_window():
 		return
+	dices_main_panel_container.roll_dices_button.disabled = true
 	hide_all_gui_windows("dices")
 
 # ==========================================
@@ -569,7 +597,8 @@ func _update_selected_skill_cooldown_ui() -> void:
 	var needs_ap: bool = skill_info.get("Consume Action", true)
 	var ap_ok: bool = (not needs_ap) or (Globals.self_action_points >= 1)
 	var cd_ok: bool = free_unequip or (not is_nan(cd) and cd <= 0)
-	use_skill_button.disabled = (not Globals.is_my_turn) or (not node.skills_enabled) or (not ap_ok) or (not cd_ok)
+	var is_immob: bool = (players_handler.buffs_handler.get_immobilizing_buff_reason(char_info) != "")
+	use_skill_button.disabled = (not Globals.is_my_turn) or is_immob or (not node.skills_enabled) or (not ap_ok) or (not cd_ok)
 
 func _on_show_skills_button_pressed() -> void:
 	if not can_open_free_gui_window():
@@ -628,8 +657,11 @@ func _on_new_cell_position_selected(pos_2d: Vector2) -> void:
 
 
 func update_turn_ui_state() -> void:
-	var can_act_turn: bool = Globals.is_my_turn and not Globals.is_game_over
-	end_turn_button.disabled = not can_act_turn
+	var is_immob: bool = false
+	if Globals.current_self_char_info != null and Globals.current_self_char_info.is_valid():
+		is_immob = (players_handler.buffs_handler.get_immobilizing_buff_reason(Globals.current_self_char_info) != "")
+	var can_act_turn: bool = Globals.is_my_turn and not Globals.is_game_over and not is_immob
+	end_turn_button.disabled = not (Globals.is_my_turn and not Globals.is_game_over)
 	
 	var has_ap: bool = Globals.self_action_points > 0
 	var extra_moves: bool = false
@@ -676,3 +708,14 @@ func can_open_free_gui_window() -> bool:
 		return true
 	# Обязательное окно (защита, бросок кубика, подтверждение) — не даём его перекрыть!
 	return false
+
+# Добавить два RPC-метода рядом с play_dice_roll_animation_from_server:
+@rpc("authority", "call_local", "reliable")
+func show_shared_dice_roll_rpc(roller_dic: Dictionary, action_label: String, dice_result: Dictionary) -> void:
+	if is_instance_valid(game_hud):
+		game_hud.show_shared_dice_roll(roller_dic, action_label, dice_result)
+
+@rpc("authority", "call_local", "reliable")
+func show_combat_alert_rpc(msg_payload: Variant) -> void:
+	if is_instance_valid(game_hud):
+		game_hud.show_combat_alert(msg_payload)

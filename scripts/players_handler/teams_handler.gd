@@ -169,7 +169,6 @@ func _get_other_players_main_char_dics(pu_id: String, filter_pu_ids: Array = [])
 
 func handle_teams_menu_requested(action: GameAction) -> void:
 	var caster: CharInfo = action.source_char
-	var summary: String = _format_relations_summary(caster.pu_id)
 	var my_rel: Dictionary = get_full_relations().get(caster.pu_id, {})
 	var my_allies: Array = my_rel.get("allies", [])
 	var my_neutrals: Array = my_rel.get("neutral", [])
@@ -179,35 +178,35 @@ func handle_teams_menu_requested(action: GameAction) -> void:
 	
 	var choices: Array = [
 		{
-			"id": "propose_ally",
-			"title": "DIPLO_PROPOSE_TITLE",
-			"description": Loc.t("DIPLO_MENU_DESC", {"summary": summary, "action_desc": Loc.t("DIPLO_PROPOSE_DESC")}),
-			"cost_text": "DIPLO_TITLE",
+			"id": "propose_ally", 
+			"title": "DIPLO_PROPOSE_TITLE", 
+			"description": Loc.t("DIPLO_PROPOSE_DESC"), 
+			"cost_text": "DIPLO_TITLE", 
 			"can_use": not non_allies.is_empty()
 		},
 		{
-			"id": "betray",
-			"title": "DIPLO_BETRAY_TITLE",
-			"description": Loc.t("DIPLO_MENU_DESC", {"summary": summary, "action_desc": Loc.t("DIPLO_BETRAY_DESC")}),
-			"cost_text": "DIPLO_TITLE",
+			"id": "betray", 
+			"title": "DIPLO_BETRAY_TITLE", 
+			"description": Loc.t("DIPLO_BETRAY_DESC"), 
+			"cost_text": "DIPLO_TITLE", 
 			"can_use": not my_allies.is_empty()
 		},
 		{
-			"id": "neutral",
-			"title": "DIPLO_NEUTRAL_TITLE",
-			"description": Loc.t("DIPLO_MENU_DESC", {"summary": summary, "action_desc": Loc.t("DIPLO_NEUTRAL_DESC")}),
-			"cost_text": "DIPLO_TITLE",
+			"id": "neutral", 
+			"title": "DIPLO_NEUTRAL_TITLE", 
+			"description": Loc.t("DIPLO_NEUTRAL_DESC"), 
+			"cost_text": "DIPLO_TITLE", 
 			"can_use": Globals.pu_id_player_info.size() > 1
 		},
 		{
-			"id": "declare_enemy",
-			"title": "DIPLO_ENEMY_TITLE",
-			"description": Loc.t("DIPLO_MENU_DESC", {"summary": summary, "action_desc": Loc.t("DIPLO_ENEMY_DESC")}),
-			"cost_text": "DIPLO_TITLE",
+			"id": "declare_enemy", 
+			"title": "DIPLO_ENEMY_TITLE", 
+			"description": Loc.t("DIPLO_ENEMY_DESC"), 
+			"cost_text": "DIPLO_TITLE", 
 			"can_use": not my_neutrals.is_empty()
 		}
 	]
-	fsm.request_input(caster, InputRequest.Type.CHOICE_LIST, {"menu_id": "teams", "choices": choices}, "Diplomacy Action Chosen", {}, true)
+	fsm.request_input(caster, InputRequest.Type.CHOICE_LIST, {"menu_id": "teams", "prepend_teams_summary": true, "choices": choices}, "Diplomacy Action Chosen", {}, true)
 
 func handle_diplomacy_action_chosen(action: GameAction) -> void:
 	var caster: CharInfo = action.source_char

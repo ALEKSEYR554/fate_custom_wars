@@ -29,6 +29,12 @@ func _exit_tree() -> void:
 		_upnp = null
 		_upnp_mapped_port = -1
 
+func _ensure_refs() -> void:
+	if not is_instance_valid(field) and is_instance_valid(main_menu):
+		field = main_menu.game_field
+	if not is_instance_valid(gui) and is_instance_valid(main_menu):
+		gui = main_menu.gui
+
 func start_host(port: int = PORT, host_nickname: String = "Host", use_upnp: bool = false) -> int:
 	var peer := ENetMultiplayerPeer.new()
 	var chosen_port: int = port
@@ -94,6 +100,9 @@ func _on_peer_connected(id: int):
 
 # Срабатывает при физическом отключении
 func _on_peer_disconnected(id: int):
+	if not is_inside_tree():
+		return
+	_ensure_refs()
 	print("Игрок отключился. peer_id: ", id)
 	var disconnected_puid = ""
 	Globals.peer_id_to_pu_id.erase(id)
@@ -107,11 +116,13 @@ func _on_peer_disconnected(id: int):
 		Globals.pu_id_player_info[disconnected_puid].current_peer_id = -1
 		if not Globals.is_game_started and not Globals.is_in_char_select:
 			Globals.pu_id_player_info.erase(disconnected_puid)
-			main_menu.update_lobby_slots()
+			if is_instance_valid(main_menu):
+				main_menu.update_lobby_slots()
 			return
 		print("Потеряна связь с pu_id: ", disconnected_puid, ". Запускаем таймер.")
 		_start_disconnect_timer(disconnected_puid)
-		gui.rpc("add_battle_log_rpc", "Player %s disconnected (2 min timer started)" % Globals.pu_id_player_info[disconnected_puid].nickname)
+		if is_instance_valid(gui):
+			gui.rpc("add_battle_log_rpc", "Player %s disconnected (2 min timer started)" % Globals.pu_id_player_info[disconnected_puid].nickname)
 
 # Запуск таймера на 2 минуты
 func _start_disconnect_timer(puid: String):
@@ -126,12 +137,15 @@ func _start_disconnect_timer(puid: String):
 
 # Время вышло - создаем всплывающее окно
 func _on_disconnect_timeout(puid: String):
-	# Удаляем таймер
 	if disconnect_timers.has(puid):
 		disconnect_timers[puid].queue_free()
 		disconnect_timers.erase(puid)
+	if not is_inside_tree():
+		return
+	_ensure_refs()
+	if not is_instance_valid(gui):
+		return
 		
-	# Создаем окно подтверждения
 	var dialog = ConfirmationDialog.new()
 	dialog.title = "Игрок покинул игру"
 	dialog.dialog_text = "Игрок (" + puid.substr(0, 6) + "...) отсутствует более 2 минут.\nУдалить его данные из сессии?"
@@ -183,10 +197,25 @@ func _on_kick_canceled(dialog: ConfirmationDialog):
 @rpc("any_peer", "call_remote", "reliable")
 func rpc_register_client_puid(client_puid: String, client_nickname: String = "Player", client_version: String = ""):
 	var sender_id = multiplayer.get_remote_sender_id()
+	_ensure_refs()
 	
 	if client_version != Globals.GAME_VERSION:
 		print("Отклонён клиент ", sender_id, ": несовпадение версий (", client_version, " vs ", Globals.GAME_VERSION, ")")
 		main_menu.connect_scene_node_3d.rpc_id(sender_id, "rpc_version_mismatch", Globals.GAME_VERSION)
+		get_tree().create_timer(0.25).timeout.connect(func():
+			if multiplayer.multiplayer_peer != null:
+				multiplayer.multiplayer_peer.disconnect_peer(sender_id)
+		)
+		return
+	
+	var puid_taken: bool = (client_puid == Globals.self_pu_id)
+	if not puid_taken and Globals.pu_id_player_info.has(client_puid):
+		var existing: PeerInfo = Globals.pu_id_player_info[client_puid]
+		if existing.is_bot or existing.current_peer_id > 0:
+			puid_taken = true
+	if puid_taken:
+		print("Отклонён клиент ", sender_id, ": pu_id уже занят (", client_puid, ")")
+		main_menu.connect_scene_node_3d.rpc_id(sender_id, "rpc_kicked_with_reason", Loc.t("ERR_PUID_IN_USE"))
 		get_tree().create_timer(0.25).timeout.connect(func():
 			if multiplayer.multiplayer_peer != null:
 				multiplayer.multiplayer_peer.disconnect_peer(sender_id)

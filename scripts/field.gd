@@ -46,6 +46,10 @@ var _preview_connections_count: int = 2
 var _preview_pos_valid: bool = false
 const NEW_CELL_MIN_DISTANCE: float = 2.0
 
+var _place_press_pos: Vector2 = Vector2.ZERO
+var _place_pressed: bool = false
+var _place_dragging: bool = false
+
 var extra_cells_history: Array[Dictionary] = []
 
 func _ready():
@@ -257,8 +261,8 @@ func update_lines_visuals() -> void:
 		var p1 = points[int(edge.x)]
 		var p2 = points[int(edge.y)]
 		
-		st.add_vertex(Vector3(p1.x, p1.y, 0.0))
-		st.add_vertex(Vector3(p2.x, p2.y, 0.0))
+		st.add_vertex(Vector3(p1.x, p1.y, 5.0))
+		st.add_vertex(Vector3(p2.x, p2.y, 5.0))
 		
 	lines_mesh_instance.mesh = st.commit()
 
@@ -520,6 +524,8 @@ func start_new_cell_placement(connections_count: int = 2) -> void:
 func stop_new_cell_placement() -> void:
 	is_placing_new_cell = false
 	_preview_pos_valid = false
+	_place_pressed = false
+	_place_dragging = false
 	if is_instance_valid(_preview_cell_node):
 		_preview_cell_node.queue_free()
 	_preview_cell_node = null
@@ -536,6 +542,8 @@ func _get_mouse_pos_on_board(screen_pos: Vector2) -> Variant:
 	if abs(ray_dir.z) < 0.0001:
 		return null
 	var t: float = (5.0 - ray_origin.z) / ray_dir.z
+	if t <= 0.0:
+		return null
 	var hit: Vector3 = ray_origin + ray_dir * t
 	return Vector2(hit.x, hit.y)
 
@@ -575,21 +583,32 @@ func _process(_delta: float) -> void:
 	
 	for neighbor_id in nearest:
 		var np: Vector2 = points[neighbor_id]
-		st.add_vertex(Vector3(pos_2d.x, pos_2d.y, 0.5))
-		st.add_vertex(Vector3(np.x, np.y, 0.5))
+		st.add_vertex(Vector3(pos_2d.x, pos_2d.y, 5.0))
+		st.add_vertex(Vector3(np.x, np.y, 5.0))
 	_preview_lines_mesh.mesh = st.commit()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not is_placing_new_cell:
 		return
-	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		if not _preview_pos_valid:
-			return
-		var pos_2d = _get_mouse_pos_on_board(event.position)
-		if pos_2d == null:
-			return
-		stop_new_cell_placement()
-		new_cell_position_selected.emit(pos_2d)
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		if event.pressed:
+			_place_pressed = true
+			_place_press_pos = event.position
+			_place_dragging = false
+		elif _place_pressed:
+			var was_drag: bool = _place_dragging or (event.position.distance_to(_place_press_pos) >= 8.0)
+			_place_pressed = false
+			_place_dragging = false
+			if was_drag or not _preview_pos_valid:
+				return
+			var pos_2d = _get_mouse_pos_on_board(event.position)
+			if pos_2d == null:
+				return
+			stop_new_cell_placement()
+			new_cell_position_selected.emit(pos_2d)
+	elif event is InputEventMouseMotion and _place_pressed:
+		if event.position.distance_to(_place_press_pos) >= 8.0:
+			_place_dragging = true
 
 func spawn_new_cell_at_position(pos_2d: Vector2, cell_config: Dictionary = {}, connections_count: int = 2) -> int:
 	if not multiplayer.is_server():
@@ -782,6 +801,8 @@ func get_cells_ids_with_enemies_available_to_attack_for_char_info_in_range(char_
 				output.append(current_cell_id)
 				break
 		if current_steps >= rrange:
+			continue
+		if not connected.has(current_cell_id):
 			continue
 		for neighbor in connected[current_cell_id].keys():
 			if not connected[current_cell_id][neighbor]:

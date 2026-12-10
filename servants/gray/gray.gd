@@ -167,7 +167,7 @@ var skills={
 						"Trigger": "Magical Damage Taken",
 						"Effect On Trigger": {
 							"Buffs": 
-								[{"Name": "ATK Up", "Duration": 2, "Power": 1}], "Cast": "Self"},
+								[{"Name": "ATK Up", "Duration": 1.5, "Power": 1}], "Cast": "Self"},
 						"Type": "Passive",
 						"Power": 1
 					}
