@@ -88,6 +88,7 @@ const MAX_NICKNAME_SIZE: int = 20
 var unit_uniq_id_to_action:Dictionary = {}
 
 var is_25d_mode: bool = false
+var ui_scale: float = 1.0
 
 const RANKS: Array[String] = [
 	"EX",
@@ -434,6 +435,7 @@ func load_user_settings() -> void:
 	choosen_store_type = int(cfg.get_value("memory", "store_type", int(Servants_store_type.Memory))) as Servants_store_type
 	store_type_confirmed = bool(cfg.get_value("memory", "store_type_confirmed", false))
 	is_25d_mode = bool(cfg.get_value("video", "mode_25d", false))
+	apply_ui_scale(float(cfg.get_value("video", "ui_scale", 1.0)))
 	
 	
 	var saved_nick: String = str(cfg.get_value("network", "nickname", "")).strip_edges()
@@ -458,6 +460,7 @@ func save_user_settings() -> void:
 	cfg.set_value("network", "last_port", last_connect_port)
 	cfg.set_value("video", "resolution", saved_resolution)
 	cfg.set_value("video", "mode_25d", is_25d_mode)
+	cfg.set_value("video", "ui_scale", ui_scale)
 	if cfg.save(get_settings_path()) != OK:
 		cfg.save(SETTINGS_SAVE_PATH)
 
@@ -601,3 +604,9 @@ func set_25d_mode(enabled: bool) -> void:
 	for node in tree.get_nodes_in_group("servants_nodes"):
 		if is_instance_valid(node) and node.has_method("set_25d_mode"):
 			node.set_25d_mode(enabled)
+
+# Добавить метод применения масштаба:
+func apply_ui_scale(new_scale: float) -> void:
+	ui_scale = clampf(new_scale, 0.75, 1.5)
+	if get_tree() != null and get_tree().root != null:
+		get_tree().root.content_scale_factor = ui_scale

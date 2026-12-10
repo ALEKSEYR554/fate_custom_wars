@@ -5,7 +5,10 @@ extends Control
 @onready var language_option_button: OptionButton = %language_OptionButton
 @onready var storage_option_button: OptionButton = %storage_OptionButton
 @onready var mode_25d_toggle: CheckButton = %mode_25d_toggle
+@onready var ui_scale_option_button: OptionButton = %ui_scale_OptionButton
 
+
+const UI_SCALES: Array[float] = [0.85, 0.95, 1.0, 1.15, 1.3]
 const RESOLUTIONS: Array[String] = [
 	"1280x720",
 	"1366x768",
@@ -33,6 +36,10 @@ func _ready() -> void:
 	storage_option_button.add_item("SETTINGS_STORAGE_DISK")
 	storage_option_button.set_item_metadata(2, int(Globals.Servants_store_type.Disk))
 	
+	ui_scale_option_button.clear()
+	for i in range(UI_SCALES.size()):
+		ui_scale_option_button.add_item("%d%%" % int(round(UI_SCALES[i] * 100.0)))
+		ui_scale_option_button.set_item_metadata(i, UI_SCALES[i])
 	refresh_ui()
 
 func refresh_ui() -> void:
@@ -50,13 +57,20 @@ func refresh_ui() -> void:
 		if int(storage_option_button.get_item_metadata(i)) == int(Globals.choosen_store_type):
 			storage_option_button.select(i)
 			break
-	
+	for i in range(ui_scale_option_button.item_count):
+		if absf(float(ui_scale_option_button.get_item_metadata(i)) - Globals.ui_scale) < 0.02:
+			ui_scale_option_button.select(i)
+			break
 	mode_25d_toggle.set_pressed_no_signal(Globals.is_25d_mode)
 
 func _on_full_screen_toggle_toggled(toggled_on: bool) -> void:
 	DisplayServer.window_set_mode(
 		DisplayServer.WINDOW_MODE_FULLSCREEN if toggled_on else DisplayServer.WINDOW_MODE_WINDOWED
 	)
+	Globals.save_user_settings()
+
+func _on_ui_scale_option_button_item_selected(index: int) -> void:
+	Globals.apply_ui_scale(float(ui_scale_option_button.get_item_metadata(index)))
 	Globals.save_user_settings()
 
 func _on_language_option_button_item_selected(index: int) -> void:

@@ -342,4 +342,6 @@
 	"TEAMS_SELF_SELECTED": "Это вы. Выберите другого игрока для дипломатии.",
 	"TEAMS_TARGET_SELECTED": "Выбрана цель: {target}",
 	"TEAMS_HOLD_PROFILE_HINT": "Зажмите иконку игрока, чтобы открыть его профиль.",
+	
+	"SETTINGS_UI_SCALE_LABEL": "Масштаб UI:",
 }

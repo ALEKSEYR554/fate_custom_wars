@@ -342,4 +342,6 @@
 	"TEAMS_SELF_SELECTED": "This is you. Select another player for diplomacy.",
 	"TEAMS_TARGET_SELECTED": "Selected target: {target}",
 	"TEAMS_HOLD_PROFILE_HINT": "Hold a player icon to open their profile.",
+	
+	"SETTINGS_UI_SCALE_LABEL": "UI Scale:",
 }

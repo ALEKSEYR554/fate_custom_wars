@@ -122,7 +122,11 @@ func _init_extra_hud_widgets() -> void:
 	_combat_alert_panel = PanelContainer.new()
 	_combat_alert_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_combat_alert_panel.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	_combat_alert_panel.position = Vector2(-220, 108)
+	_combat_alert_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_combat_alert_panel.offset_left = -220
+	_combat_alert_panel.offset_right = 220
+	_combat_alert_panel.offset_top = 96
+	_combat_alert_panel.offset_bottom = 136
 	_combat_alert_panel.custom_minimum_size = Vector2(440, 0)
 	var ca_style := StyleBoxFlat.new()
 	ca_style.bg_color = Color(0.09, 0.11, 0.15, 0.94)
