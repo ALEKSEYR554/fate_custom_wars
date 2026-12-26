@@ -20,15 +20,6 @@ const HUD_SCENE = preload("res://scenes/gui/hud.tscn")
 @onready var skill_action_button: Button = %skill_action_Button
 @onready var cancel_action_button: Button = %cancel_action_Button
 
-@onready var first_skill_text_edit: TextEdit = %first_skill_TextEdit
-@onready var second_skill_text_edit: TextEdit = %second_skill_TextEdit
-@onready var third_skill_text_edit: TextEdit = %third_skill_TextEdit
-@onready var class_skills_tab_container: TabContainer = %class_skills_TabContainer
-
-@onready var skills_v_box_container: VBoxContainer = $skills_VBoxContainer
-@onready var skill_cooldown_label: Label = $skills_VBoxContainer/use_skill_VBoxContainer/skill_cooldown_Label
-@onready var use_skill_button: Button = $skills_VBoxContainer/use_skill_VBoxContainer/use_skill_Button
-@onready var skills_tab_container: TabContainer = $skills_VBoxContainer/skills_TabContainer
 @onready var type_of_damage_choose_panel_container: PanelContainer = $type_of_damage_choosePanelContainer
 
 @onready var right_botton_vbox: VBoxContainer = $right_botton_vbox
@@ -60,9 +51,20 @@ var phantasm_action_button: Button
 var unmount_action_button: Button
 var choose_effect_cancel_button: Button
 
+const SKILLS_WINDOW_SCENE = preload("res://scenes/gui/skills_window.tscn")
+var skills_window: PanelContainer
+
 func _ready() -> void:
+	
+	skills_window = SKILLS_WINDOW_SCENE.instantiate()
+	add_child(skills_window)
+	skills_window.setup(self, players_handler)
+	skills_window.use_skill_requested.connect(_on_skills_window_use_requested)
+	skills_window.close_requested.connect(func(): hide_all_gui_windows("all"))
+	
+	
 	gui_windows_dictionary = {
-		"skill_info_tab_container": [skills_v_box_container],
+		"skill_info_tab_container": [skills_window],
 		"actions_buttons": [actions_choose_v_box_container],
 		"choose_sprite": [choose_sprite_main_v_box_container],
 		"damage_type": [type_of_damage_choose_panel_container],
@@ -96,8 +98,6 @@ func _ready() -> void:
 	gui_windows_dictionary["servant_info"] = [game_hud.servant_profile]
 	gui_windows_dictionary["diplomacy_readonly"] = [game_hud.servant_info_panel_container]
 	gui_windows_dictionary["teams_window"] = [game_hud.teams_window]
-	skills_tab_container.tab_changed.connect(_on_skills_tab_changed)
-	class_skills_tab_container.tab_changed.connect(_on_skills_tab_changed)
 	
 	
 	skill_action_button.pressed.connect(_on_show_skills_button_pressed)
@@ -150,9 +150,9 @@ func _ready() -> void:
 	lang_btn.pressed.connect(func():
 		var next_loc: String = Globals.cycle_language()
 		lang_btn.text = "Lang: " + next_loc.to_upper()
-		if skills_v_box_container.visible:
+		if skills_window.visible:
+			skills_window.refresh_for_char_info(Globals.current_self_char_info)
 			show_skill_info_tab()
-			_update_selected_skill_cooldown_ui()
 		refresh_hud()
 	)
 	right_botton_vbox.add_child(lang_btn)
@@ -540,91 +540,19 @@ func get_item_description(item) -> String:
 		return Loc.resolve(item)
 	return str(item)
 
+
 func show_skill_info_tab() -> void:
-	var char_info: CharInfo = Globals.current_self_char_info
-	if char_info == null or not char_info.is_valid():
-		return
-	var servant_skills: Dictionary = char_info.get_node().skills
-	
-	first_skill_text_edit.text = get_item_description(servant_skills.get("First Skill"))
-	second_skill_text_edit.text = get_item_description(servant_skills.get("Second Skill"))
-	third_skill_text_edit.text = get_item_description(servant_skills.get("Third Skill"))
-
-	var cct: int = 1
-	for children in class_skills_tab_container.get_children():
-		class_skills_tab_container.remove_child(children)
-		children.queue_free()
-	
-	
-	
-	for class_skill_count in range(1, 10):
-		var class_skill_name = "Class Skill " + str(class_skill_count)
-		if not servant_skills.has(class_skill_name):
-			break
-		var skill_info = servant_skills[class_skill_name]
-		var t_edit = TextEdit.new()
-		t_edit.editable = false
-		t_edit.name = "Class skill " + str(cct)
-		t_edit.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
-		t_edit.text = get_item_description(skill_info)
-		class_skills_tab_container.add_child(t_edit)
-		cct += 1
-	
-	var has_class_skills: bool = (class_skills_tab_container.get_child_count() > 0)
-	skills_tab_container.set_tab_hidden(3, not has_class_skills)
-	if not has_class_skills and skills_tab_container.current_tab == 3:
-		skills_tab_container.current_tab = 0
-
-func _on_skills_tab_changed(_tab: int) -> void:
-	_update_selected_skill_cooldown_ui()
-
-func _update_selected_skill_cooldown_ui() -> void:
-	var char_info: CharInfo = Globals.current_self_char_info
-	if char_info == null or not char_info.is_valid():
-		use_skill_button.disabled = true
-		skill_cooldown_label.text = Loc.resolve(Loc.t("UI_COOLDOWN", {"cooldown": "-"}))
-		return
-	var node = char_info.get_node()
-	var skill_id: int = skills_tab_container.current_tab
-	var class_skill_id: int = (class_skills_tab_container.current_tab + 1) if skill_id == 3 else 0
-	var skill_name: String = ""
-	match skill_id:
-		0: skill_name = "First Skill"
-		1: skill_name = "Second Skill"
-		2: skill_name = "Third Skill"
-		3: skill_name = "Class Skill " + str(class_skill_id)
-	var skill_info: Dictionary = node.skills.get(skill_name, {}) if node.skills != null else {}
-	var cd_idx: int = (2 + class_skill_id) if skill_id == 3 else skill_id
-	if skill_info.is_empty() or cd_idx < 0 or cd_idx >= node.skill_cooldowns.size():
-		use_skill_button.disabled = true
-		skill_cooldown_label.text = Loc.resolve(Loc.t("UI_COOLDOWN", {"cooldown": "-"}))
-		return
-	var cd = node.skill_cooldowns[cd_idx]
-	var cd_str: String = Loc.resolve("UI_COOLDOWN_USED") if is_nan(cd) else str(cd)
-	skill_cooldown_label.text = Loc.resolve(Loc.t("UI_COOLDOWN", {"cooldown": cd_str}))
-	var free_unequip: bool = (skill_info.get("Type", "") == "Weapon Change" and skill_info.get("free_unequip", false))
-	var needs_ap: bool = skill_info.get("Consume Action", true)
-	var ap_ok: bool = (not needs_ap) or (Globals.self_action_points >= 1)
-	var cd_ok: bool = free_unequip or (not is_nan(cd) and cd <= 0)
-	var is_immob: bool = (players_handler.buffs_handler.get_immobilizing_buff_reason(char_info) != "")
-	use_skill_button.disabled = (not Globals.is_my_turn) or is_immob or (not node.skills_enabled) or (not ap_ok) or (not cd_ok)
+	if is_instance_valid(skills_window):
+		skills_window.refresh_for_char_info(Globals.current_self_char_info)
 
 func _on_show_skills_button_pressed() -> void:
 	if not can_open_free_gui_window():
 		return
-	if not skills_v_box_container.visible:
-		show_skill_info_tab()
-		_update_selected_skill_cooldown_ui()
+	if not skills_window.visible:
+		skills_window.refresh_for_char_info(Globals.current_self_char_info)
 	hide_all_gui_windows("skill_info_tab_container")
 
-func _on_use_skill_button_pressed() -> void:
-	var class_skill_id: int = 0
-	var skill_id: int = skills_tab_container.current_tab
-	if skill_id == 3:
-		class_skill_id = class_skills_tab_container.current_tab + 1
-	if skill_id >= 4:
-		push_error("wrong skill id = ", skill_id)
-		return
+func _on_skills_window_use_requested(skill_id: int, class_skill_id: int) -> void:
 	NetworkManager.send_action("Skill Usage Request", null, {"skill_id": skill_id, "class_skill_id": class_skill_id})
 
 # ==========================================

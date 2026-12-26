@@ -344,4 +344,22 @@
 	"TEAMS_HOLD_PROFILE_HINT": "Зажмите иконку игрока, чтобы открыть его профиль.",
 	
 	"SETTINGS_UI_SCALE_LABEL": "Масштаб UI:",
+	
+	"CELL_TIP_BLOCKED_TITLE": "Заблокированная клетка #{id}",
+	"CELL_TIP_BLOCKED_DESC": "• Проход и атака через клетку закрыты",
+	"CELL_TIP_TERRITORY_TITLE": "Территория: {owner} (#{id})",
+	"CELL_TIP_DEFAULT_TITLE": "Клетка #{id}",
+	"CELL_TIP_STATS_UP": "• {power} к рангу всех характеристик (владелец)",
+	"CELL_TIP_IGNORE_MAG_DEF": "• Маг. атаки игнорируют маг. защиту",
+	"CELL_TIP_NP_EVERY_TURN": "• {amount} НФ каждый ход (владелец)",
+	"CELL_TIP_NP_EVERY_N_TURNS": "• {amount} НФ каждые {turns} ход. (владелец)",
+	"CELL_TIP_BUFF_LINE": "• {name}{power}{target}",
+	"CELL_TIP_BUFF_POWER": " ({power})",
+	"CELL_TIP_BUFF_TARGET": " [{target}]",
+	"CELL_TIP_CUSTOM_KV": "• {key}: {value}",
+	"CELL_TIP_TURNS_LEFT": "Осталось ходов: {turns}",
+	"CELL_APPLY_OWNER": "Владелец",
+	"CELL_APPLY_ALLIES": "Союзники",
+	"CELL_APPLY_ENEMIES": "Враги",
+	"CELL_APPLY_EVERYONE": "Все"
 }

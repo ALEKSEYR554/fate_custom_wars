@@ -51,6 +51,10 @@ var _place_pressed: bool = false
 var _place_dragging: bool = false
 
 var extra_cells_history: Array[Dictionary] = []
+var _hovered_cell_id: int = -1
+var _cell_tooltip_panel: PanelContainer = null
+var _cell_tooltip_label: Label = null
+
 
 func _ready():
 	if cell_scene == null:
@@ -234,6 +238,8 @@ func _spawn_cells():
 		cell.add_to_group("map_elements") 
 		cell.position = pos_3d
 		cell.cell_id = i
+		cell.cell_hovered.connect(_on_cell_hovered)
+		cell.cell_unhovered.connect(_on_cell_unhovered)
 
 # ==========================================
 # ВИЗУАЛИЗАЦИЯ И ОЧИСТКА
@@ -253,7 +259,7 @@ func update_lines_visuals() -> void:
 	st.begin(Mesh.PRIMITIVE_LINES)
 	
 	var mat = StandardMaterial3D.new()
-	mat.albedo_color = Color(0.8, 0.9, 1.0) 
+	mat.albedo_color = Color(0.55, 0.57, 0.64, 0.85)
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	st.set_material(mat)
 	
@@ -261,13 +267,14 @@ func update_lines_visuals() -> void:
 		var p1 = points[int(edge.x)]
 		var p2 = points[int(edge.y)]
 		
-		st.add_vertex(Vector3(p1.x, p1.y, 5.0))
-		st.add_vertex(Vector3(p2.x, p2.y, 5.0))
+		st.add_vertex(Vector3(p1.x, p1.y, 4.92))
+		st.add_vertex(Vector3(p2.x, p2.y, 4.92))
 		
 	lines_mesh_instance.mesh = st.commit()
 
 func _clear_map() -> void:
 	clear_highlight()
+	_hide_cell_tooltip()
 	var old_elements = get_tree().get_nodes_in_group("map_elements")
 	for element in old_elements:
 		element.remove_from_group("map_elements")
@@ -549,6 +556,11 @@ func _get_mouse_pos_on_board(screen_pos: Vector2) -> Variant:
 
 
 func _process(_delta: float) -> void:
+	if is_instance_valid(_cell_tooltip_panel) and _cell_tooltip_panel.visible:
+		if is_placing_new_cell or get_viewport().gui_get_hovered_control() != null:
+			_cell_tooltip_panel.visible = false
+		else:
+			_position_cell_tooltip()
 	if not is_placing_new_cell or not is_instance_valid(_preview_cell_node):
 		return
 	var mouse_pos: Vector2 = get_viewport().get_mouse_position()
@@ -583,8 +595,8 @@ func _process(_delta: float) -> void:
 	
 	for neighbor_id in nearest:
 		var np: Vector2 = points[neighbor_id]
-		st.add_vertex(Vector3(pos_2d.x, pos_2d.y, 5.0))
-		st.add_vertex(Vector3(np.x, np.y, 5.0))
+		st.add_vertex(Vector3(pos_2d.x, pos_2d.y, 4.92))
+		st.add_vertex(Vector3(np.x, np.y, 4.92))
 	_preview_lines_mesh.mesh = st.commit()
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -629,6 +641,8 @@ func rpc_spawn_new_cell(new_id: int, pos_2d: Vector2, connect_to_ids: Array, cel
 	cell.add_to_group("map_elements")
 	cell.position = pos_3d
 	cell.cell_id = new_id
+	cell.cell_hovered.connect(_on_cell_hovered)
+	cell.cell_unhovered.connect(_on_cell_unhovered)
 	cell_nodes[new_id] = cell
 	cell_preference[new_id] = cell_config.duplicate(true)
 	
@@ -659,6 +673,8 @@ func capture_cell_with_config(cell_id: int, config: Dictionary) -> void:
 func rpc_sync_cell_preference(cell_id: int, config: Dictionary) -> void:
 	cell_preference[cell_id] = config.duplicate(true)
 	_apply_cell_visual_from_preference(cell_id)
+	if cell_id == _hovered_cell_id:
+		_update_cell_tooltip(cell_id)
 
 func _apply_cell_visual_from_preference(cell_id: int) -> void:
 	if not cell_nodes.has(cell_id):
@@ -1135,3 +1151,140 @@ func get_shortest_distance_avoiding_units(start_cell: int, end_cell: int) -> int
 				visited[neighbor] = true
 				queue.append([neighbor, dist + 1])
 	return -1
+
+
+func _ensure_cell_tooltip() -> void:
+	if is_instance_valid(_cell_tooltip_panel) or not is_instance_valid(gui):
+		return
+	_cell_tooltip_panel = PanelContainer.new()
+	_cell_tooltip_panel.name = "CellBuffTooltip"
+	_cell_tooltip_panel.theme_type_variation = &"TooltipPanel"
+	_cell_tooltip_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_cell_tooltip_panel.visible = false
+
+	_cell_tooltip_label = Label.new()
+	_cell_tooltip_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_cell_tooltip_label.theme_type_variation = &"TooltipLabel"
+	_cell_tooltip_panel.add_child(_cell_tooltip_label)
+
+	gui.add_child(_cell_tooltip_panel)
+
+func _on_cell_hovered(cell_id: int) -> void:
+	_hovered_cell_id = cell_id
+	_update_cell_tooltip(cell_id)
+
+func _on_cell_unhovered(cell_id: int) -> void:
+	if _hovered_cell_id == cell_id:
+		_hide_cell_tooltip()
+
+func _hide_cell_tooltip() -> void:
+	_hovered_cell_id = -1
+	if is_instance_valid(_cell_tooltip_panel):
+		_cell_tooltip_panel.visible = false
+
+func _update_cell_tooltip(cell_id: int) -> void:
+	var cfg: Dictionary = cell_preference.get(cell_id, {})
+	if cfg.is_empty():
+		if is_instance_valid(_cell_tooltip_panel):
+			_cell_tooltip_panel.visible = false
+		return
+	var text: String = _format_cell_preference_tooltip(cell_id, cfg)
+	if text == "":
+		if is_instance_valid(_cell_tooltip_panel):
+			_cell_tooltip_panel.visible = false
+		return
+	_ensure_cell_tooltip()
+	if not is_instance_valid(_cell_tooltip_panel):
+		return
+	_cell_tooltip_label.text = text
+	_cell_tooltip_panel.reset_size()
+	_cell_tooltip_panel.visible = true
+	_position_cell_tooltip()
+
+func _position_cell_tooltip() -> void:
+	if not is_instance_valid(_cell_tooltip_panel):
+		return
+	var mouse_pos: Vector2 = get_viewport().get_mouse_position()
+	var vp_size: Vector2 = get_viewport().get_visible_rect().size
+	var tip_size: Vector2 = _cell_tooltip_panel.size
+	var pos: Vector2 = mouse_pos + Vector2(16.0, 16.0)
+	if pos.x + tip_size.x > vp_size.x - 8.0:
+		pos.x = mouse_pos.x - tip_size.x - 12.0
+	if pos.y + tip_size.y > vp_size.y - 8.0:
+		pos.y = mouse_pos.y - tip_size.y - 12.0
+	_cell_tooltip_panel.position = Vector2(max(8.0, pos.x), max(8.0, pos.y))
+
+
+const CELL_TIP_INTERNAL_KEYS: Array[String] = [
+	"Owner", "Turn Casted", "Color", "Unique ID", "Additional",
+	"Blocked", "Stats Up By", "Ignore Magical Defence",
+	"Np Up Every N Turn", "Np Up Amount", "Buffs", "Duration"
+]
+
+func _format_cell_preference_tooltip(cell_id: int, cfg: Dictionary) -> String:
+	var lines: Array[String] = []
+
+	var owner_uid: String = str(cfg.get("Owner", ""))
+	var owner_name: String = ""
+	if owner_uid != "" and is_instance_valid(players_handler):
+		var owner_ci: CharInfo = players_handler.get_char_info_from_uniq_id(owner_uid)
+		if owner_ci != null and owner_ci.is_valid():
+			owner_name = owner_ci.get_node().name
+
+	if cfg.get("Blocked", false):
+		lines.append(Loc.resolve(Loc.t("CELL_TIP_BLOCKED_TITLE", {"id": cell_id})))
+		lines.append(Loc.resolve("CELL_TIP_BLOCKED_DESC"))
+	elif owner_name != "":
+		lines.append(Loc.resolve(Loc.t("CELL_TIP_TERRITORY_TITLE", {"owner": owner_name, "id": cell_id})))
+	else:
+		lines.append(Loc.resolve(Loc.t("CELL_TIP_DEFAULT_TITLE", {"id": cell_id})))
+
+	if cfg.has("Stats Up By") and int(cfg["Stats Up By"]) != 0:
+		var stat_delta: int = int(cfg["Stats Up By"])
+		lines.append(Loc.resolve(Loc.t("CELL_TIP_STATS_UP", {"power": "%+d" % stat_delta})))
+
+	if cfg.get("Ignore Magical Defence", false):
+		lines.append(Loc.resolve("CELL_TIP_IGNORE_MAG_DEF"))
+
+	if cfg.has("Np Up Every N Turn"):
+		var every_n: int = max(1, int(cfg["Np Up Every N Turn"]))
+		var np_amount: int = int(cfg.get("Np Up Amount", 1))
+		var np_key: String = "CELL_TIP_NP_EVERY_TURN" if every_n == 1 else "CELL_TIP_NP_EVERY_N_TURNS"
+		lines.append(Loc.resolve(Loc.t(np_key, {"amount": "%+d" % np_amount, "turns": every_n})))
+
+	var cell_buffs = cfg.get("Buffs", [])
+	if typeof(cell_buffs) == TYPE_ARRAY:
+		for b in cell_buffs:
+			if typeof(b) != TYPE_DICTIONARY:
+				continue
+			var b_name: String = Loc.resolve(b.get("Display Name", b.get("Name", "Buff")))
+			var power_part: String = Loc.resolve(Loc.t("CELL_TIP_BUFF_POWER", {"power": str(b["Power"])})) if b.has("Power") else ""
+			var target_part: String = ""
+			if b.has("Apply To"):
+				var apply_key: String = "CELL_APPLY_" + str(b["Apply To"]).strip_edges().to_upper()
+				var apply_label: String = Loc.resolve(apply_key)
+				if apply_label == apply_key:
+					apply_label = Loc.resolve(str(b["Apply To"]))
+				target_part = Loc.resolve(Loc.t("CELL_TIP_BUFF_TARGET", {"target": apply_label}))
+			lines.append(Loc.resolve(Loc.t("CELL_TIP_BUFF_LINE", {
+				"name": b_name,
+				"power": power_part,
+				"target": target_part
+			})))
+
+	# Любые будущие кастомные ключи в конфиге клетки — тоже подхватываются через translations/*.json
+	for key in cfg.keys():
+		var k_str: String = str(key)
+		if k_str in CELL_TIP_INTERNAL_KEYS or cfg[key] == null:
+			continue
+		lines.append(Loc.resolve(Loc.t("CELL_TIP_CUSTOM_KV", {
+			"key": Loc.resolve(k_str),
+			"value": str(cfg[key])
+		})))
+
+	if cfg.has("Duration"):
+		var turn_casted: int = int(cfg.get("Turn Casted", Globals.current_round))
+		var left: int = max(0, int(cfg["Duration"]) - (Globals.current_round - turn_casted))
+		lines.append(Loc.resolve(Loc.t("CELL_TIP_TURNS_LEFT", {"turns": left})))
+
+	return "\n".join(lines)

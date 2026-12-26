@@ -344,4 +344,22 @@
 	"TEAMS_HOLD_PROFILE_HINT": "Hold a player icon to open their profile.",
 	
 	"SETTINGS_UI_SCALE_LABEL": "UI Scale:",
+	
+	"CELL_TIP_BLOCKED_TITLE": "Blocked Cell #{id}",
+	"CELL_TIP_BLOCKED_DESC": "• Movement and attacks blocked",
+	"CELL_TIP_TERRITORY_TITLE": "Territory: {owner} (#{id})",
+	"CELL_TIP_DEFAULT_TITLE": "Cell #{id}",
+	"CELL_TIP_STATS_UP": "• {power} rank to all stats (owner)",
+	"CELL_TIP_IGNORE_MAG_DEF": "• Magic attacks ignore Magic Resistance",
+	"CELL_TIP_NP_EVERY_TURN": "• {amount} NP every turn (owner)",
+	"CELL_TIP_NP_EVERY_N_TURNS": "• {amount} NP every {turns} turns (owner)",
+	"CELL_TIP_BUFF_LINE": "• {name}{power}{target}",
+	"CELL_TIP_BUFF_POWER": " ({power})",
+	"CELL_TIP_BUFF_TARGET": " [{target}]",
+	"CELL_TIP_CUSTOM_KV": "• {key}: {value}",
+	"CELL_TIP_TURNS_LEFT": "Turns left: {turns}",
+	"CELL_APPLY_OWNER": "Owner",
+	"CELL_APPLY_ALLIES": "Allies",
+	"CELL_APPLY_ENEMIES": "Enemies",
+	"CELL_APPLY_EVERYONE": "Everyone"
 }

@@ -687,7 +687,8 @@ func on_unit_turn_end(char_info: CharInfo) -> void:
 			var every_n: int = max(1, int(cfg["Np Up Every N Turn"]))
 			var turn_casted: int = int(cfg.get("Turn Casted", 1))
 			if (turns_handler.round_number - turn_casted) % every_n == 0:
-				charge_np_for_char_info(char_info, 1, "field")
+				var np_amount: int = int(cfg.get("Np Up Amount", 1))
+				charge_np_for_char_info(char_info, np_amount, "field")
 				
 	# 3. Уменьшаем дробные длительности (0.5 -> 0, 1.5 -> 0.5)
 	reduce_buffs_durations(char_info, "End Turn")

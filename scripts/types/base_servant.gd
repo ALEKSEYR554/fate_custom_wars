@@ -547,7 +547,22 @@ func _spawn_single_floating_feedback(text: String, text_color: Color, flash_colo
 		flash_tween.tween_interval(0.2)
 		flash_tween.tween_property(servant_sprite_3d, "modulate", Color.WHITE, 0.65).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 		
-	# 2. Всплывающий 3D-текст
+	# 2. Всплывающий 3D-текст строго вверх относительно камеры (работает и в 2D, и под любым углом 2.5D)
+	var up_dir: Vector3 = Vector3.UP
+	var fwd_dir: Vector3 = Vector3(0.0, 0.0, 1.0)
+	var cam: Camera3D = get_viewport().get_camera_3d()
+	if is_instance_valid(cam):
+		up_dir = cam.global_basis.y.normalized()
+		fwd_dir = cam.global_basis.z.normalized()
+		
+	var base_pos: Vector3 = servant_sprite_3d.position if is_instance_valid(servant_sprite_3d) else Vector3.ZERO
+	var visual_h: float = 2.4
+	if is_instance_valid(servant_sprite_3d) and servant_sprite_3d.texture != null:
+		visual_h = servant_sprite_3d.texture.get_size().y * servant_sprite_3d.pixel_size * _sprite_base_scale
+		
+	var start_pos: Vector3 = base_pos + up_dir * (visual_h + 0.15) + fwd_dir * 0.25
+	var end_pos: Vector3 = start_pos + up_dir * 1.8
+		
 	var lbl := Label3D.new()
 	lbl.text = text
 	lbl.modulate = text_color
@@ -555,12 +570,12 @@ func _spawn_single_floating_feedback(text: String, text_color: Color, flash_colo
 	lbl.no_depth_test = true
 	lbl.font_size = 64
 	lbl.outline_size = 14
-	lbl.position = Vector3(0.0, 2.2, 0.5)
+	lbl.position = start_pos
 	add_child(lbl)
 	
 	var move_tween = create_tween()
 	move_tween.set_parallel(true)
-	move_tween.tween_property(lbl, "position:y", 4.8, 1.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	move_tween.tween_property(lbl, "position", end_pos, 1.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	move_tween.tween_property(lbl, "modulate:a", 0.0, 1.0).set_delay(0.6)
 	move_tween.chain().tween_callback(lbl.queue_free)
 

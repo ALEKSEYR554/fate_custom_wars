@@ -273,7 +273,7 @@ func _update_quick_skills(char_info: CharInfo, node: Node) -> void:
 		var needs_ap: bool = sk.get("Consume Action", true)
 		var ap_ok: bool = (not needs_ap) or (Globals.self_action_points >= 1)
 		btn.disabled = (not Globals.is_my_turn) or Globals.is_game_over or is_immob or (not node.skills_enabled) or on_cd or (not ap_ok)
-		btn.tooltip_text = _gui.get_item_description(sk) if is_instance_valid(_gui) else ""
+		btn.tooltip_text = _wrap_tooltip(_gui.get_item_description(sk), 48) if is_instance_valid(_gui) else ""
 
 func _update_buff_icons(node: Node) -> void:
 	for child in buffs_hbox.get_children():
@@ -297,7 +297,7 @@ func _update_buff_icons(node: Node) -> void:
 			tip += " %s" % Loc.resolve(Loc.t("INSPECTOR_BUFF_LVL", {"power": str(b["Power"])}))
 		if b.has("Duration"):
 			tip += " %s" % Loc.resolve(Loc.t("INSPECTOR_BUFF_TURNS", {"turns": str(b["Duration"])}))
-		slot.tooltip_text = tip
+		slot.tooltip_text = _wrap_tooltip(tip, 40)
 
 		var icon_tex: Texture2D = _get_buff_icon_texture(b_name)
 		if icon_tex != null:
@@ -432,3 +432,23 @@ func _on_remote_image_received(rel_path: String, png_bytes: PackedByteArray) -> 
 		_local_tex_cache[rel_path] = ImageTexture.create_from_image(img)
 		if _current_char_info != null and _current_char_info.is_valid():
 			update_for_char_info(_current_char_info, _players_handler.stats_handler)
+
+func _wrap_tooltip(text: String, max_line_len: int = 48) -> String:
+	var clean: String = text.strip_edges()
+	if clean == "":
+		return ""
+	var out_lines: Array[String] = []
+	for paragraph in clean.split("\n"):
+		var words: PackedStringArray = paragraph.split(" ", false)
+		var cur_line: String = ""
+		for w in words:
+			if cur_line == "":
+				cur_line = w
+			elif cur_line.length() + 1 + w.length() <= max_line_len:
+				cur_line += " " + w
+			else:
+				out_lines.append(cur_line)
+				cur_line = w
+		if cur_line != "":
+			out_lines.append(cur_line)
+	return "\n".join(out_lines)
