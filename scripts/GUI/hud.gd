@@ -83,6 +83,8 @@ func setup(_gui: CanvasLayer, _players_handler: Node3D) -> void:
 	add_child(teams_window)
 	teams_window.setup(self, gui, players_handler)
 	
+	update_previous_roll({})
+	
 	servant_profile = SERVANT_PROFILE_SCENE.instantiate()
 	add_child(servant_profile)
 	servant_profile.setup(self, gui, players_handler)
@@ -98,16 +100,7 @@ func _init_extra_hud_widgets() -> void:
 	var middle_hbox: HBoxContainer = gui.get_node_or_null("middle_up_HBoxContainer")
 	_turn_badge_panel = PanelContainer.new()
 	_turn_badge_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var badge_style := StyleBoxFlat.new()
-	badge_style.bg_color = Color(0.11, 0.12, 0.15, 0.92)
-	badge_style.border_color = Color(0.32, 0.36, 0.42, 1.0)
-	badge_style.set_border_width_all(1)
-	badge_style.set_corner_radius_all(4)
-	badge_style.content_margin_left = 10
-	badge_style.content_margin_right = 10
-	badge_style.content_margin_top = 4
-	badge_style.content_margin_bottom = 4
-	_turn_badge_panel.add_theme_stylebox_override("panel", badge_style)
+	_turn_badge_panel.theme_type_variation = &"PanelBadge"
 	_turn_badge_label = Label.new()
 	_turn_badge_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_turn_badge_label.add_theme_font_size_override("font_size", 14)
@@ -128,13 +121,7 @@ func _init_extra_hud_widgets() -> void:
 	_combat_alert_panel.offset_top = 96
 	_combat_alert_panel.offset_bottom = 136
 	_combat_alert_panel.custom_minimum_size = Vector2(440, 0)
-	var ca_style := StyleBoxFlat.new()
-	ca_style.bg_color = Color(0.09, 0.11, 0.15, 0.94)
-	ca_style.border_color = Color(0.35, 0.72, 0.85, 0.95)
-	ca_style.set_border_width_all(1)
-	ca_style.set_corner_radius_all(4)
-	ca_style.set_content_margin_all(6)
-	_combat_alert_panel.add_theme_stylebox_override("panel", ca_style)
+	_combat_alert_panel.theme_type_variation = &"PanelAlert"
 	_combat_alert_label = Label.new()
 	_combat_alert_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_combat_alert_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -264,13 +251,7 @@ func show_shared_dice_roll(roller_dic: Dictionary, action_label: String, dice_re
 
 	var card := PanelContainer.new()
 	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var st := StyleBoxFlat.new()
-	st.bg_color = Color(0.08, 0.09, 0.13, 0.88)
-	st.border_color = Color(0.45, 0.72, 1.0, 0.9)
-	st.set_border_width_all(2)
-	st.set_corner_radius_all(10)
-	st.set_content_margin_all(8)
-	card.add_theme_stylebox_override("panel", st)
+	card.theme_type_variation = &"PanelCardSelected" if (action_label == "Attack" and main_val == crit_val) else &"PanelDialog"
 	_dice_tray_vbox.add_child(card)
 
 	var vbox := VBoxContainer.new()
@@ -379,15 +360,14 @@ func refresh_all() -> void:
 	active_turn_label.text = Loc.resolve(Loc.t("HUD_ACTIVE_TURN", {"name": active_turn_char_name, "ap": active_turn_ap}))
 	
 	if is_instance_valid(_turn_badge_panel):
-		var st: StyleBoxFlat = _turn_badge_panel.get_theme_stylebox("panel")
 		if Globals.is_my_turn and not Globals.is_game_over:
+			_turn_badge_panel.theme_type_variation = &"PanelBadgeActive"
 			_turn_badge_label.text = Loc.resolve("HUD_YOUR_TURN")
-			_turn_badge_label.modulate = Color(0.55, 0.95, 0.65)
-			st.border_color = Color(0.35, 0.78, 0.45, 1.0)
+			_turn_badge_label.modulate = Color.WHITE
 		else:
+			_turn_badge_panel.theme_type_variation = &"PanelBadge"
 			_turn_badge_label.text = Loc.resolve(Loc.t("HUD_WAIT_TURN", {"name": active_turn_char_name}))
-			_turn_badge_label.modulate = Color(0.78, 0.8, 0.85)
-			st.border_color = Color(0.32, 0.36, 0.42, 1.0)
+			_turn_badge_label.modulate = Color(0.72, 0.72, 0.76)
 	if is_instance_valid(_mode_25d_btn):
 		_mode_25d_btn.set_pressed_no_signal(Globals.is_25d_mode)
 		_mode_25d_btn.text = "2.5D: ON" if Globals.is_25d_mode else "2.5D: OFF"
@@ -421,7 +401,7 @@ func _refresh_players_buttons() -> void:
 		btn.add_theme_font_size_override("font_size", 13)
 		btn.text = "%s%s%s (%d/%d HP, %d NP%s)" % [turn_prefix, _format_char_display_name(char_info), dead_tag, int(node.hp), max_hp, int(node.phantasm_charge), cs_part]
 		if is_active_turn:
-			btn.modulate = Color(0.65, 1.0, 0.72) if char_info.pu_id == Globals.self_pu_id else Color(1.0, 0.9, 0.55)
+			btn.theme_type_variation = &"ButtonTurnActive" if char_info.pu_id == Globals.self_pu_id else &"ButtonDanger"
 		btn.pressed.connect(_on_player_button_pressed.bind(char_info.to_dictionary()))
 		players_buttons_v_box_container.add_child(btn)
 

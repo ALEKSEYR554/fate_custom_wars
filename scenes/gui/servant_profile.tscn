@@ -165,7 +165,6 @@ grow_vertical = 2
 script = ExtResource("1_prof")
 
 [node name="Backdrop" type="ColorRect" parent="." unique_id=2084073796]
-visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -848,6 +847,7 @@ current_tab = 1
 tab_0/title = "PROFILE_TAB_SKILLS"
 tab_1/title = "PROFILE_TAB_BUFFS"
 tab_2/title = "PROFILE_TAB_NP"
+theme_type_variation = &"TabContainerBoxed"
 
 [node name="SkillsTab" type="ScrollContainer" parent="WindowPanel/WindowVBox/ContentHBox/RightColumnVBox/ProfileTabContainer" unique_id=469469082]
 visible = false

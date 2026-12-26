@@ -46,8 +46,10 @@ unique_name_in_owner = true
 script = ExtResource("1_h2yge")
 
 [node name="left_up_VBoxContainer" type="VBoxContainer" parent="main_game_holder_node3d/GUI" unique_id=2011074969]
-offset_right = 40.0
-offset_bottom = 40.0
+offset_right = 170.0
+offset_bottom = 190.0
+offset_left = 10.0
+offset_top = 10.0
 
 [node name="regenerate_field_button" type="Button" parent="main_game_holder_node3d/GUI/left_up_VBoxContainer" unique_id=2059166577 groups=["host_ui"]]
 unique_name_in_owner = true
@@ -69,8 +71,10 @@ anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -76.0
-offset_top = -31.0
+offset_left = -150.0
+offset_top = -170.0
+offset_right = -10.0
+offset_bottom = -10.0
 grow_horizontal = 0
 grow_vertical = 0
 
@@ -91,9 +95,10 @@ text = "end turn"
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
+offset_top = 10.0
 offset_left = -58.5
 offset_right = 58.5
-offset_bottom = 40.0
+offset_bottom = 44.0
 grow_horizontal = 2
 
 [node name="make_action_Button" type="Button" parent="main_game_holder_node3d/GUI/middle_up_HBoxContainer" unique_id=1189926800]
@@ -120,15 +125,16 @@ layout_mode = 2
 [node name="confirm_choosen_servant_Button" type="Button" parent="main_game_holder_node3d/GUI/char_choosing_VBoxContainer" unique_id=413491916]
 layout_mode = 2
 text = "Confirm"
+theme_type_variation = &"ButtonPrimary"
 
 [node name="info_PanelContainer" type="PanelContainer" parent="main_game_holder_node3d/GUI" unique_id=1171360340]
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
 offset_left = -230.0
-offset_top = 48.0
+offset_top = 52.0
 offset_right = 230.0
-offset_bottom = 78.0
+offset_bottom = 84.0
 grow_horizontal = 2
 
 [node name="InfoLabel" type="Label" parent="main_game_holder_node3d/GUI/info_PanelContainer" unique_id=921772882]
@@ -154,25 +160,26 @@ grow_vertical = 2
 [node name="move_action_Button" type="Button" parent="main_game_holder_node3d/GUI/actions_choose_VBoxContainer" unique_id=829390407]
 unique_name_in_owner = true
 layout_mode = 2
-theme = ExtResource("5_kek77")
+theme_type_variation = &"ButtonAction"
 text = "Move"
 
 [node name="attack_action_Button" type="Button" parent="main_game_holder_node3d/GUI/actions_choose_VBoxContainer" unique_id=1467887939]
 unique_name_in_owner = true
 layout_mode = 2
-theme = ExtResource("5_kek77")
+theme_type_variation = &"ButtonAction"
 text = "Attack"
 
 [node name="skill_action_Button" type="Button" parent="main_game_holder_node3d/GUI/actions_choose_VBoxContainer" unique_id=1974498185]
 unique_name_in_owner = true
 layout_mode = 2
-theme = ExtResource("5_kek77")
+theme_type_variation = &"ButtonAction"
 text = "Skill"
 
 [node name="cancel_action_Button" type="Button" parent="main_game_holder_node3d/GUI/actions_choose_VBoxContainer" unique_id=879021611]
 unique_name_in_owner = true
 layout_mode = 2
-theme = ExtResource("5_kek77")
+theme_type_variation = &"ButtonDanger"
+theme_override_font_sizes/font_size = 18
 text = "Cancel"
 
 [node name="skills_VBoxContainer" type="VBoxContainer" parent="main_game_holder_node3d/GUI" unique_id=1894467345]
@@ -248,6 +255,7 @@ horizontal_alignment = 1
 [node name="use_skill_Button" type="Button" parent="main_game_holder_node3d/GUI/skills_VBoxContainer/use_skill_VBoxContainer" unique_id=962304447]
 layout_mode = 2
 text = "USE SKILL"
+theme_type_variation = &"ButtonPrimary"
 
 [node name="choose_effect_VBoxContainer" type="VBoxContainer" parent="main_game_holder_node3d/GUI" unique_id=628723442]
 visible = false
@@ -288,6 +296,7 @@ layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 0
 text = "USE"
+theme_type_variation = &"ButtonPrimary"
 
 [node name="choose_sprite_main_VBoxContainer" parent="main_game_holder_node3d/GUI" unique_id=529639285 instance=ExtResource("6_dg77c")]
 visible = false
@@ -315,7 +324,7 @@ offset_right = 162.0
 offset_bottom = 70.5
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_ycdy4")
+theme_type_variation = &"PanelDialog"
 
 [node name="type_of_damage_choose_VBoxContainer" type="VBoxContainer" parent="main_game_holder_node3d/GUI/type_of_damage_choosePanelContainer" unique_id=1842488413]
 layout_mode = 2
@@ -326,18 +335,18 @@ layout_mode = 2
 
 [node name="physical_damage_Button" type="Button" parent="main_game_holder_node3d/GUI/type_of_damage_choosePanelContainer/type_of_damage_choose_VBoxContainer/HBoxContainer" unique_id=1953367247]
 layout_mode = 2
-theme_override_font_sizes/font_size = 40
+theme_type_variation = &"ButtonAction"
 text = "Physical"
 
 [node name="magical_damage_Button" type="Button" parent="main_game_holder_node3d/GUI/type_of_damage_choosePanelContainer/type_of_damage_choose_VBoxContainer/HBoxContainer" unique_id=1014865540]
 layout_mode = 2
-theme_override_font_sizes/font_size = 40
+theme_type_variation = &"ButtonAction"
 text = "Magical"
 
 [node name="cancel_damage_type_Button" type="Button" parent="main_game_holder_node3d/GUI/type_of_damage_choosePanelContainer/type_of_damage_choose_VBoxContainer" unique_id=1634663685]
 layout_mode = 2
 size_flags_horizontal = 4
-theme_override_font_sizes/font_size = 40
+theme_type_variation = &"ButtonDanger"
 text = "Cancel"
 
 [node name="are_you_sure_PanelContainer" type="PanelContainer" parent="main_game_holder_node3d/GUI" unique_id=786498976]
@@ -354,7 +363,7 @@ offset_right = 97.0
 offset_bottom = 20.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_styles/panel = ExtResource("7_yaehf")
+theme_type_variation = &"PanelDialog"
 
 [node name="are_you_sure_VBoxContainer" type="VBoxContainer" parent="main_game_holder_node3d/GUI/are_you_sure_PanelContainer" unique_id=1645228317]
 layout_mode = 2
@@ -375,12 +384,14 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Yes"
+theme_type_variation = &"ButtonPrimary"
 
 [node name="are_you_sure_disagree_button" type="Button" parent="main_game_holder_node3d/GUI/are_you_sure_PanelContainer/are_you_sure_VBoxContainer/are_you_sure_buttons_HBoxContainer" unique_id=1748336811]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 text = "No"
+theme_type_variation = &"ButtonDanger"
 
 [node name="dices_main_PanelContainer" parent="main_game_holder_node3d/GUI" unique_id=1237972621 instance=ExtResource("8_074og")]
 visible = false

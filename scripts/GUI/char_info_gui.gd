@@ -23,16 +23,27 @@ var _gui: CanvasLayer = null
 var _players_handler: Node3D = null
 var _current_char_info: CharInfo = null
 
-var _style_ap_active: StyleBoxFlat
-var _style_ap_empty: StyleBoxFlat
-var _style_np_empty: StyleBoxFlat
-var _style_np_yellow: StyleBoxFlat
-var _style_np_orange: StyleBoxFlat
-var _style_np_blue: StyleBoxFlat
-var _style_cs_active: StyleBoxFlat
-var _style_cs_empty: StyleBoxFlat
-var _style_buff_slot: StyleBoxFlat
-var _style_buff_badge: StyleBoxFlat
+const STYLE_AP_ACTIVE: StyleBoxFlat = preload("res://styles/meters/ap_dot_active.tres")
+const STYLE_AP_EMPTY: StyleBoxFlat = preload("res://styles/meters/ap_dot_empty.tres")
+const STYLE_NP_EMPTY: StyleBoxFlat = preload("res://styles/meters/np_cell_empty.tres")
+const STYLE_NP_YELLOW: StyleBoxFlat = preload("res://styles/meters/np_cell_tier1.tres")
+const STYLE_NP_ORANGE: StyleBoxFlat = preload("res://styles/meters/np_cell_tier2.tres")
+const STYLE_NP_BLUE: StyleBoxFlat = preload("res://styles/meters/np_cell_tier3.tres")
+const STYLE_CS_ACTIVE: StyleBoxFlat = preload("res://styles/meters/cs_bar_active.tres")
+const STYLE_CS_EMPTY: StyleBoxFlat = preload("res://styles/meters/cs_bar_empty.tres")
+const STYLE_BUFF_SLOT: StyleBoxFlat = preload("res://styles/meters/buff_slot.tres")
+const STYLE_BUFF_BADGE: StyleBoxFlat = preload("res://styles/panels/panel_badge_cd.tres")
+
+var _style_ap_active: StyleBoxFlat = STYLE_AP_ACTIVE
+var _style_ap_empty: StyleBoxFlat = STYLE_AP_EMPTY
+var _style_np_empty: StyleBoxFlat = STYLE_NP_EMPTY
+var _style_np_yellow: StyleBoxFlat = STYLE_NP_YELLOW
+var _style_np_orange: StyleBoxFlat = STYLE_NP_ORANGE
+var _style_np_blue: StyleBoxFlat = STYLE_NP_BLUE
+var _style_cs_active: StyleBoxFlat = STYLE_CS_ACTIVE
+var _style_cs_empty: StyleBoxFlat = STYLE_CS_EMPTY
+var _style_buff_slot: StyleBoxFlat = STYLE_BUFF_SLOT
+var _style_buff_badge: StyleBoxFlat = STYLE_BUFF_BADGE
 
 var _buff_name_to_icon_file: Dictionary = {}
 var _buff_icon_cache: Dictionary = {}
@@ -109,7 +120,7 @@ const BUFF_ALIAS_TO_MAP_KEY: Dictionary = {
 }
 
 func _ready() -> void:
-	_init_styles()
+	#_init_styles()
 	_load_bufficon_map()
 	
 	cs_texture_button.pressed.connect(func():
@@ -276,7 +287,7 @@ func _update_buff_icons(node: Node) -> void:
 			continue
 		var b_name: String = str(b.get("Name", "Buff"))
 		var slot := Panel.new()
-		slot.custom_minimum_size = Vector2(26, 26)
+		slot.custom_minimum_size = Vector2(28, 28)
 		slot.add_theme_stylebox_override("panel", _style_buff_slot)
 
 		var tip: String = Loc.resolve(str(b.get("Display Name", b_name)))
@@ -306,9 +317,11 @@ func _update_buff_icons(node: Node) -> void:
 			var fb := Label.new()
 			fb.layout_mode = 1
 			fb.set_anchors_preset(Control.PRESET_FULL_RECT)
-			fb.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			fb.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-			fb.add_theme_font_size_override("font_size", 11)
+			fb.offset_left = 2
+			fb.offset_top = 1
+			fb.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+			fb.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+			fb.add_theme_font_size_override("font_size", 10)
 			fb.text = b_name.left(2).to_upper()
 			slot.add_child(fb)
 
@@ -338,7 +351,7 @@ func _update_buff_icons(node: Node) -> void:
 			bl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			bl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 			bl.add_theme_font_size_override("font_size", 9)
-			bl.add_theme_color_override("font_color", Color(0.05, 0.05, 0.08, 1.0))
+			bl.add_theme_color_override("font_color", Color(0.95, 0.95, 0.95, 1.0))
 			bl.text = badge_val
 			badge.add_child(bl)
 			slot.add_child(badge)

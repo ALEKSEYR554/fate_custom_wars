@@ -1,0 +1,200 @@
+[gd_resource type="Theme" format=3 uid="uid://du65tnxdq3d6g"]
+
+[ext_resource type="StyleBox" uid="uid://ci11paj7qadq2" path="res://styles/buttons/btn_danger_hover.tres" id="btn_danger_hover"]
+[ext_resource type="StyleBox" uid="uid://cqin5geduswc2" path="res://styles/buttons/btn_danger_normal.tres" id="btn_danger_normal"]
+[ext_resource type="StyleBox" uid="uid://dc3a3b861yqko" path="res://styles/buttons/btn_danger_pressed.tres" id="btn_danger_pressed"]
+[ext_resource type="StyleBox" uid="uid://beee2dp7ed1y0" path="res://styles/buttons/btn_disabled.tres" id="btn_disabled"]
+[ext_resource type="StyleBox" uid="uid://b8ihtc6lpllep" path="res://styles/buttons/btn_focus.tres" id="btn_focus"]
+[ext_resource type="StyleBox" uid="uid://37brraagiocf" path="res://styles/buttons/btn_hover.tres" id="btn_hover"]
+[ext_resource type="StyleBox" uid="uid://cuiyn1v6k4nqp" path="res://styles/buttons/btn_normal.tres" id="btn_normal"]
+[ext_resource type="StyleBox" uid="uid://oqa3d05eg2gv" path="res://styles/buttons/btn_pressed.tres" id="btn_pressed"]
+[ext_resource type="StyleBox" uid="uid://bri7peitn5sp5" path="res://styles/buttons/btn_primary_hover.tres" id="btn_primary_hover"]
+[ext_resource type="StyleBox" uid="uid://dn0g6pr5veiwo" path="res://styles/buttons/btn_primary_normal.tres" id="btn_primary_normal"]
+[ext_resource type="StyleBox" uid="uid://dpwrcmbgehqlk" path="res://styles/buttons/btn_primary_pressed.tres" id="btn_primary_pressed"]
+[ext_resource type="StyleBox" uid="uid://ce7a16nugbbur" path="res://styles/buttons/btn_toggle_selected.tres" id="btn_toggle_selected"]
+[ext_resource type="StyleBox" uid="uid://bqf8wx1ropkpd" path="res://styles/buttons/btn_turn_active_hover.tres" id="btn_turn_active_hover"]
+[ext_resource type="StyleBox" uid="uid://buc74xmhs1fmh" path="res://styles/buttons/btn_turn_active_normal.tres" id="btn_turn_active_normal"]
+[ext_resource type="StyleBox" path="res://styles/controls/check_hover.tres" id="check_hover"]
+[ext_resource type="StyleBox" path="res://styles/controls/check_normal.tres" id="check_normal"]
+[ext_resource type="StyleBox" uid="uid://yl1ljn2emdjp" path="res://styles/meters/hp_bar_bg.tres" id="hp_bar_bg"]
+[ext_resource type="StyleBox" uid="uid://dtutukaw6ffwp" path="res://styles/meters/hp_bar_fill.tres" id="hp_bar_fill"]
+[ext_resource type="StyleBox" uid="uid://dccoxxuy7m8t6" path="res://styles/controls/input_focus.tres" id="input_focus"]
+[ext_resource type="StyleBox" uid="uid://bw6hvi07iialo" path="res://styles/controls/input_normal.tres" id="input_normal"]
+[ext_resource type="StyleBox" uid="uid://dm77ry4rdp81x" path="res://styles/controls/input_readonly.tres" id="input_readonly"]
+[ext_resource type="StyleBox" uid="uid://d4hxt4bso644t" path="res://styles/panels/panel_alert.tres" id="panel_alert"]
+[ext_resource type="StyleBox" uid="uid://bl7ulxa8uwvt4" path="res://styles/panels/panel_badge.tres" id="panel_badge"]
+[ext_resource type="StyleBox" uid="uid://lnhgy384u0tb" path="res://styles/panels/panel_badge_active.tres" id="panel_badge_active"]
+[ext_resource type="StyleBox" uid="uid://02qtkcjap2wy" path="res://styles/panels/panel_badge_cd.tres" id="panel_badge_cd"]
+[ext_resource type="StyleBox" uid="uid://by3wmu3vtbeuq" path="res://styles/panels/panel_card.tres" id="panel_card"]
+[ext_resource type="StyleBox" uid="uid://c07dnc0qggrvv" path="res://styles/panels/panel_card_selected.tres" id="panel_card_selected"]
+[ext_resource type="StyleBox" uid="uid://bg0pv8e5uxckq" path="res://styles/panels/panel_dialog.tres" id="panel_dialog"]
+[ext_resource type="StyleBox" uid="uid://b64ionfdnmsq1" path="res://styles/panels/panel_dialog_danger.tres" id="panel_dialog_danger"]
+[ext_resource type="StyleBox" uid="uid://cmlrgmcjyiq6v" path="res://styles/panels/panel_hud.tres" id="panel_hud"]
+[ext_resource type="StyleBox" uid="uid://bhvnpaii0oisu" path="res://styles/panels/panel_inset.tres" id="panel_inset"]
+[ext_resource type="StyleBox" uid="uid://b2wgqm1o73rp4" path="res://styles/panels/panel_modal.tres" id="panel_modal"]
+[ext_resource type="StyleBox" uid="uid://fsv0cfglxwn3" path="res://styles/controls/scroll_grabber.tres" id="scroll_grabber"]
+[ext_resource type="StyleBox" uid="uid://bc31qrs0ars5b" path="res://styles/controls/scroll_grabber_hover.tres" id="scroll_grabber_hover"]
+[ext_resource type="StyleBox" path="res://styles/controls/tab_boxed_hovered.tres" id="tab_boxed_hovered"]
+[ext_resource type="StyleBox" path="res://styles/controls/tab_boxed_panel.tres" id="tab_boxed_panel"]
+[ext_resource type="StyleBox" path="res://styles/controls/tab_boxed_selected.tres" id="tab_boxed_selected"]
+[ext_resource type="StyleBox" path="res://styles/controls/tab_boxed_unselected.tres" id="tab_boxed_unselected"]
+[ext_resource type="StyleBox" uid="uid://ck4vg7firm7mm" path="res://styles/controls/tab_hovered.tres" id="tab_hovered"]
+[ext_resource type="StyleBox" uid="uid://c4xwn4fv54cst" path="res://styles/controls/tab_panel.tres" id="tab_panel"]
+[ext_resource type="StyleBox" uid="uid://0t1cdqeonuip" path="res://styles/controls/tab_selected.tres" id="tab_selected"]
+[ext_resource type="StyleBox" uid="uid://bwvukcbpqdi5d" path="res://styles/controls/tab_unselected.tres" id="tab_unselected"]
+[ext_resource type="StyleBox" uid="uid://dfun6oy7die7l" path="res://styles/controls/tooltip_panel.tres" id="tooltip_panel"]
+
+[resource]
+default_font_size = 13
+Button/colors/font_color = Color(0.925, 0.925, 0.937, 1)
+Button/colors/font_disabled_color = Color(0.46, 0.46, 0.5, 1)
+Button/colors/font_focus_color = Color(1, 1, 1, 1)
+Button/colors/font_hover_color = Color(0.039, 0.039, 0.047, 1)
+Button/colors/font_hover_pressed_color = Color(1, 1, 1, 1)
+Button/colors/font_pressed_color = Color(1, 1, 1, 1)
+Button/font_sizes/font_size = 13
+Button/styles/disabled = ExtResource("btn_disabled")
+Button/styles/focus = ExtResource("btn_focus")
+Button/styles/hover = ExtResource("btn_hover")
+Button/styles/hover_pressed = ExtResource("btn_pressed")
+Button/styles/normal = ExtResource("btn_normal")
+Button/styles/pressed = ExtResource("btn_pressed")
+ButtonAction/base_type = &"Button"
+ButtonAction/font_sizes/font_size = 18
+ButtonDanger/base_type = &"Button"
+ButtonDanger/colors/font_color = Color(0.96, 0.86, 0.87, 1)
+ButtonDanger/colors/font_hover_color = Color(1, 1, 1, 1)
+ButtonDanger/styles/hover = ExtResource("btn_danger_hover")
+ButtonDanger/styles/normal = ExtResource("btn_danger_normal")
+ButtonDanger/styles/pressed = ExtResource("btn_danger_pressed")
+ButtonMenu/base_type = &"Button"
+ButtonMenu/font_sizes/font_size = 24
+ButtonPrimary/base_type = &"Button"
+ButtonPrimary/colors/font_color = Color(0.039, 0.039, 0.047, 1)
+ButtonPrimary/colors/font_hover_color = Color(1, 1, 1, 1)
+ButtonPrimary/colors/font_pressed_color = Color(1, 1, 1, 1)
+ButtonPrimary/styles/hover = ExtResource("btn_primary_hover")
+ButtonPrimary/styles/normal = ExtResource("btn_primary_normal")
+ButtonPrimary/styles/pressed = ExtResource("btn_primary_pressed")
+ButtonToggle/base_type = &"Button"
+ButtonToggle/colors/font_hover_pressed_color = Color(1, 1, 1, 1)
+ButtonToggle/colors/font_pressed_color = Color(1, 1, 1, 1)
+ButtonToggle/styles/hover_pressed = ExtResource("btn_toggle_selected")
+ButtonToggle/styles/pressed = ExtResource("btn_toggle_selected")
+ButtonTurnActive/base_type = &"Button"
+ButtonTurnActive/colors/font_color = Color(0.039, 0.039, 0.047, 1)
+ButtonTurnActive/colors/font_hover_color = Color(0.039, 0.039, 0.047, 1)
+ButtonTurnActive/styles/hover = ExtResource("btn_turn_active_hover")
+ButtonTurnActive/styles/normal = ExtResource("btn_turn_active_normal")
+ButtonTurnActive/styles/pressed = ExtResource("btn_turn_active_normal")
+CheckBox/colors/font_color = Color(0.925, 0.925, 0.937, 1)
+CheckBox/colors/font_disabled_color = Color(0.46, 0.46, 0.5, 1)
+CheckBox/colors/font_focus_color = Color(1, 1, 1, 1)
+CheckBox/colors/font_hover_color = Color(1, 1, 1, 1)
+CheckBox/colors/font_hover_pressed_color = Color(1, 1, 1, 1)
+CheckBox/colors/font_pressed_color = Color(0.925, 0.925, 0.937, 1)
+CheckBox/styles/disabled = ExtResource("check_normal")
+CheckBox/styles/focus = ExtResource("btn_focus")
+CheckBox/styles/hover = ExtResource("check_hover")
+CheckBox/styles/hover_pressed = ExtResource("check_hover")
+CheckBox/styles/normal = ExtResource("check_normal")
+CheckBox/styles/pressed = ExtResource("check_normal")
+CheckButton/colors/font_color = Color(0.925, 0.925, 0.937, 1)
+CheckButton/colors/font_disabled_color = Color(0.46, 0.46, 0.5, 1)
+CheckButton/colors/font_focus_color = Color(1, 1, 1, 1)
+CheckButton/colors/font_hover_color = Color(1, 1, 1, 1)
+CheckButton/colors/font_hover_pressed_color = Color(1, 1, 1, 1)
+CheckButton/colors/font_pressed_color = Color(0.925, 0.925, 0.937, 1)
+CheckButton/styles/disabled = ExtResource("check_normal")
+CheckButton/styles/focus = ExtResource("btn_focus")
+CheckButton/styles/hover = ExtResource("check_hover")
+CheckButton/styles/hover_pressed = ExtResource("check_hover")
+CheckButton/styles/normal = ExtResource("check_normal")
+CheckButton/styles/pressed = ExtResource("check_normal")
+HScrollBar/styles/grabber = ExtResource("scroll_grabber")
+HScrollBar/styles/grabber_highlight = ExtResource("scroll_grabber_hover")
+HScrollBar/styles/grabber_pressed = ExtResource("scroll_grabber_hover")
+ItemList/colors/font_color = Color(0.925, 0.925, 0.937, 1)
+ItemList/styles/focus = ExtResource("input_focus")
+ItemList/styles/panel = ExtResource("input_normal")
+Label/colors/font_color = Color(0.925, 0.925, 0.937, 1)
+Label/font_sizes/font_size = 13
+LabelBadge/base_type = &"Label"
+LabelBadge/colors/font_color = Color(1, 1, 1, 1)
+LabelBadge/colors/font_outline_color = Color(0, 0, 0, 1)
+LabelBadge/constants/outline_size = 2
+LabelBadge/font_sizes/font_size = 11
+LabelMuted/base_type = &"Label"
+LabelMuted/colors/font_color = Color(0.549, 0.549, 0.58, 1)
+LabelMuted/font_sizes/font_size = 12
+LabelSection/base_type = &"Label"
+LabelSection/colors/font_color = Color(0.925, 0.925, 0.937, 1)
+LabelSection/font_sizes/font_size = 13
+LabelTitle/base_type = &"Label"
+LabelTitle/colors/font_color = Color(1, 1, 1, 1)
+LabelTitle/font_sizes/font_size = 16
+LineEdit/colors/caret_color = Color(0.788, 0.118, 0.165, 1)
+LineEdit/colors/font_color = Color(0.925, 0.925, 0.937, 1)
+LineEdit/colors/font_placeholder_color = Color(0.45, 0.45, 0.5, 1)
+LineEdit/styles/focus = ExtResource("input_focus")
+LineEdit/styles/normal = ExtResource("input_normal")
+LineEdit/styles/read_only = ExtResource("input_readonly")
+OptionButton/colors/font_color = Color(0.925, 0.925, 0.937, 1)
+OptionButton/colors/font_hover_color = Color(0.039, 0.039, 0.047, 1)
+OptionButton/colors/font_hover_pressed_color = Color(1, 1, 1, 1)
+OptionButton/colors/font_pressed_color = Color(1, 1, 1, 1)
+Panel/styles/panel = ExtResource("panel_inset")
+PanelAlert/base_type = &"PanelContainer"
+PanelAlert/styles/panel = ExtResource("panel_alert")
+PanelBadge/base_type = &"PanelContainer"
+PanelBadge/styles/panel = ExtResource("panel_badge")
+PanelBadgeActive/base_type = &"PanelContainer"
+PanelBadgeActive/styles/panel = ExtResource("panel_badge_active")
+PanelBadgeCD/base_type = &"PanelContainer"
+PanelBadgeCD/styles/panel = ExtResource("panel_badge_cd")
+PanelCard/base_type = &"PanelContainer"
+PanelCard/styles/panel = ExtResource("panel_card")
+PanelCardSelected/base_type = &"PanelContainer"
+PanelCardSelected/styles/panel = ExtResource("panel_card_selected")
+PanelContainer/styles/panel = ExtResource("panel_hud")
+PanelDialog/base_type = &"PanelContainer"
+PanelDialog/styles/panel = ExtResource("panel_dialog")
+PanelDialogDanger/base_type = &"PanelContainer"
+PanelDialogDanger/styles/panel = ExtResource("panel_dialog_danger")
+PanelHUD/base_type = &"PanelContainer"
+PanelHUD/styles/panel = ExtResource("panel_hud")
+PanelInset/base_type = &"PanelContainer"
+PanelInset/styles/panel = ExtResource("panel_inset")
+PanelModal/base_type = &"PanelContainer"
+PanelModal/styles/panel = ExtResource("panel_modal")
+ProgressBar/styles/background = ExtResource("hp_bar_bg")
+ProgressBar/styles/fill = ExtResource("hp_bar_fill")
+RichTextLabel/colors/default_color = Color(0.925, 0.925, 0.937, 1)
+RichTextLabel/font_sizes/normal_font_size = 13
+TabContainer/colors/font_hovered_color = Color(1, 1, 1, 1)
+TabContainer/colors/font_selected_color = Color(0.039, 0.039, 0.047, 1)
+TabContainer/colors/font_unselected_color = Color(0.549, 0.549, 0.58, 1)
+TabContainer/styles/panel = ExtResource("tab_panel")
+TabContainer/styles/tab_hovered = ExtResource("tab_hovered")
+TabContainer/styles/tab_selected = ExtResource("tab_selected")
+TabContainer/styles/tab_unselected = ExtResource("tab_unselected")
+TabContainerBoxed/base_type = &"TabContainer"
+TabContainerBoxed/colors/font_hovered_color = Color(1, 1, 1, 1)
+TabContainerBoxed/colors/font_selected_color = Color(1, 1, 1, 1)
+TabContainerBoxed/colors/font_unselected_color = Color(0.65, 0.68, 0.75, 1)
+TabContainerBoxed/styles/panel = ExtResource("tab_boxed_panel")
+TabContainerBoxed/styles/tab_hovered = ExtResource("tab_boxed_hovered")
+TabContainerBoxed/styles/tab_selected = ExtResource("tab_boxed_selected")
+TabContainerBoxed/styles/tab_unselected = ExtResource("tab_boxed_unselected")
+TextEdit/colors/caret_color = Color(0.788, 0.118, 0.165, 1)
+TextEdit/colors/font_color = Color(0.925, 0.925, 0.937, 1)
+TextEdit/colors/font_readonly_color = Color(0.85, 0.85, 0.87, 1)
+TextEdit/styles/focus = ExtResource("input_focus")
+TextEdit/styles/normal = ExtResource("input_normal")
+TextEdit/styles/read_only = ExtResource("input_readonly")
+TooltipLabel/colors/font_color = Color(0.925, 0.925, 0.937, 1)
+TooltipLabel/font_sizes/font_size = 12
+TooltipPanel/styles/panel = ExtResource("tooltip_panel")
+VScrollBar/styles/grabber = ExtResource("scroll_grabber")
+VScrollBar/styles/grabber_highlight = ExtResource("scroll_grabber_hover")
+VScrollBar/styles/grabber_pressed = ExtResource("scroll_grabber_hover")

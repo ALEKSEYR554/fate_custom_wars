@@ -104,14 +104,14 @@ func _ready() -> void:
 	
 	phantasm_action_button = Button.new()
 	phantasm_action_button.text = "Phantasm"
-	phantasm_action_button.theme = move_action_button.theme
+	phantasm_action_button.theme_type_variation = &"ButtonAction"
 	phantasm_action_button.pressed.connect(_on_phantasm_action_button_pressed)
 	actions_choose_v_box_container.add_child(phantasm_action_button)
 	actions_choose_v_box_container.move_child(phantasm_action_button, 3)
 	
 	unmount_action_button = Button.new()
 	unmount_action_button.text = "Unmount"
-	unmount_action_button.theme = move_action_button.theme
+	unmount_action_button.theme_type_variation = &"ButtonAction"
 	unmount_action_button.visible = false
 	unmount_action_button.pressed.connect(_on_unmount_action_button_pressed)
 	actions_choose_v_box_container.add_child(unmount_action_button)
@@ -121,11 +121,14 @@ func _ready() -> void:
 	choose_effect_cancel_button.text = "Cancel"
 	choose_effect_cancel_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	choose_effect_cancel_button.pressed.connect(cancel_active_cancellable_request)
+	choose_effect_cancel_button.theme_type_variation = &"ButtonDanger"
+	
 	choose_effect_use_button.get_parent().add_child(choose_effect_cancel_button)
+	choose_effect_use_button.theme_type_variation = &"ButtonAction"
 	
 	items_action_button = Button.new()
 	items_action_button.text = "Items"
-	items_action_button.theme = move_action_button.theme
+	items_action_button.theme_type_variation = &"ButtonAction"
 	items_action_button.visible = false
 	items_action_button.pressed.connect(func():
 		hide_all_gui_windows("all")
@@ -168,6 +171,7 @@ func _ready() -> void:
 			
 	var return_menu_btn := Button.new()
 	return_menu_btn.text = "UI_RETURN_MENU"
+	return_menu_btn.theme_type_variation = &"ButtonDanger"
 	return_menu_btn.pressed.connect(_on_return_to_menu_button_pressed)
 	$left_up_VBoxContainer.add_child(return_menu_btn)
 	
@@ -269,6 +273,8 @@ func is_choice_menu_open(menu_id: String) -> bool:
 	return str(current_input_request.payload.get("menu_id", "")) == menu_id
 
 func cancel_active_cancellable_request() -> void:
+	info_panel_container.visible = false
+	info_label.text = ""
 	if current_input_request != null and current_input_request.allow_cancel:
 		field.clear_highlight()
 		field.stop_new_cell_placement()

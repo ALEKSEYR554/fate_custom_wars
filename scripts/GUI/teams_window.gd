@@ -36,17 +36,18 @@ var _hold_elapsed: float = 0.0
 var _hold_triggered: bool = false
 var _press_pos: Vector2 = Vector2.ZERO
 
-var _style_slot_normal: StyleBoxFlat
-var _style_slot_selected: StyleBoxFlat
-var _style_slot_self: StyleBoxFlat
-var _style_btn_normal: StyleBoxFlat
-var _style_btn_selected: StyleBoxFlat
+const STYLE_SLOT_NORMAL: StyleBoxFlat = preload("res://styles/panels/panel_micro_slot.tres")
+const STYLE_SLOT_SELECTED: StyleBoxFlat = preload("res://styles/panels/panel_card_selected.tres")
+const STYLE_SLOT_SELF: StyleBoxFlat = preload("res://styles/panels/panel_badge.tres")
+
+var _style_slot_normal: StyleBoxFlat = STYLE_SLOT_NORMAL
+var _style_slot_selected: StyleBoxFlat = STYLE_SLOT_SELECTED
+var _style_slot_self: StyleBoxFlat = STYLE_SLOT_SELF
 
 func _ready() -> void:
 	visible = false
 	team_card_template.visible = false
 	member_slot_template.visible = false
-	_init_styles()
 
 	close_button.pressed.connect(func():
 		visible = false
@@ -62,28 +63,6 @@ func setup(hud_node: Control, gui_node: CanvasLayer, ph_node: Node3D) -> void:
 	_hud = hud_node
 	_gui = gui_node
 	_players_handler = ph_node
-
-func _make_box(bg: Color, border: Color, border_w: int = 1) -> StyleBoxFlat:
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = bg
-	sb.border_color = border
-	sb.set_border_width_all(border_w)
-	return sb
-
-func _init_styles() -> void:
-	_style_slot_normal = _make_box(Color(0.08, 0.09, 0.12, 1.0), Color(0.28, 0.31, 0.38, 1.0))
-	_style_slot_selected = _make_box(Color(0.14, 0.2, 0.28, 1.0), Color(0.45, 0.85, 1.0, 1.0), 2)
-	_style_slot_self = _make_box(Color(0.09, 0.15, 0.12, 1.0), Color(0.32, 0.65, 0.42, 1.0))
-	_style_btn_normal = _make_box(Color(0.15, 0.17, 0.21, 1.0), Color(0.38, 0.42, 0.5, 1.0))
-	_style_btn_normal.content_margin_left = 8
-	_style_btn_normal.content_margin_right = 8
-	_style_btn_normal.content_margin_top = 5
-	_style_btn_normal.content_margin_bottom = 5
-	_style_btn_selected = _make_box(Color(0.18, 0.3, 0.42, 1.0), Color(0.55, 0.85, 1.0, 1.0))
-	_style_btn_selected.content_margin_left = 8
-	_style_btn_selected.content_margin_right = 8
-	_style_btn_selected.content_margin_top = 5
-	_style_btn_selected.content_margin_bottom = 5
 
 func _process(delta: float) -> void:
 	if _hold_puid == "" or _hold_triggered:
@@ -272,7 +251,7 @@ func _refresh_actions_ui() -> void:
 		btn.text = "%d. %s" % [i + 1, Loc.resolve(cfg["title_key"])]
 		var valid: bool = (not has_target) or _is_action_valid_for_target(cfg["id"], selected_target_pu_id)
 		btn.disabled = has_target and not valid
-		btn.add_theme_stylebox_override("normal", _style_btn_selected if cfg["id"] == selected_action_id else _style_btn_normal)
+		btn.set_pressed_no_signal(cfg["id"] == selected_action_id)
 
 	var can_execute: bool = Globals.is_my_turn and not Globals.is_game_over and has_target and _is_action_valid_for_target(selected_action_id, selected_target_pu_id)
 	execute_action_button.disabled = not can_execute
