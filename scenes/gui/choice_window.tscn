@@ -1,0 +1,77 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/GUI/choice_window.gd" id="1_choice"]
+
+[node name="ChoiceWindow" type="PanelContainer"]
+visible = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -310.0
+offset_top = -155.0
+offset_right = 310.0
+offset_bottom = 155.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"PanelModal"
+script = ExtResource("1_choice")
+
+[node name="MainVBox" type="VBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="HeaderHBox" type="HBoxContainer" parent="MainVBox"]
+layout_mode = 2
+
+[node name="ChoiceHeaderLabel" type="Label" parent="MainVBox/HeaderHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"LabelTitle"
+text = "Choose"
+
+[node name="CloseButton" type="Button" parent="MainVBox/HeaderHBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(28, 24)
+layout_mode = 2
+text = "X"
+
+[node name="ChoiceTabContainer" type="TabContainer" parent="MainVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+tab_alignment = 0
+current_tab = 0
+
+[node name="FooterPanel" type="PanelContainer" parent="MainVBox"]
+layout_mode = 2
+theme_type_variation = &"PanelInset"
+
+[node name="FooterHBox" type="HBoxContainer" parent="MainVBox/FooterPanel"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="CostLabel" type="Label" parent="MainVBox/FooterPanel/FooterHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"LabelMuted"
+text = ""
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="CancelButton" type="Button" parent="MainVBox/FooterPanel/FooterHBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(96, 28)
+layout_mode = 2
+theme_type_variation = &"ButtonDanger"
+text = "Cancel"
+
+[node name="UseButton" type="Button" parent="MainVBox/FooterPanel/FooterHBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 28)
+layout_mode = 2
+theme_type_variation = &"ButtonPrimary"
+text = "USE"

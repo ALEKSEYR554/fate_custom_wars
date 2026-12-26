@@ -38,6 +38,7 @@ func _ready() -> void:
 	_focus_pos = Vector2(position.x, position.y)
 	_ortho_size = clamp(size, min_zoom, max_zoom)
 	_persp_dist = clamp(_ortho_size * 1.15, 8.0, 70.0)
+	apply_camera_settings()
 	set_25d_mode(Globals.is_25d_mode)
 
 func set_25d_mode(enabled: bool) -> void:
@@ -223,3 +224,8 @@ func _get_screen_axes_2d() -> Dictionary:
 		"right": Vector2(cos(yaw_rad), sin(yaw_rad)),
 		"forward": Vector2(-sin(yaw_rad), cos(yaw_rad))
 	}
+
+func apply_camera_settings() -> void:
+	pan_speed = Globals.camera_pan_speed
+	zoom_speed = Globals.camera_zoom_speed
+	invert_pan = Globals.camera_invert_pan

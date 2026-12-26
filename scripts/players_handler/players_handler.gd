@@ -840,3 +840,26 @@ func set_active_turn_visual(active_char: CharInfo) -> void:
 		var is_active: bool = (active_char != null and ci.equals(active_char))
 		var is_mine: bool = (ci.pu_id == Globals.self_pu_id)
 		node.set_active_turn_highlight(is_active, is_mine)
+
+
+@rpc("any_peer", "call_local", "reliable")
+func request_surrender_rpc() -> void:
+	if not multiplayer.is_server() or not Globals.is_game_started or turns_handler.is_game_over:
+		return
+	var sender_id: int = multiplayer.get_remote_sender_id()
+	if not Globals.peer_id_to_pu_id.has(sender_id):
+		return
+	var puid: String = str(Globals.peer_id_to_pu_id[sender_id])
+	if not Globals.pu_id_player_info.has(puid) or check_if_all_pu_id_units_dead(puid):
+		return
+	var nick: String = Globals.pu_id_player_info[puid].nickname
+	gui.rpc("add_battle_log_rpc", "%s surrendered!" % nick)
+	for unit_id in Globals.pu_id_player_info[puid].units.keys().duplicate():
+		var ci := CharInfo.new(puid, int(unit_id))
+		if ci.is_valid() and not ci.get_node().total_dead:
+			damage_calculation.handle_unit_death(ci, null, true)
+	if not turns_handler.is_game_over:
+		if fsm.active_input_request != null and fsm.active_input_request.target_char.pu_id == puid:
+			fsm.host_force_skip()
+		elif fsm.active_pu_id_turn == puid and fsm.active_char_info_turn != null:
+			turns_handler.finish_unit_turn(fsm.active_char_info_turn)

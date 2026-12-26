@@ -117,6 +117,7 @@ func open_for_char_info(char_info: CharInfo, initial_tab: int = -1) -> void:
 		return
 	inspected_char_info = char_info
 	skill_confirm_overlay.visible = false
+	advanced_buffs_check.set_pressed_no_signal(Globals.advanced_buffs_default)
 	if initial_tab >= 0 and initial_tab < profile_tab_container.get_tab_count():
 		profile_tab_container.current_tab = initial_tab
 	refresh_profile()

@@ -71,6 +71,10 @@ var servant_profile: Control
 const TEAMS_WINDOW_SCENE = preload("res://scenes/gui/teams_window.tscn")
 var teams_window: Control
 
+signal log_updated(full_text: String)
+func get_full_log_text() -> String:
+	return battle_log_text_edit.text if is_instance_valid(battle_log_text_edit) else ""
+
 func setup(_gui: CanvasLayer, _players_handler: Node3D) -> void:
 	gui = _gui
 	players_handler = _players_handler
@@ -189,6 +193,7 @@ func _update_battle_log_bounds() -> void:
 # Лог с гарантированным автоскроллом в конец, баннер ВАШ ХОД, камера и КЗ в списке/инспекторе:
 func add_log_message(message: Variant) -> void:
 	battle_log_text_edit.text += Loc.resolve(message) + "\n"
+	log_updated.emit(battle_log_text_edit.text)
 	call_deferred("_scroll_log_to_bottom")
 
 func toggle_log() -> void:
@@ -335,6 +340,10 @@ func set_active_turn_info(char_info: CharInfo, ap: int) -> void:
 		active_turn_char_name = "-"
 		active_turn_pu_id = ""
 	active_turn_ap = ap
+	
+	if char_info != null and char_info.is_valid() and is_instance_valid(gui) and is_instance_valid(gui.camera_3d):
+		if Globals.camera_autofocus_mode == 2 or (Globals.camera_autofocus_mode == 1 and char_info.pu_id == Globals.self_pu_id):
+			gui.camera_3d.lock_on_node(char_info.get_node())
 	refresh_all()
 
 func set_active_turn_ap(pu_id: String, ap: int) -> void:
@@ -353,6 +362,8 @@ func refresh_all() -> void:
 	
 	if is_instance_valid(teams_window) and teams_window.visible:
 		teams_window.refresh_window()
+	
+	state_label.visible = Globals.show_fsm_state
 	
 	round_label.text = Loc.resolve(Loc.t("HUD_TURN_TIME", {"round": Globals.current_round, "time": Globals.current_time_of_day}))
 	day_night_texture_rect.texture = SUN_ICON if Globals.current_time_of_day == "Day" else MOON_ICON

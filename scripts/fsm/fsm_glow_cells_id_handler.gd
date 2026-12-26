@@ -62,6 +62,7 @@ func handle_move_cell_selected(action: GameAction) -> void:
 	var node = source_char.get_node()
 	node.add_game_stat("total_kletki_moved", 1)
 	node.add_game_stat("kletki_moved_this_turn", 1)
+	%players_handler.broadcast_unit_state(source_char)
 	field.move_char_info_from_cell_id1_to_cell_id2(source_char, current_cell_id, cell_id_pressed)
 	
 	# Посадка на маунта, если зашли на его клетку

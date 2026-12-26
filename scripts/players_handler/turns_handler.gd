@@ -100,6 +100,10 @@ func can_char_info_move(char_info: CharInfo) -> bool:
 	if players_handler.buffs_handler.get_immobilizing_buff_reason(char_info) != "":
 		return false
 	var node = char_info.get_node()
+	if node.summon_check and node.additional_moves < 1:
+		var move_limit: int = max(0, int(node.move_points))
+		if int(node.game_stats.get("kletki_moved_this_turn", 0)) >= move_limit:
+			return false
 	return get_action_points(char_info.pu_id) >= 1 or node.additional_moves >= 1
 
 func consume_move_cost(char_info: CharInfo) -> void:
@@ -124,6 +128,10 @@ func can_char_info_attack(char_info: CharInfo) -> bool:
 		return false
 	if not players_handler.buffs_handler.char_info_has_active_buff(char_info, "Attack Lock").is_empty():
 		return false
+	if node.summon_check and node.additional_attack < 1:
+		var atk_limit: int = max(0, int(node.attack_points))
+		if int(node.game_stats.get("attacked_this_turn", 0)) >= atk_limit:
+			return false
 	return get_action_points(char_info.pu_id) >= 1 or node.additional_attack >= 1
 
 func consume_attack_cost(char_info: CharInfo) -> void:
@@ -243,7 +251,8 @@ func activate_unit_turn_for_player(char_info: CharInfo) -> void:
 	var node = char_info.get_node()
 	var starting_ap: int = DEFAULT_ACTION_POINTS
 	if node.summon_check:
-		starting_ap = max(1, node.move_points + node.attack_points)
+		starting_ap = maxi(0, int(node.move_points)) + maxi(0, int(node.attack_points)) + (1 if node.skills_enabled else 0)
+		starting_ap = maxi(1, starting_ap)
 	set_action_points(pu_id, starting_ap)
 	
 	rpc("sync_active_turn_rpc", char_info.to_dictionary(), starting_ap)

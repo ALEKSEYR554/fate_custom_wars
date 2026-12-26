@@ -99,6 +99,10 @@ func check_if_char_info_can_use_skill(char_info: CharInfo, skill_id: int, class_
 		NetworkManager.safe_rpc_to_char(gui, char_info, "show_info_label_with_text_rpc", [Loc.t("MSG_NO_SKILLS_UNIT")])
 		return false
 	
+	if node.summon_check and int(node.game_stats.get("skill_used_this_turn", 0)) >= 1:
+		NetworkManager.safe_rpc_to_char(gui, char_info, "show_info_label_with_text_rpc", [Loc.t("MSG_MAX_SKILLS_TURN")])
+		return false
+	
 	var immob_reason: String = buffs_handler.get_immobilizing_buff_reason(char_info)
 	if immob_reason != "":
 		NetworkManager.safe_rpc_to_char(gui, char_info, "show_info_label_with_text_rpc", [Loc.t("MSG_IMMOBILIZED", {"reason": immob_reason})])
@@ -306,7 +310,10 @@ func _start_weapon_change_choice(char_info: CharInfo, skill_id: int, class_skill
 	fsm.request_input(
 		char_info,
 		InputRequest.Type.CHOICE_LIST,
-		{"choices": choices},
+		{
+			"choices": choices,
+			"menu_id": "weapon_change",
+		},
 		"Skill Weapon Selected",
 		{
 			"skill_id": skill_id,
@@ -896,7 +903,8 @@ func _start_summon(summoner: CharInfo, buff_dict: Dictionary, remaining_override
 		return
 		
 	var amount: int = remaining_override if remaining_override > 0 else max(1, int(buff_dict.get("Amount", 1)))
-	var free_cells: Array[int] = field.get_unoccupied_cells()
+	var summoner_cell: int = field.get_current_cell_id_for_char_info(summoner)
+	var free_cells: Array[int] = field.get_nearest_unoccupied_cells(summoner_cell)
 	if free_cells.is_empty():
 		NetworkManager.safe_rpc_to_char(gui, summoner, "show_info_label_with_text_rpc", [Loc.t("MSG_NO_SUMMON_CELLS")])
 		return
@@ -1316,7 +1324,9 @@ func handle_use_item_requested(action: GameAction) -> void:
 			"cost_text": "COST_ITEM_AP" if needs_ap else "COST_ITEM_FREE",
 			"can_use": can_use
 		})
-	fsm.request_input(caster, InputRequest.Type.CHOICE_LIST, {"choices": choices}, "Item Selected", {}, true)
+	fsm.request_input(caster, InputRequest.Type.CHOICE_LIST, 
+		{"choices": choices, "menu_id": "items"}, "Item Selected", {}, true
+	)
 
 func handle_item_selected(action: GameAction) -> void:
 	var caster: CharInfo = action.source_char

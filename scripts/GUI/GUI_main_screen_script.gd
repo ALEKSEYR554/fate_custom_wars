@@ -35,24 +35,26 @@ const HUD_SCENE = preload("res://scenes/gui/hud.tscn")
 @onready var dices_main_panel_container: PanelContainer = $dices_main_PanelContainer
 @onready var you_were_attacked_question_panel: PanelContainer = %you_were_attacked_question_panel
 
-@onready var choose_effect_v_box_container: VBoxContainer = $choose_effect_VBoxContainer
-@onready var choose_effect_tab_container: TabContainer = $choose_effect_VBoxContainer/choose_effect_TabContainer
-@onready var choose_effect_cost_label: Label = $choose_effect_VBoxContainer/choose_effect_buttons_VBoxContainer/choose_effect_cost_label
-@onready var choose_effect_use_button: Button = $choose_effect_VBoxContainer/choose_effect_buttons_VBoxContainer/choose_effect_use_button
-
 @onready var magical_damage_button: Button = $type_of_damage_choosePanelContainer/type_of_damage_choose_VBoxContainer/HBoxContainer/magical_damage_Button
 @onready var cancel_damage_type_button: Button = $type_of_damage_choosePanelContainer/type_of_damage_choose_VBoxContainer/cancel_damage_type_Button
 
+const PAUSE_MENU_SCENE = preload("res://scenes/gui/pause_menu.tscn")
+var pause_menu: Control
 var items_action_button: Button
 
 var gui_windows_dictionary: Dictionary = {}
 
 var phantasm_action_button: Button
 var unmount_action_button: Button
-var choose_effect_cancel_button: Button
 
 const SKILLS_WINDOW_SCENE = preload("res://scenes/gui/skills_window.tscn")
 var skills_window: PanelContainer
+
+const BATTLE_LOG_WINDOW_SCENE = preload("res://scenes/gui/battle_log_window.tscn")
+var battle_log_window: Control
+
+const CHOICE_WINDOW_SCENE = preload("res://scenes/gui/choice_window.tscn")
+var choice_window: PanelContainer
 
 func _ready() -> void:
 	
@@ -61,6 +63,12 @@ func _ready() -> void:
 	skills_window.setup(self, players_handler)
 	skills_window.use_skill_requested.connect(_on_skills_window_use_requested)
 	skills_window.close_requested.connect(func(): hide_all_gui_windows("all"))
+	
+	choice_window = CHOICE_WINDOW_SCENE.instantiate()
+	add_child(choice_window)
+	choice_window.setup(players_handler)
+	choice_window.choice_confirmed.connect(_on_choice_window_confirmed)
+	choice_window.cancel_requested.connect(cancel_active_cancellable_request)
 	
 	
 	gui_windows_dictionary = {
@@ -71,7 +79,7 @@ func _ready() -> void:
 		"are_you_sure": [are_you_sure_panel_container],
 		"dices": [dices_main_panel_container],
 		"you_were_attacked": [you_were_attacked_question_panel],
-		"choose_effect": [choose_effect_v_box_container]
+		"choose_effect": [choice_window],
 	}
 	
 	# Подключаем сигналы один раз — без утечек и дубликатов
@@ -79,8 +87,6 @@ func _ready() -> void:
 	field.cell_selected.connect(_on_field_cell_selected)
 	choose_sprite_main_v_box_container.char_info_selected_confirmed.connect(_on_char_info_selected_confirmed)
 	you_were_attacked_question_panel.defense_action_chosen.connect(_on_defense_action_chosen)
-	choose_effect_use_button.pressed.connect(_on_choose_effect_use_button_pressed)
-	choose_effect_tab_container.tab_changed.connect(_on_choose_effect_tab_changed)
 	
 	var skip_turn_btn := Button.new()
 	skip_turn_btn.text = "Skip Turn"
@@ -117,15 +123,6 @@ func _ready() -> void:
 	actions_choose_v_box_container.add_child(unmount_action_button)
 	actions_choose_v_box_container.move_child(unmount_action_button, 4)
 	
-	choose_effect_cancel_button = Button.new()
-	choose_effect_cancel_button.text = "Cancel"
-	choose_effect_cancel_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	choose_effect_cancel_button.pressed.connect(cancel_active_cancellable_request)
-	choose_effect_cancel_button.theme_type_variation = &"ButtonDanger"
-	
-	choose_effect_use_button.get_parent().add_child(choose_effect_cancel_button)
-	choose_effect_use_button.theme_type_variation = &"ButtonAction"
-	
 	items_action_button = Button.new()
 	items_action_button.text = "Items"
 	items_action_button.theme_type_variation = &"ButtonAction"
@@ -150,6 +147,8 @@ func _ready() -> void:
 	lang_btn.pressed.connect(func():
 		var next_loc: String = Globals.cycle_language()
 		lang_btn.text = "Lang: " + next_loc.to_upper()
+		if is_instance_valid(choice_window) and choice_window.visible:
+			choice_window.refresh_language()
 		if skills_window.visible:
 			skills_window.refresh_for_char_info(Globals.current_self_char_info)
 			show_skill_info_tab()
@@ -175,6 +174,39 @@ func _ready() -> void:
 	return_menu_btn.pressed.connect(_on_return_to_menu_button_pressed)
 	$left_up_VBoxContainer.add_child(return_menu_btn)
 	
+	battle_log_window = BATTLE_LOG_WINDOW_SCENE.instantiate()
+	add_child(battle_log_window)
+	game_hud.log_updated.connect(battle_log_window.append_live)
+	
+	#always on botton for it to be above
+	pause_menu = PAUSE_MENU_SCENE.instantiate()
+	add_child(pause_menu)
+	pause_menu.setup(players_handler)
+	pause_menu.teams_requested.connect(func():
+		if is_instance_valid(game_hud):
+			game_hud._on_teams_button_pressed()
+	)
+	pause_menu.log_requested.connect(func():
+		battle_log_window.open_with_text(game_hud.get_full_log_text())
+	)
+	pause_menu.skip_turn_requested.connect(func(): fsm.host_force_skip())
+	pause_menu.surrender_requested.connect(func():
+		players_handler.rpc_id(1, "request_surrender_rpc")
+	)
+	pause_menu.return_to_menu_requested.connect(func(): main_menu.return_to_main_menu())
+	pause_menu.language_changed.connect(func():
+		if is_instance_valid(skills_window) and skills_window.visible:
+			skills_window.refresh_for_char_info(Globals.current_self_char_info)
+		refresh_hud()
+	)
+	pause_menu.settings_overlay.settings_changed.connect(func():
+		if is_instance_valid(choice_window) and choice_window.visible:
+			choice_window.refresh_language()
+		if is_instance_valid(skills_window) and skills_window.visible:
+			skills_window.refresh_for_char_info(Globals.current_self_char_info)
+		refresh_hud()
+	)
+	
 	hide_all_gui_windows("all")
 	info_panel_container.visible = false
 
@@ -194,12 +226,41 @@ func _on_return_to_menu_button_pressed() -> void:
 	dlg.popup_centered()
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed:
-		if event.keycode == KEY_ESCAPE:
+	if not (event is InputEventKey and event.pressed and not event.is_echo()):
+		return
+	if event.keycode == KEY_ESCAPE:
+		if is_instance_valid(battle_log_window) and battle_log_window.visible:
+			battle_log_window.close_window()
+			return
+		if is_instance_valid(pause_menu) and pause_menu.handle_escape():
+			return
+		if is_instance_valid(main_menu) and main_menu.main_menu_gui.visible:
+			return
+		if current_input_request != null and current_input_request.allow_cancel:
 			cancel_active_cancellable_request()
-		elif event.keycode == KEY_QUOTELEFT or event.keycode == KEY_F2:
-			if is_instance_valid(game_hud):
-				game_hud.toggle_log()
+			return
+		if _has_any_free_window_open():
+			hide_all_gui_windows("all")
+			return
+		if is_instance_valid(pause_menu):
+			pause_menu.open_menu()
+	elif event.keycode == KEY_QUOTELEFT or event.keycode == KEY_F2:
+		if is_instance_valid(game_hud):
+			game_hud.toggle_log()
+
+func _has_any_free_window_open() -> bool:
+	for key in ["skill_info_tab_container", "actions_buttons", "servant_info", "diplomacy_readonly", "teams_window"]:
+		if gui_windows_dictionary.has(key):
+			for w in gui_windows_dictionary[key]:
+				if is_instance_valid(w) and w.visible:
+					return true
+	if current_input_request == null:
+		for key in ["damage_type", "dices"]:
+			if gui_windows_dictionary.has(key):
+				for w in gui_windows_dictionary[key]:
+					if is_instance_valid(w) and w.visible:
+						return true
+	return false
 
 # ==========================================
 # ЕДИНЫЙ ДИСПЕТЧЕР ЗАПРОСОВ ОТ СЕРВЕРА
@@ -261,8 +322,7 @@ func handle_input_request_from_server(request_dic: Dictionary) -> void:
 			type_of_damage_choose_panel_container.visible = true
 			
 		InputRequest.Type.CHOICE_LIST:
-			_populate_choose_effect(req.payload)
-			choose_effect_v_box_container.visible = true
+			choice_window.open_with_payload(req.payload, req.allow_cancel)
 			
 		_:
 			push_error("GUI: Unhandled InputRequest type = ", req.type)
@@ -318,51 +378,8 @@ func _on_defense_action_chosen(action_name: String) -> void:
 	if current_input_request != null and current_input_request.type == InputRequest.Type.DEFENSE_REACTION:
 		_complete_current_input_request({"reaction": action_name})
 
-func _populate_choose_effect(payload: Dictionary) -> void:
-	for child in choose_effect_tab_container.get_children():
-		choose_effect_tab_container.remove_child(child)
-		child.queue_free()
-		
-	if is_instance_valid(choose_effect_cancel_button):
-		choose_effect_cancel_button.visible = (current_input_request != null and current_input_request.allow_cancel)
-		
-	var summary_prefix: String = ""
-	if bool(payload.get("prepend_teams_summary", false)):
-		summary_prefix = players_handler.teams_handler._format_relations_summary(Globals.self_pu_id) + "\n\n"
-		
-	var choices: Array = payload.get("choices", [])
-	for i in range(choices.size()):
-		var choice: Dictionary = choices[i]
-		var title_str: String = Loc.resolve(choice.get("title", "Option"))
-		var rtl := RichTextLabel.new()
-		rtl.name = "choice_tab_%d" % i
-		rtl.text = summary_prefix + Loc.resolve(choice.get("description", ""))
-		rtl.set_meta("choice_id", choice.get("id", title_str))
-		rtl.set_meta("cost_text", Loc.resolve(choice.get("cost_text", "")))
-		rtl.set_meta("can_use", bool(choice.get("can_use", true)))
-		choose_effect_tab_container.add_child(rtl)
-		choose_effect_tab_container.set_tab_title(choose_effect_tab_container.get_tab_count() - 1, title_str)
-		
-	if choose_effect_tab_container.get_child_count() > 0:
-		choose_effect_tab_container.current_tab = 0
-		_on_choose_effect_tab_changed(0)
-
-
-func _on_choose_effect_tab_changed(tab: int) -> void:
-	if tab < 0 or tab >= choose_effect_tab_container.get_child_count():
-		return
-	var tab_node: Control = choose_effect_tab_container.get_tab_control(tab)
-	if tab_node == null:
-		return
-	choose_effect_cost_label.text = str(tab_node.get_meta("cost_text", ""))
-	choose_effect_use_button.disabled = not bool(tab_node.get_meta("can_use", true))
-
-
-func _on_choose_effect_use_button_pressed() -> void:
-	choose_effect_v_box_container.visible = false
+func _on_choice_window_confirmed(choice_id: String) -> void:
 	if current_input_request != null and current_input_request.type == InputRequest.Type.CHOICE_LIST:
-		var current_tab_node = choose_effect_tab_container.get_current_tab_control()
-		var choice_id = current_tab_node.get_meta("choice_id", "") if current_tab_node != null else ""
 		_complete_current_input_request({"choice_id": choice_id})
 
 # ==========================================
@@ -502,14 +519,20 @@ func _on_physical_damage_button_pressed() -> void:
 	if current_input_request != null and current_input_request.type == InputRequest.Type.DAMAGE_TYPE:
 		_complete_current_input_request({"damage_type": Globals.DAMAGE_TYPE.PHYSICAL})
 	else:
-		NetworkManager.send_action("Attack Requested", null, {"damage_type": Globals.DAMAGE_TYPE.PHYSICAL})
+		NetworkManager.send_action("Attack Requested", null, {
+			"damage_type": Globals.DAMAGE_TYPE.PHYSICAL,
+			"skip_confirm": not Globals.confirm_attack
+		})
 
 func _on_magical_damage_button_pressed() -> void:
 	type_of_damage_choose_panel_container.visible = false
 	if current_input_request != null and current_input_request.type == InputRequest.Type.DAMAGE_TYPE:
 		_complete_current_input_request({"damage_type": Globals.DAMAGE_TYPE.MAGICAL})
 	else:
-		NetworkManager.send_action("Attack Requested", null, {"damage_type": Globals.DAMAGE_TYPE.MAGICAL})
+		NetworkManager.send_action("Attack Requested", null, {
+			"damage_type": Globals.DAMAGE_TYPE.MAGICAL,
+			"skip_confirm": not Globals.confirm_attack
+		})
 
 func _on_cancel_damage_type_button_pressed() -> void:
 	type_of_damage_choose_panel_container.visible = false
@@ -607,6 +630,9 @@ func update_turn_ui_state() -> void:
 	var is_mounted: bool = false
 	var has_items: bool = false
 	
+	var summon_move_ok: bool = true
+	var summon_attack_ok: bool = true
+	var summon_skill_ok: bool = true
 	if Globals.current_self_char_info != null and Globals.current_self_char_info.is_valid():
 		var node = Globals.current_self_char_info.get_node()
 		extra_moves = node.additional_moves > 0
@@ -614,11 +640,14 @@ func update_turn_ui_state() -> void:
 		can_phantasm = node.can_use_phantasm and (node.phantasms != null and not node.phantasms.is_empty())
 		is_mounted = not node.mounts_uniq_id_array.is_empty()
 		has_items = not node.items_owned.is_empty()
-		
-	move_action_button.disabled = not (can_act_turn and (has_ap or extra_moves))
-	attack_action_button.disabled = not (can_act_turn and (has_ap or extra_attacks))
-	# Навыки и Фантазмы открываются в свой ход даже при 0 AP (внутри проверяются Consume Action: false и free_unequip)
-	skill_action_button.disabled = not can_act_turn
+		if node.summon_check:
+			summon_move_ok = extra_moves or (int(node.game_stats.get("kletki_moved_this_turn", 0)) < max(0, int(node.move_points)))
+			summon_attack_ok = extra_attacks or (int(node.game_stats.get("attacked_this_turn", 0)) < max(0, int(node.attack_points)))
+			summon_skill_ok = node.skills_enabled and (int(node.game_stats.get("skill_used_this_turn", 0)) < 1)
+
+	move_action_button.disabled = not (can_act_turn and (has_ap or extra_moves) and summon_move_ok)
+	attack_action_button.disabled = not (can_act_turn and (has_ap or extra_attacks) and summon_attack_ok)
+	skill_action_button.disabled = not (can_act_turn and summon_skill_ok)
 	
 	if is_instance_valid(phantasm_action_button):
 		phantasm_action_button.disabled = not (can_act_turn and can_phantasm)

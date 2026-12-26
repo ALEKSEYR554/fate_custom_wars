@@ -59,7 +59,10 @@ func handle_attack_requested(action: GameAction) -> void:
 		InputRequest.Type.CHAR_SELECT,
 		{"char_info_dics": target_char_dics},
 		"Attack Target Selected",
-		{"damage_type": damage_type},
+		{
+			"damage_type": damage_type,
+			"skip_confirm": bool(action.net_data.get("skip_confirm", false))
+		},
 		true
 	)
 
@@ -72,6 +75,22 @@ func handle_attack_target_selected(action: GameAction) -> void:
 		return
 		
 	var target_char: CharInfo = CharInfo.from_dictionary(target_char_dic)
+	var damage_type: String = action.net_data.get("damage_type", Globals.DAMAGE_TYPE.PHYSICAL)
+	
+	# Если игрок отключил подтверждение атаки в своих настройках — сразу запускаем бой
+	if bool(action.net_data.get("skip_confirm", false)):
+		fsm.push_action(GameAction.new(
+			attacker_char,
+			"Attack Confirmed",
+			target_char,
+			{
+				"damage_type": damage_type,
+				"target_char_dic": target_char_dic,
+				"input_response": {"agreed": true}
+			}
+		))
+		return
+		
 	NetworkManager.safe_rpc_to_char(players_handler, attacker_char, "highlight_enemies_rpc", [[target_char_dic]])
 	
 	fsm.request_input(
@@ -84,10 +103,11 @@ func handle_attack_target_selected(action: GameAction) -> void:
 		},
 		"Attack Confirmed",
 		{
-			"damage_type": action.net_data.get("damage_type", Globals.DAMAGE_TYPE.PHYSICAL),
+			"damage_type": damage_type,
 			"target_char_dic": target_char_dic
 		}
 	)
+
 
 func handle_attack_confirmed(action: GameAction) -> void:
 	var attacker_char: CharInfo = action.source_char

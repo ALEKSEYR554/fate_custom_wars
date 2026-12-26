@@ -850,7 +850,7 @@ func move_char_info_from_cell_id1_to_cell_id2(char_info_to_move: CharInfo, cell_
 		var tween = create_tween()
 		tween.set_trans(Tween.TRANS_SINE)
 		tween.set_ease(Tween.EASE_IN_OUT)
-		tween.tween_property(node, "position", target_3d, 0.5)
+		tween.tween_property(node, "position", target_3d, Globals.get_anim_duration(0.5, 0.02))
 		
 	if move_mounts and not node.mounts_uniq_id_array.is_empty():
 		for mount_uid in node.mounts_uniq_id_array:
@@ -882,7 +882,7 @@ func rpc_sync_movement(char_info_dic: Dictionary, cell_id1: int, cell_id2: int) 
 		var tween = create_tween()
 		tween.set_trans(Tween.TRANS_SINE)
 		tween.set_ease(Tween.EASE_IN_OUT)
-		tween.tween_property(node, "position", target_3d, 0.5)
+		tween.tween_property(node, "position", target_3d, Globals.get_anim_duration(0.5, 0.02))
 
 
 func get_current_fields() -> Array:
@@ -1288,3 +1288,35 @@ func _format_cell_preference_tooltip(cell_id: int, cfg: Dictionary) -> String:
 		lines.append(Loc.resolve(Loc.t("CELL_TIP_TURNS_LEFT", {"turns": left})))
 
 	return "\n".join(lines)
+
+## Возвращает свободные незаблокированные клетки на минимальной дистанции от start_cell.
+## Занятые клетки не останавливают поиск (проходим сквозь них к ближайшему свободному кольцу).
+func get_nearest_unoccupied_cells(start_cell: int) -> Array[int]:
+	var result: Array[int] = []
+	if start_cell == -1 or not connected.has(start_cell):
+		return result
+	var visited: Dictionary = {start_cell: true}
+	var current_layer: Array[int] = [start_cell]
+	while not current_layer.is_empty():
+		var next_layer: Array[int] = []
+		for cid in current_layer:
+			if not connected.has(cid):
+				continue
+			for neighbor in connected[cid].keys():
+				if not connected[cid][neighbor]:
+					continue
+				var n_id: int = int(neighbor)
+				if visited.has(n_id):
+					continue
+				if cell_preference.get(n_id, {}).has("Blocked"):
+					continue
+				visited[n_id] = true
+				var is_occupied: bool = cell_id_to_char_infos.has(n_id) and not cell_id_to_char_infos[n_id].is_empty()
+				if is_occupied:
+					next_layer.append(n_id)
+				else:
+					result.append(n_id)
+		if not result.is_empty():
+			return result
+		current_layer = next_layer
+	return result

@@ -136,6 +136,7 @@ horizontal_alignment = 1
 autowrap_mode = 3
 
 [node name="actions_choose_VBoxContainer" type="VBoxContainer" parent="main_game_holder_node3d/GUI" unique_id=846944636]
+visible = false
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
@@ -172,47 +173,6 @@ layout_mode = 2
 theme_type_variation = &"ButtonDanger"
 theme_override_font_sizes/font_size = 18
 text = "Cancel"
-
-[node name="choose_effect_VBoxContainer" type="VBoxContainer" parent="main_game_holder_node3d/GUI" unique_id=628723442]
-visible = false
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -385.0
-offset_top = -220.0
-offset_right = 385.0
-offset_bottom = 220.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_constants/separation = 8
-
-[node name="choose_effect_TabContainer" type="TabContainer" parent="main_game_holder_node3d/GUI/choose_effect_VBoxContainer" unique_id=349506803]
-layout_mode = 2
-size_flags_vertical = 3
-tab_alignment = 1
-current_tab = 0
-
-[node name="RichTextLabel" type="RichTextLabel" parent="main_game_holder_node3d/GUI/choose_effect_VBoxContainer/choose_effect_TabContainer" unique_id=1845278740]
-layout_mode = 2
-metadata/_tab_index = 0
-
-[node name="choose_effect_buttons_VBoxContainer" type="VBoxContainer" parent="main_game_holder_node3d/GUI/choose_effect_VBoxContainer" unique_id=1229681956]
-layout_mode = 2
-size_flags_vertical = 0
-
-[node name="choose_effect_cost_label" type="Label" parent="main_game_holder_node3d/GUI/choose_effect_VBoxContainer/choose_effect_buttons_VBoxContainer" unique_id=836135157]
-layout_mode = 2
-size_flags_horizontal = 4
-text = "Cost:"
-
-[node name="choose_effect_use_button" type="Button" parent="main_game_holder_node3d/GUI/choose_effect_VBoxContainer/choose_effect_buttons_VBoxContainer" unique_id=1562675390]
-layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 0
-theme_type_variation = &"ButtonPrimary"
-text = "USE"
 
 [node name="choose_sprite_main_VBoxContainer" parent="main_game_holder_node3d/GUI" unique_id=529639285 instance=ExtResource("6_dg77c")]
 visible = false

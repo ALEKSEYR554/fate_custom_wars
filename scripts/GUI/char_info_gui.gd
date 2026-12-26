@@ -272,7 +272,8 @@ func _update_quick_skills(char_info: CharInfo, node: Node) -> void:
 
 		var needs_ap: bool = sk.get("Consume Action", true)
 		var ap_ok: bool = (not needs_ap) or (Globals.self_action_points >= 1)
-		btn.disabled = (not Globals.is_my_turn) or Globals.is_game_over or is_immob or (not node.skills_enabled) or on_cd or (not ap_ok)
+		var summon_skill_ok: bool = (not node.summon_check) or (int(node.game_stats.get("skill_used_this_turn", 0)) < 1)
+		btn.disabled = (not Globals.is_my_turn) or Globals.is_game_over or is_immob or (not node.skills_enabled) or on_cd or (not ap_ok) or (not summon_skill_ok)
 		btn.tooltip_text = _wrap_tooltip(_gui.get_item_description(sk), 48) if is_instance_valid(_gui) else ""
 
 func _update_buff_icons(node: Node) -> void:

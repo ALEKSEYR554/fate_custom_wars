@@ -351,6 +351,8 @@ func _can_bot_cast_skill_silently(bot_char: CharInfo, skill_id: int, class_skill
 	var cd_val = node.skill_cooldowns[cd_idx]
 	if is_nan(cd_val) or cd_val > 0:
 		return false
+	if node.summon_check and int(node.game_stats.get("skill_used_this_turn", 0)) >= 1:
+		return false
 	if s_info.get("Consume Action", true) and turns_handler.get_action_points(bot_char.pu_id) < 1:
 		return false
 	if not buffs_handler.char_info_has_active_buff(bot_char, "Skill Seal").is_empty():

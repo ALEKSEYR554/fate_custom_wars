@@ -11,113 +11,452 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_settings")
 
-[node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=1885005842]
+[node name="PanelContainer" type="PanelContainer" parent="." unique_id=849790442]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -200.0
-offset_top = -120.0
-offset_right = 200.0
-offset_bottom = 120.0
+offset_left = -300.0
+offset_top = -270.0
+offset_right = 300.0
+offset_bottom = 270.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 16
+theme_type_variation = &"PanelModal"
 
-[node name="ResolutionHBox" type="HBoxContainer" parent="VBoxContainer" unique_id=2119871919]
+[node name="MainVBox" type="VBoxContainer" parent="PanelContainer" unique_id=1383962857]
 layout_mode = 2
-alignment = 1
+theme_override_constants/separation = 10
 
-[node name="resolution_Label" type="Label" parent="VBoxContainer/ResolutionHBox" unique_id=329823181]
+[node name="TitleLabel" type="Label" parent="PanelContainer/MainVBox" unique_id=349895956]
 layout_mode = 2
-theme_override_font_sizes/font_size = 28
+theme_type_variation = &"LabelTitle"
+text = "MAIN_MENU_SETTINGS_BUTTON"
+horizontal_alignment = 1
+
+[node name="HSeparatorTop" type="HSeparator" parent="PanelContainer/MainVBox" unique_id=23674790]
+layout_mode = 2
+
+[node name="Scroll" type="ScrollContainer" parent="PanelContainer/MainVBox" unique_id=783188866]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="SectionsVBox" type="VBoxContainer" parent="PanelContainer/MainVBox/Scroll" unique_id=32829081]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
+
+[node name="VideoHeader" type="Label" parent="PanelContainer/MainVBox/Scroll/SectionsVBox" unique_id=1331387711]
+layout_mode = 2
+theme_type_variation = &"LabelSection"
+text = "SETTINGS_SEC_VIDEO"
+
+[node name="VideoGrid" type="GridContainer" parent="PanelContainer/MainVBox/Scroll/SectionsVBox" unique_id=1409429304]
+layout_mode = 2
+theme_override_constants/h_separation = 20
+theme_override_constants/v_separation = 8
+columns = 2
+
+[node name="resolution_Label" type="Label" parent="PanelContainer/MainVBox/Scroll/SectionsVBox/VideoGrid" unique_id=1982724196]
+layout_mode = 2
+size_flags_horizontal = 3
 text = "SETTINGS_RESOLUTION_LABEL"
 
-[node name="resolution_choice" type="OptionButton" parent="VBoxContainer/ResolutionHBox" unique_id=1733366759]
+[node name="resolution_choice" type="OptionButton" parent="PanelContainer/MainVBox/Scroll/SectionsVBox/VideoGrid" unique_id=513710893]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(240, 0)
+layout_mode = 2
+
+[node name="window_mode_Label" type="Label" parent="PanelContainer/MainVBox/Scroll/SectionsVBox/VideoGrid" unique_id=354049931]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "SETTINGS_WINDOW_MODE_LABEL"
+
+[node name="window_mode_OptionButton" type="OptionButton" parent="PanelContainer/MainVBox/Scroll/SectionsVBox/VideoGrid" unique_id=2048161140]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(240, 0)
+layout_mode = 2
+
+[node name="vsync_Label" type="Label" parent="PanelContainer/MainVBox/Scroll/SectionsVBox/VideoGrid" unique_id=1213037473]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "SETTINGS_VSYNC_LABEL"
+
+[node name="vsync_toggle" type="CheckButton" parent="PanelContainer/MainVBox/Scroll/SectionsVBox/VideoGrid" unique_id=1236755479]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
+size_flags_horizontal = 0
 
-[node name="FullscreenHBox" type="HBoxContainer" parent="VBoxContainer" unique_id=1456267944]
+[node name="fps_limit_Label" type="Label" parent="PanelContainer/MainVBox/Scroll/SectionsVBox/VideoGrid" unique_id=720792772]
 layout_mode = 2
-alignment = 1
+size_flags_horizontal = 3
+text = "SETTINGS_FPS_LIMIT_LABEL"
 
-[node name="fullscreen_Label" type="Label" parent="VBoxContainer/FullscreenHBox" unique_id=1550394996]
-layout_mode = 2
-theme_override_font_sizes/font_size = 28
-text = "SETTINGS_FULLSCREEN_LABEL"
-
-[node name="full_screen_toggle" type="CheckButton" parent="VBoxContainer/FullscreenHBox" unique_id=1616605687]
+[node name="fps_limit_OptionButton" type="OptionButton" parent="PanelContainer/MainVBox/Scroll/SectionsVBox/VideoGrid" unique_id=1908320472]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(240, 0)
 layout_mode = 2
 
-[node name="LanguageHBox" type="HBoxContainer" parent="VBoxContainer" unique_id=1029719477]
+[node name="ui_scale_Label" type="Label" parent="PanelContainer/MainVBox/Scroll/SectionsVBox/VideoGrid" unique_id=1447166390]
 layout_mode = 2
-alignment = 1
-
-[node name="language_Label" type="Label" parent="VBoxContainer/LanguageHBox" unique_id=1437902332]
-layout_mode = 2
-theme_override_font_sizes/font_size = 28
-text = "SETTINGS_LANGUAGE_LABEL"
-
-[node name="language_OptionButton" type="OptionButton" parent="VBoxContainer/LanguageHBox" unique_id=871987526]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_font_sizes/font_size = 24
-
-[node name="StorageHBox" type="HBoxContainer" parent="VBoxContainer" unique_id=555806766]
-layout_mode = 2
-alignment = 1
-
-[node name="storage_Label" type="Label" parent="VBoxContainer/StorageHBox" unique_id=1926026295]
-layout_mode = 2
-theme_override_font_sizes/font_size = 28
-text = "SETTINGS_STORAGE_LABEL"
-
-[node name="storage_OptionButton" type="OptionButton" parent="VBoxContainer/StorageHBox" unique_id=1439007505]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_font_sizes/font_size = 24
-
-[node name="Mode25DHBox" type="HBoxContainer" parent="VBoxContainer"]
-layout_mode = 2
-alignment = 1
-
-[node name="mode_25d_Label" type="Label" parent="VBoxContainer/Mode25DHBox"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 28
-text = "SETTINGS_25D_LABEL"
-
-[node name="mode_25d_toggle" type="CheckButton" parent="VBoxContainer/Mode25DHBox"]
-unique_name_in_owner = true
-layout_mode = 2
-
-[node name="UIScaleHBox" type="HBoxContainer" parent="VBoxContainer"]
-layout_mode = 2
-alignment = 1
-
-[node name="ui_scale_Label" type="Label" parent="VBoxContainer/UIScaleHBox"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 28
+size_flags_horizontal = 3
 text = "SETTINGS_UI_SCALE_LABEL"
 
-[node name="ui_scale_OptionButton" type="OptionButton" parent="VBoxContainer/UIScaleHBox"]
+[node name="UIScaleHBox" type="HBoxContainer" parent="PanelContainer/MainVBox/Scroll/SectionsVBox/VideoGrid" unique_id=1905021376]
+custom_minimum_size = Vector2(240, 0)
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="ui_scale_HSlider" type="HSlider" parent="PanelContainer/MainVBox/Scroll/SectionsVBox/VideoGrid/UIScaleHBox" unique_id=1350162056]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
+size_flags_horizontal = 3
+size_flags_vertical = 4
+min_value = 0.75
+max_value = 1.5
+step = 0.05
+value = 1.0
 
-[connection signal="item_selected" from="VBoxContainer/UIScaleHBox/ui_scale_OptionButton" to="." method="_on_ui_scale_option_button_item_selected"]
-
-[node name="apply_button" type="Button" parent="VBoxContainer" unique_id=1090804018]
+[node name="ui_scale_value_Label" type="Label" parent="PanelContainer/MainVBox/Scroll/SectionsVBox/VideoGrid/UIScaleHBox" unique_id=136938293]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(44, 0)
 layout_mode = 2
-size_flags_horizontal = 4
-theme_override_font_sizes/font_size = 32
-text = "SETTINGS_APPLY_BUTTON"
+text = "100%"
+horizontal_alignment = 2
 
-[connection signal="toggled" from="VBoxContainer/FullscreenHBox/full_screen_toggle" to="." method="_on_full_screen_toggle_toggled"]
-[connection signal="item_selected" from="VBoxContainer/LanguageHBox/language_OptionButton" to="." method="_on_language_option_button_item_selected"]
-[connection signal="item_selected" from="VBoxContainer/StorageHBox/storage_OptionButton" to="." method="_on_storage_option_button_item_selected"]
-[connection signal="pressed" from="VBoxContainer/apply_button" to="." method="_on_apply_button_pressed"]
-[connection signal="toggled" from="VBoxContainer/Mode25DHBox/mode_25d_toggle" to="." method="_on_mode_25d_toggle_toggled"]
+[node name="storage_Label" type="Label" parent="PanelContainer/MainVBox/Scroll/SectionsVBox/VideoGrid" unique_id=1136300842]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "SETTINGS_STORAGE_LABEL"
+
+[node name="storage_OptionButton" type="OptionButton" parent="PanelContainer/MainVBox/Scroll/SectionsVBox/VideoGrid" unique_id=291805988]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(240, 0)
+layout_mode = 2
+
+[node name="mode_25d_Label" type="Label" parent="PanelContainer/MainVBox/Scroll/SectionsVBox/VideoGrid" unique_id=1356408464]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "SETTINGS_25D_LABEL"
+
+[node name="mode_25d_toggle" type="CheckButton" parent="PanelContainer/MainVBox/Scroll/SectionsVBox/VideoGrid" unique_id=726965078]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 0
+
+[node name="bg_tone_Label" type="Label" parent="PanelContainer/MainVBox/Scroll/SectionsVBox/VideoGrid" unique_id=2061402602]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "SETTINGS_BG_TONE_LABEL"
+
+[node name="bg_tone_OptionButton" type="OptionButton" parent="PanelContainer/MainVBox/Scroll/SectionsVBox/VideoGrid" unique_id=27498560]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(240, 0)
+layout_mode = 2
+
+[node name="highlight_color_Label" type="Label" parent="PanelContainer/MainVBox/Scroll/SectionsVBox/VideoGrid" unique_id=378058221]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "SETTINGS_HIGHLIGHT_COLOR_LABEL"
+
+[node name="highlight_color_OptionButton" type="OptionButton" parent="PanelContainer/MainVBox/Scroll/SectionsVBox/VideoGrid" unique_id=446214221]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(240, 0)
+layout_mode = 2
+
+[node name="GameplaySep" type="HSeparator" parent="PanelContainer/MainVBox/Scroll/SectionsVBox" unique_id=1323852565]
+layout_mode = 2
+
+[node name="GameplayHeader" type="Label" parent="PanelContainer/MainVBox/Scroll/SectionsVBox" unique_id=1017457026]
+layout_mode = 2
+theme_type_variation = &"LabelSection"
+text = "SETTINGS_SEC_GAMEPLAY"
+
+[node name="GameplayGrid" type="GridContainer" parent="PanelContainer/MainVBox/Scroll/SectionsVBox" unique_id=1896268820]
+layout_mode = 2
+theme_override_constants/h_separation = 20
+theme_override_constants/v_separation = 8
+columns = 2
+
+[node name="language_Label" type="Label" parent="PanelContainer/MainVBox/Scroll/SectionsVBox/GameplayGrid" unique_id=1224242561]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "SETTINGS_LANGUAGE_LABEL"
+
+[node name="language_OptionButton" type="OptionButton" parent="PanelContainer/MainVBox/Scroll/SectionsVBox/GameplayGrid" unique_id=415753319]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(240, 0)
+layout_mode = 2
+
+[node name="anim_speed_Label" type="Label" parent="PanelContainer/MainVBox/Scroll/SectionsVBox/GameplayGrid" unique_id=1903792535]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "SETTINGS_ANIM_SPEED_LABEL"
+
+[node name="anim_speed_OptionButton" type="OptionButton" parent="PanelContainer/MainVBox/Scroll/SectionsVBox/GameplayGrid" unique_id=1832106748]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(240, 0)
+layout_mode = 2
+
+[node name="hide_dead_Label" type="Label" parent="PanelContainer/MainVBox/Scroll/SectionsVBox/GameplayGrid" unique_id=1977693020]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "SETTINGS_HIDE_DEAD_LABEL"
+
+[node name="hide_dead_toggle" type="CheckButton" parent="PanelContainer/MainVBox/Scroll/SectionsVBox/GameplayGrid" unique_id=1585867956]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 0
+
+[node name="show_fsm_state_Label" type="Label" parent="PanelContainer/MainVBox/Scroll/SectionsVBox/GameplayGrid" unique_id=1649948054]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "SETTINGS_SHOW_FSM_LABEL"
+
+[node name="show_fsm_state_toggle" type="CheckButton" parent="PanelContainer/MainVBox/Scroll/SectionsVBox/GameplayGrid" unique_id=850378928]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 0
+
+[node name="advanced_buffs_Label" type="Label" parent="PanelContainer/MainVBox/Scroll/SectionsVBox/GameplayGrid" unique_id=405290306]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "SETTINGS_ADV_BUFFS_LABEL"
+
+[node name="advanced_buffs_toggle" type="CheckButton" parent="PanelContainer/MainVBox/Scroll/SectionsVBox/GameplayGrid" unique_id=1798622157]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 0
+
+[node name="confirm_attack_Label" type="Label" parent="PanelContainer/MainVBox/Scroll/SectionsVBox/GameplayGrid" unique_id=1384726760]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "SETTINGS_CONFIRM_ATTACK_LABEL"
+
+[node name="confirm_attack_toggle" type="CheckButton" parent="PanelContainer/MainVBox/Scroll/SectionsVBox/GameplayGrid" unique_id=343089337]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 0
+
+[node name="CameraSep" type="HSeparator" parent="PanelContainer/MainVBox/Scroll/SectionsVBox" unique_id=1906579740]
+layout_mode = 2
+
+[node name="CameraHeader" type="Label" parent="PanelContainer/MainVBox/Scroll/SectionsVBox" unique_id=1000485756]
+layout_mode = 2
+theme_type_variation = &"LabelSection"
+text = "SETTINGS_SEC_CAMERA"
+
+[node name="CameraGrid" type="GridContainer" parent="PanelContainer/MainVBox/Scroll/SectionsVBox" unique_id=2105466855]
+layout_mode = 2
+theme_override_constants/h_separation = 20
+theme_override_constants/v_separation = 8
+columns = 2
+
+[node name="autofocus_Label" type="Label" parent="PanelContainer/MainVBox/Scroll/SectionsVBox/CameraGrid" unique_id=1821577427]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "SETTINGS_AUTOFOCUS_LABEL"
+
+[node name="camera_autofocus_OptionButton" type="OptionButton" parent="PanelContainer/MainVBox/Scroll/SectionsVBox/CameraGrid" unique_id=1398204278]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(240, 0)
+layout_mode = 2
+
+[node name="pan_speed_Label" type="Label" parent="PanelContainer/MainVBox/Scroll/SectionsVBox/CameraGrid" unique_id=1611766233]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "SETTINGS_PAN_SPEED_LABEL"
+
+[node name="PanSpeedHBox" type="HBoxContainer" parent="PanelContainer/MainVBox/Scroll/SectionsVBox/CameraGrid" unique_id=1303089046]
+custom_minimum_size = Vector2(240, 0)
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="pan_speed_HSlider" type="HSlider" parent="PanelContainer/MainVBox/Scroll/SectionsVBox/CameraGrid/PanSpeedHBox" unique_id=489990669]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+min_value = 0.02
+max_value = 0.12
+step = 0.01
+value = 0.05
+
+[node name="pan_speed_value_Label" type="Label" parent="PanelContainer/MainVBox/Scroll/SectionsVBox/CameraGrid/PanSpeedHBox" unique_id=641968563]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(44, 0)
+layout_mode = 2
+text = "0.05"
+horizontal_alignment = 2
+
+[node name="zoom_speed_Label" type="Label" parent="PanelContainer/MainVBox/Scroll/SectionsVBox/CameraGrid" unique_id=469099158]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "SETTINGS_ZOOM_SPEED_LABEL"
+
+[node name="ZoomSpeedHBox" type="HBoxContainer" parent="PanelContainer/MainVBox/Scroll/SectionsVBox/CameraGrid" unique_id=1617508850]
+custom_minimum_size = Vector2(240, 0)
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="zoom_speed_HSlider" type="HSlider" parent="PanelContainer/MainVBox/Scroll/SectionsVBox/CameraGrid/ZoomSpeedHBox" unique_id=298270982]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+min_value = 0.5
+max_value = 5.0
+step = 0.5
+value = 2.0
+
+[node name="zoom_speed_value_Label" type="Label" parent="PanelContainer/MainVBox/Scroll/SectionsVBox/CameraGrid/ZoomSpeedHBox" unique_id=125640926]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(44, 0)
+layout_mode = 2
+text = "2.0"
+horizontal_alignment = 2
+
+[node name="invert_pan_Label" type="Label" parent="PanelContainer/MainVBox/Scroll/SectionsVBox/CameraGrid" unique_id=1643140587]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "SETTINGS_INVERT_PAN_LABEL"
+
+[node name="invert_pan_toggle" type="CheckButton" parent="PanelContainer/MainVBox/Scroll/SectionsVBox/CameraGrid" unique_id=611250595]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 0
+
+[node name="AudioSep" type="HSeparator" parent="PanelContainer/MainVBox/Scroll/SectionsVBox" unique_id=402010333]
+layout_mode = 2
+
+[node name="AudioHeader" type="Label" parent="PanelContainer/MainVBox/Scroll/SectionsVBox" unique_id=1789796342]
+layout_mode = 2
+theme_type_variation = &"LabelSection"
+text = "SETTINGS_SEC_AUDIO"
+
+[node name="AudioGrid" type="GridContainer" parent="PanelContainer/MainVBox/Scroll/SectionsVBox" unique_id=1457077094]
+layout_mode = 2
+theme_override_constants/h_separation = 20
+theme_override_constants/v_separation = 8
+columns = 2
+
+[node name="master_vol_Label" type="Label" parent="PanelContainer/MainVBox/Scroll/SectionsVBox/AudioGrid" unique_id=2056862368]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "SETTINGS_MASTER_VOL_LABEL"
+
+[node name="MasterVolHBox" type="HBoxContainer" parent="PanelContainer/MainVBox/Scroll/SectionsVBox/AudioGrid" unique_id=2093878400]
+custom_minimum_size = Vector2(240, 0)
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="master_vol_HSlider" type="HSlider" parent="PanelContainer/MainVBox/Scroll/SectionsVBox/AudioGrid/MasterVolHBox" unique_id=675077864]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+step = 5.0
+value = 100.0
+
+[node name="master_vol_value_Label" type="Label" parent="PanelContainer/MainVBox/Scroll/SectionsVBox/AudioGrid/MasterVolHBox" unique_id=573084653]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(44, 0)
+layout_mode = 2
+text = "100%"
+horizontal_alignment = 2
+
+[node name="sfx_vol_Label" type="Label" parent="PanelContainer/MainVBox/Scroll/SectionsVBox/AudioGrid" unique_id=1285051626]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "SETTINGS_SFX_VOL_LABEL"
+
+[node name="SfxVolHBox" type="HBoxContainer" parent="PanelContainer/MainVBox/Scroll/SectionsVBox/AudioGrid" unique_id=948349275]
+custom_minimum_size = Vector2(240, 0)
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="sfx_vol_HSlider" type="HSlider" parent="PanelContainer/MainVBox/Scroll/SectionsVBox/AudioGrid/SfxVolHBox" unique_id=394751185]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+step = 5.0
+value = 100.0
+
+[node name="sfx_vol_value_Label" type="Label" parent="PanelContainer/MainVBox/Scroll/SectionsVBox/AudioGrid/SfxVolHBox" unique_id=2097711799]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(44, 0)
+layout_mode = 2
+text = "100%"
+horizontal_alignment = 2
+
+[node name="music_vol_Label" type="Label" parent="PanelContainer/MainVBox/Scroll/SectionsVBox/AudioGrid" unique_id=1482823167]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "SETTINGS_MUSIC_VOL_LABEL"
+
+[node name="MusicVolHBox" type="HBoxContainer" parent="PanelContainer/MainVBox/Scroll/SectionsVBox/AudioGrid" unique_id=1776537564]
+custom_minimum_size = Vector2(240, 0)
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="music_vol_HSlider" type="HSlider" parent="PanelContainer/MainVBox/Scroll/SectionsVBox/AudioGrid/MusicVolHBox" unique_id=1441554480]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+step = 5.0
+value = 100.0
+
+[node name="music_vol_value_Label" type="Label" parent="PanelContainer/MainVBox/Scroll/SectionsVBox/AudioGrid/MusicVolHBox" unique_id=650221617]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(44, 0)
+layout_mode = 2
+text = "100%"
+horizontal_alignment = 2
+
+[node name="turn_sound_Label" type="Label" parent="PanelContainer/MainVBox/Scroll/SectionsVBox/AudioGrid" unique_id=1507628003]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "SETTINGS_TURN_SOUND_LABEL"
+
+[node name="turn_sound_toggle" type="CheckButton" parent="PanelContainer/MainVBox/Scroll/SectionsVBox/AudioGrid" unique_id=1100980599]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 0
+
+[node name="HSeparatorBottom" type="HSeparator" parent="PanelContainer/MainVBox" unique_id=855185696]
+layout_mode = 2
+
+[node name="ButtonsHBox" type="HBoxContainer" parent="PanelContainer/MainVBox" unique_id=1594582040]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="reset_Button" type="Button" parent="PanelContainer/MainVBox/ButtonsHBox" unique_id=564749237]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(110, 30)
+layout_mode = 2
+theme_type_variation = &"ButtonDanger"
+text = "SETTINGS_RESET_BUTTON"
+
+[node name="Spacer" type="Control" parent="PanelContainer/MainVBox/ButtonsHBox" unique_id=1681964943]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="settings_back_Button" type="Button" parent="PanelContainer/MainVBox/ButtonsHBox" unique_id=1263747364]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(110, 30)
+layout_mode = 2
+text = "BACK"
+
+[node name="apply_button" type="Button" parent="PanelContainer/MainVBox/ButtonsHBox" unique_id=229942471]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 30)
+layout_mode = 2
+theme_type_variation = &"ButtonPrimary"
+text = "SETTINGS_APPLY_BUTTON"

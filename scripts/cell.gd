@@ -60,16 +60,18 @@ func _apply_visual() -> void:
 	var inner_mat: StandardMaterial3D = _ensure_mat("InnerRingMesh")
 	if disc_mat == null or ring_mat == null or inner_mat == null:
 		return
+	
+	var hightlight_ring_color: Color = Globals.get_highlight_ring_color()
 
 	if is_highlighted:
 		disc_mat.albedo_color = Color(
-			HIGHLIGHT_RING_COLOR.r * 0.24,
-			HIGHLIGHT_RING_COLOR.g * 0.24,
-			HIGHLIGHT_RING_COLOR.b * 0.24,
+			hightlight_ring_color.r * 0.24,
+			hightlight_ring_color.g * 0.24,
+			hightlight_ring_color.b * 0.24,
 			0.95
 		)
-		ring_mat.albedo_color = HIGHLIGHT_RING_COLOR
-		inner_mat.albedo_color = Color(HIGHLIGHT_RING_COLOR.r, HIGHLIGHT_RING_COLOR.g, HIGHLIGHT_RING_COLOR.b, 0.45)
+		ring_mat.albedo_color = hightlight_ring_color
+		inner_mat.albedo_color = Color(hightlight_ring_color.r, hightlight_ring_color.g, hightlight_ring_color.b, 0.45)
 	elif base_color == Color.BLACK:
 		disc_mat.albedo_color = DEFAULT_DISC_COLOR
 		ring_mat.albedo_color = DEFAULT_RING_COLOR

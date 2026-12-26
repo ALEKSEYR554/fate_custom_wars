@@ -87,9 +87,28 @@ const MAX_NICKNAME_SIZE: int = 20
 
 var unit_uniq_id_to_action:Dictionary = {}
 
+#region Settings 
 var is_25d_mode: bool = false
 var ui_scale: float = 1.0
+var window_mode_index: int = 0       # 0 = Windowed, 1 = Borderless Fullscreen, 2 = Exclusive Fullscreen
+var vsync_enabled: bool = true
+var fps_limit: int = 0               # 0 = Unlimited
+var bg_tone_index: int = 0           # 0 = Dark, 1 = Graphite, 2 = Grey
+var highlight_color_index: int = 0   # 0 = Red, 1 = Gold (Grail Front), 2 = Green
+var anim_speed_mult: float = 1.0     # 0.5, 1.0, 2.0, 0.0 (Instant)
+var show_fsm_state: bool = false
+var advanced_buffs_default: bool = false
+var confirm_attack: bool = true
+var camera_autofocus_mode: int = 1   # 0 = Off, 1 = Only Mine, 2 = Always
+var camera_pan_speed: float = 0.05
+var camera_zoom_speed: float = 2.0
+var camera_invert_pan: bool = false
+var master_volume: float = 100.0
+var sfx_volume: float = 100.0
+var music_volume: float = 100.0
+var turn_sound_enabled: bool = true
 
+#endregion
 const RANKS: Array[String] = [
 	"EX",
 	"A+++", "A++", "A+", "A", "A-",
@@ -429,13 +448,30 @@ func load_user_settings() -> void:
 		set_language(saved_lang)
 	else:
 		set_language("ru" if OS.get_locale_language().to_lower() == "ru" else "en")
-		
-	if bool(cfg.get_value("video", "fullscreen", false)):
-		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
+	
 	choosen_store_type = int(cfg.get_value("memory", "store_type", int(Servants_store_type.Memory))) as Servants_store_type
 	store_type_confirmed = bool(cfg.get_value("memory", "store_type_confirmed", false))
 	is_25d_mode = bool(cfg.get_value("video", "mode_25d", false))
 	apply_ui_scale(float(cfg.get_value("video", "ui_scale", 1.0)))
+	window_mode_index = int(cfg.get_value("video", "window_mode", 1 if bool(cfg.get_value("video", "fullscreen", false)) else 0))
+	vsync_enabled = bool(cfg.get_value("video", "vsync", true))
+	fps_limit = int(cfg.get_value("video", "fps_limit", 0))
+	bg_tone_index = int(cfg.get_value("video", "bg_tone", 0))
+	highlight_color_index = int(cfg.get_value("video", "highlight_color", 0))
+	anim_speed_mult = float(cfg.get_value("gameplay", "anim_speed", 1.0))
+	hide_dead_units_nodes = bool(cfg.get_value("gameplay", "hide_dead_units", false))
+	show_fsm_state = bool(cfg.get_value("gameplay", "show_fsm_state", false))
+	advanced_buffs_default = bool(cfg.get_value("gameplay", "advanced_buffs_default", false))
+	confirm_attack = bool(cfg.get_value("gameplay", "confirm_attack", true))
+	camera_autofocus_mode = int(cfg.get_value("camera", "autofocus_mode", 1))
+	camera_pan_speed = float(cfg.get_value("camera", "pan_speed", 0.05))
+	camera_zoom_speed = float(cfg.get_value("camera", "zoom_speed", 2.0))
+	camera_invert_pan = bool(cfg.get_value("camera", "invert_pan", false))
+	master_volume = float(cfg.get_value("audio", "master_volume", 100.0))
+	sfx_volume = float(cfg.get_value("audio", "sfx_volume", 100.0))
+	music_volume = float(cfg.get_value("audio", "music_volume", 100.0))
+	turn_sound_enabled = bool(cfg.get_value("audio", "turn_sound", true))
+	call_deferred("apply_all_settings")
 	
 	
 	var saved_nick: String = str(cfg.get_value("network", "nickname", "")).strip_edges()
@@ -461,6 +497,24 @@ func save_user_settings() -> void:
 	cfg.set_value("video", "resolution", saved_resolution)
 	cfg.set_value("video", "mode_25d", is_25d_mode)
 	cfg.set_value("video", "ui_scale", ui_scale)
+	cfg.set_value("video", "window_mode", window_mode_index)
+	cfg.set_value("video", "vsync", vsync_enabled)
+	cfg.set_value("video", "fps_limit", fps_limit)
+	cfg.set_value("video", "bg_tone", bg_tone_index)
+	cfg.set_value("video", "highlight_color", highlight_color_index)
+	cfg.set_value("gameplay", "anim_speed", anim_speed_mult)
+	cfg.set_value("gameplay", "hide_dead_units", hide_dead_units_nodes)
+	cfg.set_value("gameplay", "show_fsm_state", show_fsm_state)
+	cfg.set_value("gameplay", "advanced_buffs_default", advanced_buffs_default)
+	cfg.set_value("gameplay", "confirm_attack", confirm_attack)
+	cfg.set_value("camera", "autofocus_mode", camera_autofocus_mode)
+	cfg.set_value("camera", "pan_speed", camera_pan_speed)
+	cfg.set_value("camera", "zoom_speed", camera_zoom_speed)
+	cfg.set_value("camera", "invert_pan", camera_invert_pan)
+	cfg.set_value("audio", "master_volume", master_volume)
+	cfg.set_value("audio", "sfx_volume", sfx_volume)
+	cfg.set_value("audio", "music_volume", music_volume)
+	cfg.set_value("audio", "turn_sound", turn_sound_enabled)
 	if cfg.save(get_settings_path()) != OK:
 		cfg.save(SETTINGS_SAVE_PATH)
 
@@ -610,3 +664,97 @@ func apply_ui_scale(new_scale: float) -> void:
 	ui_scale = clampf(new_scale, 0.75, 1.5)
 	if get_tree() != null and get_tree().root != null:
 		get_tree().root.content_scale_factor = ui_scale
+
+func get_bg_tone_color() -> Color:
+	match bg_tone_index:
+		1: return Color(0.149, 0.149, 0.169, 1.0)
+		2: return Color(0.302, 0.302, 0.302, 1.0)
+		_: return Color(0.09, 0.09, 0.11, 1.0)
+
+func get_highlight_ring_color() -> Color:
+	match highlight_color_index:
+		1: return Color(0.92, 0.76, 0.30, 1.0)
+		2: return Color(0.25, 0.85, 0.45, 1.0)
+		_: return Color(0.88, 0.2, 0.25, 1.0)
+
+func get_anim_duration(base_seconds: float, min_seconds: float = 0.05) -> float:
+	if anim_speed_mult <= 0.0:
+		return min_seconds
+	return max(min_seconds, base_seconds / anim_speed_mult)
+
+func apply_all_settings() -> void:
+	apply_window_mode(window_mode_index)
+	DisplayServer.window_set_vsync_mode(
+		DisplayServer.VSYNC_ENABLED if vsync_enabled else DisplayServer.VSYNC_DISABLED
+	)
+	Engine.max_fps = fps_limit
+	apply_bg_tone()
+	apply_highlight_color()
+	apply_camera_settings()
+	apply_audio_settings()
+	apply_ui_scale(ui_scale)
+
+func apply_window_mode(mode_idx: int) -> void:
+	window_mode_index = clampi(mode_idx, 0, 2)
+	match window_mode_index:
+		1: DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
+		2: DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN)
+		_: DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+
+func apply_bg_tone() -> void:
+	RenderingServer.set_default_clear_color(get_bg_tone_color())
+
+func apply_highlight_color() -> void:
+	var tree := get_tree()
+	if tree == null:
+		return
+	for node in tree.get_nodes_in_group("map_elements"):
+		if is_instance_valid(node) and node.has_method("refresh_highlight_color"):
+			node.refresh_highlight_color()
+
+func apply_camera_settings() -> void:
+	var tree := get_tree()
+	if tree == null:
+		return
+	var cam: Camera3D = tree.root.get_viewport().get_camera_3d()
+	if is_instance_valid(cam) and cam.has_method("apply_camera_settings"):
+		cam.apply_camera_settings()
+
+func apply_audio_settings() -> void:
+	_set_bus_volume_pct("Master", master_volume)
+	_set_bus_volume_pct("SFX", sfx_volume)
+	_set_bus_volume_pct("Music", music_volume)
+
+func _set_bus_volume_pct(bus_name: String, pct: float) -> void:
+	var idx: int = AudioServer.get_bus_index(bus_name)
+	if idx < 0:
+		return
+	var lin: float = clampf(pct / 100.0, 0.0, 1.0)
+	AudioServer.set_bus_mute(idx, lin <= 0.001)
+	AudioServer.set_bus_volume_db(idx, linear_to_db(max(0.001, lin)))
+
+func reset_settings_to_defaults() -> void:
+	saved_resolution = "1280x720"
+	window_mode_index = 0
+	vsync_enabled = true
+	fps_limit = 0
+	bg_tone_index = 0
+	highlight_color_index = 0
+	ui_scale = 1.0
+	is_25d_mode = false
+	anim_speed_mult = 1.0
+	hide_dead_units_nodes = false
+	show_fsm_state = false
+	advanced_buffs_default = false
+	confirm_attack = true
+	camera_autofocus_mode = 1
+	camera_pan_speed = 0.05
+	camera_zoom_speed = 2.0
+	camera_invert_pan = false
+	master_volume = 100.0
+	sfx_volume = 100.0
+	music_volume = 100.0
+	turn_sound_enabled = true
+	apply_all_settings()
+	set_25d_mode(false)
+	save_user_settings()

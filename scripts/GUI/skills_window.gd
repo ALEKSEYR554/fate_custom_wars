@@ -116,7 +116,8 @@ func _update_cooldown_ui() -> void:
 	var ap_ok: bool = (not needs_ap) or (Globals.self_action_points >= 1)
 	var cd_ok: bool = free_unequip or (not is_nan(cd) and cd <= 0)
 	var is_immob: bool = is_instance_valid(_players_handler) and (_players_handler.buffs_handler.get_immobilizing_buff_reason(_current_char_info) != "")
-	use_skill_button.disabled = (not Globals.is_my_turn) or is_immob or (not node.skills_enabled) or (not ap_ok) or (not cd_ok)
+	var summon_skill_ok: bool = (not node.summon_check) or (int(node.game_stats.get("skill_used_this_turn", 0)) < 1)
+	use_skill_button.disabled = (not Globals.is_my_turn) or is_immob or (not node.skills_enabled) or (not ap_ok) or (not cd_ok) or (not summon_skill_ok)
 
 func _on_use_skill_pressed() -> void:
 	var skill_id: int = skills_tab_container.current_tab
