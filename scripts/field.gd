@@ -74,7 +74,8 @@ func _ready():
 @rpc("authority", "call_local", "reliable")
 func rpc_generate_map_with_seed(new_seed: int) -> void:
 	map_seed = new_seed
-	print("Сеть: Генерация карты с сидом ", map_seed)
+	if not Globals.fast_sim:
+		print("Сеть: Генерация карты с сидом ", map_seed)
 	
 	_clear_map()
 	generate_map()
@@ -246,6 +247,8 @@ func _spawn_cells():
 # ==========================================
 
 func update_lines_visuals() -> void:
+	if Globals.fast_sim:
+		return
 	if lines_mesh_instance == null:
 		lines_mesh_instance = MeshInstance3D.new()
 		lines_mesh_instance.add_to_group("map_elements")
@@ -673,6 +676,14 @@ func capture_cell_with_config(cell_id: int, config: Dictionary) -> void:
 func rpc_sync_cell_preference(cell_id: int, config: Dictionary) -> void:
 	cell_preference[cell_id] = config.duplicate(true)
 	_apply_cell_visual_from_preference(cell_id)
+	Globals.record_event("cell_update", 
+		{
+			"id": cell_id, 
+			"blocked": bool(config.get("Blocked", false)), 
+			"owner": str(config.get("Owner", "")), 
+			"stats_up": int(config.get("Stats Up By", 0))
+		}
+	)
 	if cell_id == _hovered_cell_id:
 		_update_cell_tooltip(cell_id)
 
@@ -834,6 +845,7 @@ func get_cells_ids_with_enemies_available_to_attack_for_char_info_in_range(char_
 
 func move_char_info_from_cell_id1_to_cell_id2(char_info_to_move: CharInfo, cell_id1: int, cell_id2: int, move_mounts: bool = true) -> void:
 	_update_cell_occupancy_local(char_info_to_move, cell_id1, cell_id2)
+	Globals.record_event("move", {"uid": char_info_to_move.get_uniq_id(), "from": cell_id1, "to": cell_id2})
 	var node = char_info_to_move.get_node()
 	if not is_instance_valid(node):
 		return
@@ -843,7 +855,7 @@ func move_char_info_from_cell_id1_to_cell_id2(char_info_to_move: CharInfo, cell_
 	
 	rpc("rpc_sync_movement", char_info_to_move.to_dictionary(), cell_id1, cell_id2)
 	
-	if cell_id1 == -1:
+	if cell_id1 == -1 or Globals.fast_sim:
 		# Мгновенное появление (спавн / выход из Presence Concealment)
 		node.position = target_3d
 	else:
@@ -1183,6 +1195,8 @@ func _hide_cell_tooltip() -> void:
 		_cell_tooltip_panel.visible = false
 
 func _update_cell_tooltip(cell_id: int) -> void:
+	if Globals.fast_sim:
+		return
 	var cfg: Dictionary = cell_preference.get(cell_id, {})
 	if cfg.is_empty():
 		if is_instance_valid(_cell_tooltip_panel):

@@ -241,7 +241,7 @@ func _fill_skills_tab(ci: CharInfo, node: Node) -> void:
 		{"key": "Second Skill", "skill_id": 1, "class_skill_id": 0, "cd_idx": 1, "num_label": 2},
 		{"key": "Third Skill", "skill_id": 2, "class_skill_id": 0, "cd_idx": 2, "num_label": 3}
 	]
-	for cls_i in range(1, 10):
+	for cls_i in range(1, 100):
 		var c_key: String = "Class Skill %d" % cls_i
 		if not skills_dict.has(c_key):
 			break

@@ -107,8 +107,8 @@ var master_volume: float = 100.0
 var sfx_volume: float = 100.0
 var music_volume: float = 100.0
 var turn_sound_enabled: bool = true
-
 #endregion
+
 const RANKS: Array[String] = [
 	"EX",
 	"A+++", "A++", "A+", "A", "A-",
@@ -125,8 +125,14 @@ const CLASS_NAMES: Array[String] = [
 
 var hide_dead_units_nodes: bool = false # если true — скрывать спрайт после смерти (настройка на будущее)
 
+var fast_sim: bool = false
+var max_training_rounds: int = 40
+var match_recorder: MatchRecorder = MatchRecorder.new()
+var record_matches_by_default: bool = true
+
 ##[code]res://servants/[/code]
 var servants_folder
+var bot_weights_folder: String = ""
 func _ready() -> void:
 	if !OS.has_feature("mobile"):
 		Globals.user_folder = OS.get_executable_path().get_base_dir()
@@ -135,9 +141,16 @@ func _ready() -> void:
 	
 	GAME_VERSION = str(ProjectSettings.get_setting("application/config/version", "0.5.0"))
 	servants_folder = Globals.user_folder + "/servants/"
+	bot_weights_folder = Globals.user_folder + "/bot_weights/"
+	var user_args: PackedStringArray = OS.get_cmdline_user_args()
+	if ("--fast-sim" in user_args) or ("--train" in user_args):
+		fast_sim = true
 	load_translation_files()
-	load_user_settings()
+	if not fast_sim:
+		load_user_settings()
 	characters_names = get_all_servants_subfolders_name()
+	if fast_sim:
+		choosen_store_type = Servants_store_type.Disk
 	preload_all_servant_sprites()
 
 func sleep(seconds:float):
@@ -201,6 +214,7 @@ func _read_png_dimensions(full_path: String) -> Vector2i:
 
 func _accumulate_sprite_ram_estimate(full_path: String) -> void:
 	total_sprites_count += 1
+	if fast_sim: return
 	var dims: Vector2i = _read_png_dimensions(full_path)
 	if dims.x <= 0 or dims.y <= 0:
 		estimated_sprites_ram_mb += 10.0
@@ -471,6 +485,7 @@ func load_user_settings() -> void:
 	sfx_volume = float(cfg.get_value("audio", "sfx_volume", 100.0))
 	music_volume = float(cfg.get_value("audio", "music_volume", 100.0))
 	turn_sound_enabled = bool(cfg.get_value("audio", "turn_sound", true))
+	record_matches_by_default = bool(cfg.get_value("general", "record_matches", true))
 	call_deferred("apply_all_settings")
 	
 	
@@ -488,6 +503,7 @@ func load_user_settings() -> void:
 func save_user_settings() -> void:
 	var cfg := ConfigFile.new()
 	cfg.set_value("general", "language", TranslationServer.get_locale().left(2).to_lower())
+	cfg.set_value("general", "record_matches", record_matches_by_default)
 	cfg.set_value("video", "fullscreen", DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN)
 	cfg.set_value("memory", "store_type", int(choosen_store_type))
 	cfg.set_value("memory", "store_type_confirmed", store_type_confirmed)
@@ -530,6 +546,8 @@ func reset_match_state() -> void:
 	self_action_points = 0
 	current_round = 1
 	current_time_of_day = "Day"
+	if match_recorder != null:
+		match_recorder.stop()
 
 func load_character_sprites(servants_folder_path: String, folder: String) -> Array:
 	var ascensions: Array = []
@@ -566,6 +584,8 @@ func _generate_new_puid() -> String:
 	return UUID.v4()
 
 func _load_or_generate_persistent_id():
+	if fast_sim:
+		return
 	print("_load_or_generate_persistent_id\n\n")
 	var file = FileAccess.open(PUID_SAVE_PATH, FileAccess.READ)
 
@@ -758,3 +778,11 @@ func reset_settings_to_defaults() -> void:
 	apply_all_settings()
 	set_25d_mode(false)
 	save_user_settings()
+
+func record_event(event_type: String, data: Dictionary = {}) -> void:
+	if match_recorder != null:
+		match_recorder.record(event_type, data)
+
+func _exit_tree() -> void:
+	if match_recorder != null:
+		match_recorder.stop()

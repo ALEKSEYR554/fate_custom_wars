@@ -490,7 +490,8 @@ func apply_damage_to_char_info(
 	node.add_game_stat("total_damage_taken", damage_amount)
 	if attacker != null and attacker.is_valid():
 		attacker.get_node().add_game_stat("total_damage_dealt", damage_amount)
-		
+	
+	Globals.record_event("damage", {"target": defender.get_uniq_id(), "attacker": attacker.get_uniq_id() if attacker != null else "", "amount": damage_amount, "hp": node.hp})
 	gui.rpc("add_battle_log_rpc", "%s took %d damage (HP: %d/%d)" % [node.name, damage_amount, node.hp, max_hp])
 	players_handler.broadcast_unit_state(defender)
 	players_handler.rpc(
@@ -547,6 +548,7 @@ func handle_unit_death(dead_char: CharInfo, killer_char: CharInfo = null, bypass
 	# 3. Полная смерть
 	node.total_dead = true
 	node.hp = 0
+	Globals.record_event("death", {"uid": dead_char.get_uniq_id(), "killer": killer_char.get_uniq_id() if killer_char != null else ""})
 	gui.rpc("add_battle_log_rpc", "%s has been defeated!" % node.name)
 	players_handler.rpc("play_unit_death_visual_rpc", dead_char.to_dictionary())
 	

@@ -93,6 +93,7 @@ func resolve_action_stack() -> void:
 	_is_resolving = true
 	current_state = State.Resolving_stack
 	
+	
 	while actions_stack.size() > 0:
 		if turns_handler.is_game_over:
 			actions_stack.clear()
@@ -101,7 +102,8 @@ func resolve_action_stack() -> void:
 		if active_input_request != null or is_waiting_animation:
 			break
 		var current_action: GameAction = actions_stack.pop_back()
-		print("FSM resolving stack action = ", current_action)
+		
+		if not Globals.fast_sim: print("FSM resolving stack action = ", current_action)
 		handle_game_action(current_action)
 		
 	_is_resolving = false
@@ -155,7 +157,8 @@ func request_input(
 		bot_controller.on_input_requested(req)
 		return
 	var target_peer_id: int = target_char.peer_id
-	print("FSM -> Sending InputRequest ", InputRequest.Type.find_key(request_type), " to ", target_char, " (peer ", target_peer_id, ")")
+	if not Globals.fast_sim: 
+		print("FSM -> Sending InputRequest ", InputRequest.Type.find_key(request_type), " to ", target_char, " (peer ", target_peer_id, ")")
 	if not NetworkManager.safe_rpc_to_char(gui, target_char, "handle_input_request_from_server", [req.to_dictionary()]):
 		gui.rpc(
 			"add_battle_log_rpc",
@@ -322,6 +325,14 @@ func _handle_dice_roll_response(req: InputRequest) -> void:
 	var roller_peer_id: int = req.target_char.peer_id
 	var action_label: String = dice_action_type if dice_action_type != "" else "Roll"
 	
+	Globals.record_event("dice", {
+		"uid": req.target_char.get_uniq_id(),
+		"action": action_label,
+		"main": int(dice_result["main_dice"]),
+		"crit": int(dice_result["crit_dice"]),
+		"def": int(dice_result["defence_dice"])
+	})
+	
 	NetworkManager.safe_rpc_to_peer(gui, roller_peer_id, "hide_dices_panel_from_server")
 	NetworkManager.safe_rpc_to_peer(gui, roller_peer_id, "update_previous_roll_rpc", [dice_result])
 	gui.rpc("show_shared_dice_roll_rpc", req.target_char.to_dictionary(), action_label, dice_result)
@@ -348,15 +359,22 @@ func _handle_dice_roll_response(req: InputRequest) -> void:
 		action_label
 	])
 	
+	if Globals.fast_sim:
+		is_waiting_animation = false
+		call_deferred("_finish_dice_roll_response", req, dice_result, dice_action_type)
+		return
+
 	var wait_time: float = 0.85 if req.target_char.is_bot() else 1.5
 	await get_tree().create_timer(wait_time).timeout
-	
 	is_waiting_animation = false
+	_finish_dice_roll_response(req, dice_result, dice_action_type)
 	
+
+func _finish_dice_roll_response(req: InputRequest, dice_result: Dictionary, dice_action_type: String) -> void:
 	if turns_handler.is_game_over or req.target_char == null or not req.target_char.is_valid() or req.target_char.get_node().total_dead:
 		resolve_action_stack()
 		return
-	
+
 	var rerolls_left: int = 0
 	if req.payload.has("rerolls_left"):
 		rerolls_left = int(req.payload["rerolls_left"])
@@ -364,7 +382,7 @@ func _handle_dice_roll_response(req: InputRequest) -> void:
 		for buff in buffs_handler.get_all_buffs_with_name(req.target_char, "Dice Reroll"):
 			if str(buff.get("Action", "")).to_lower() == dice_action_type.to_lower():
 				rerolls_left += int(buff.get("Power", 1))
-				
+
 	if rerolls_left > 0:
 		request_input(
 			req.target_char,
@@ -389,7 +407,7 @@ func _handle_dice_roll_response(req: InputRequest) -> void:
 			}
 		)
 		return
-		
+
 	_resume_after_input(req, {"dice_result": dice_result})
 
 
@@ -456,6 +474,17 @@ func _resume_after_input(req: InputRequest, response_data: Dictionary) -> void:
 	
 	var resume_action := GameAction.new(req.target_char, req.resume_action_name, null, merged_data)
 	push_action(resume_action)
+	
+	if req.type != InputRequest.Type.DICE_ROLL:
+		Globals.record_event("input", 
+			{
+				"uid": req.target_char.get_uniq_id() if req.target_char != null else "",
+				"type": InputRequest.Type.find_key(req.type),
+				"resume": req.resume_action_name,
+				"resp": response_data
+			}
+		)
+	
 	resolve_action_stack()
 
 
@@ -466,6 +495,15 @@ func _resume_after_input(req: InputRequest, response_data: Dictionary) -> void:
 func submit_action_from_server(action: GameAction) -> void:
 	if not multiplayer.is_server():
 		return
+	
+	Globals.record_event("intent", {
+	 	"uid": action.source_char.get_uniq_id() if action.source_char != null else "",
+	 	"pu_id": action.source_char.pu_id if action.source_char != null else "",
+	 	"ap": turns_handler.get_action_points(action.source_char.pu_id) if action.source_char != null else 0,
+	 	"action": action.action_name,
+	 	"data": action.net_data
+	 })
+	
 	push_action(action)
 	resolve_action_stack()
 

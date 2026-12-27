@@ -42,6 +42,12 @@ const PAUSE_MENU_SCENE = preload("res://scenes/gui/pause_menu.tscn")
 var pause_menu: Control
 var items_action_button: Button
 
+@onready var make_action_button: Button = $middle_up_HBoxContainer/make_action_Button
+var actions_dropdown_panel: PanelContainer
+var _actions_is_closing: bool = false
+var _actions_tween: Tween = null
+const STYLE_ACTIONS_PANEL: StyleBoxFlat = preload("res://styles/panels/panel_micro_card.tres")
+
 var gui_windows_dictionary: Dictionary = {}
 
 var phantasm_action_button: Button
@@ -133,6 +139,30 @@ func _ready() -> void:
 	)
 	actions_choose_v_box_container.add_child(items_action_button)
 	actions_choose_v_box_container.move_child(items_action_button, 5)
+	
+	# Оборачиваем список действий в выпадающую панель под кнопкой MAKE ACTION
+	actions_dropdown_panel = PanelContainer.new()
+	actions_dropdown_panel.name = "ActionsDropdownPanel"
+	actions_dropdown_panel.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	actions_dropdown_panel.add_theme_stylebox_override("panel", STYLE_ACTIONS_PANEL)
+	actions_dropdown_panel.visible = false
+	add_child(actions_dropdown_panel)
+	if is_instance_valid(pause_menu):
+		move_child(actions_dropdown_panel, pause_menu.get_index())
+
+	actions_choose_v_box_container.add_theme_constant_override("separation", 3)
+	actions_choose_v_box_container.visible = true
+	actions_choose_v_box_container.reparent(actions_dropdown_panel)
+	# Приводим пункты меню к пропорциональному размеру под кнопкой
+	for child in actions_choose_v_box_container.get_children():
+		if child is Button:
+			child.add_theme_font_size_override("font_size", 14)
+
+	get_viewport().size_changed.connect(_on_actions_anchor_changed)
+	make_action_button.item_rect_changed.connect(_on_actions_anchor_changed)
+	call_deferred("_sync_make_action_width")
+	
+	gui_windows_dictionary["actions_buttons"] = [actions_dropdown_panel]
 	
 	var log_btn := Button.new()
 	log_btn.text = "UI_LOG_BUTTON"
@@ -226,6 +256,11 @@ func _on_return_to_menu_button_pressed() -> void:
 	dlg.popup_centered()
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		if is_instance_valid(actions_dropdown_panel) and actions_dropdown_panel.visible:
+			var click_pos: Vector2 = event.position
+			if not actions_dropdown_panel.get_global_rect().has_point(click_pos) and not make_action_button.get_global_rect().has_point(click_pos):
+				_close_actions_dropdown()
 	if not (event is InputEventKey and event.pressed and not event.is_echo()):
 		return
 	if event.keycode == KEY_ESCAPE:
@@ -253,6 +288,8 @@ func _has_any_free_window_open() -> bool:
 		if gui_windows_dictionary.has(key):
 			for w in gui_windows_dictionary[key]:
 				if is_instance_valid(w) and w.visible:
+					if w == actions_dropdown_panel and _actions_is_closing:
+						continue
 					return true
 	if current_input_request == null:
 		for key in ["damage_type", "dices"]:
@@ -388,11 +425,13 @@ func _on_choice_window_confirmed(choice_id: String) -> void:
 
 @rpc("authority", "call_local", "reliable")
 func play_dice_roll_animation_from_server(data: Dictionary) -> void:
+	if Globals.fast_sim: return
 	dices_main_panel_container.visible = true
 	dices_main_panel_container.roll_dices_with_result_data(data)
 
 @rpc("authority", "call_local", "reliable")
 func update_previous_roll_rpc(dice_result: Dictionary) -> void:
+	if Globals.fast_sim: return
 	if is_instance_valid(game_hud):
 		game_hud.update_previous_roll(dice_result)
 
@@ -402,20 +441,24 @@ func hide_dices_panel_from_server() -> void:
 
 @rpc("authority", "call_local", "reliable")
 func show_info_label_with_text_rpc(info_text: Variant) -> void:
+	if Globals.fast_sim: return
 	show_info_label_with_text(info_text)
 
 @rpc("authority", "call_local", "reliable")
 func show_current_state_on_client(state: int) -> void:
+	if Globals.fast_sim: return
 	var state_text: String = fsm.State.find_key(state)
 	if is_instance_valid(game_hud):
 		game_hud.update_state_text(state_text)
 
 @rpc("authority", "call_local", "reliable")
 func add_battle_log_rpc(message: Variant) -> void:
+	if Globals.fast_sim: return
 	if is_instance_valid(game_hud):
 		game_hud.add_log_message(message)
 
 func refresh_hud() -> void:
+	if Globals.fast_sim: return
 	if is_instance_valid(game_hud):
 		game_hud.refresh_all()
 
@@ -489,15 +532,99 @@ func show_info_label_with_text(info_text: Variant) -> void:
 func _on_make_action_button_pressed() -> void:
 	if not can_open_free_gui_window():
 		return
+	if actions_dropdown_panel.visible and not _actions_is_closing:
+		_close_actions_dropdown()
+		return
 	update_turn_ui_state()
-	hide_all_gui_windows("actions_buttons")
+	hide_all_gui_windows("all")
+	_open_actions_dropdown()
 
 func _on_cancel_action_button_pressed() -> void:
-	actions_choose_v_box_container.visible = false
+	_close_actions_dropdown()
 
 func _on_move_action_button_pressed() -> void:
-	actions_choose_v_box_container.visible = false
+	_close_actions_dropdown(true)
 	NetworkManager.send_action("Move Requested")
+
+func _sync_make_action_width() -> void:
+	if not is_instance_valid(actions_dropdown_panel) or not is_instance_valid(make_action_button):
+		return
+	var menu_min_w: float = actions_dropdown_panel.get_combined_minimum_size().x
+	if absf(make_action_button.custom_minimum_size.x - menu_min_w) > 0.5:
+		make_action_button.custom_minimum_size.x = menu_min_w
+
+func _on_actions_anchor_changed() -> void:
+	if is_instance_valid(actions_dropdown_panel) and actions_dropdown_panel.visible:
+		_update_actions_dropdown_geometry()
+
+func _update_actions_dropdown_geometry() -> void:
+	if not is_instance_valid(actions_dropdown_panel) or not is_instance_valid(make_action_button):
+		return
+	var btn_rect: Rect2 = make_action_button.get_global_rect()
+	var target_size: Vector2 = actions_dropdown_panel.get_combined_minimum_size()
+	var w: float = maxf(btn_rect.size.x, target_size.x)
+	actions_dropdown_panel.size = Vector2(w, target_size.y)
+
+	var vp_size: Vector2 = get_viewport().get_visible_rect().size
+	var pos := Vector2(btn_rect.position.x, btn_rect.end.y)
+	if pos.x + w > vp_size.x - 8.0:
+		pos.x = vp_size.x - w - 8.0
+	if pos.y + target_size.y > vp_size.y - 8.0:
+		pos.y = maxf(8.0, btn_rect.position.y - target_size.y)
+	actions_dropdown_panel.position = Vector2(maxf(8.0, pos.x), pos.y)
+
+func _open_actions_dropdown() -> void:
+	if not is_instance_valid(actions_dropdown_panel) or not is_instance_valid(make_action_button):
+		return
+	var was_closing: bool = _actions_is_closing
+	_actions_is_closing = false
+	if _actions_tween != null:
+		_actions_tween.kill()
+		_actions_tween = null
+
+	_sync_make_action_width()
+	actions_dropdown_panel.visible = true
+	actions_dropdown_panel.reset_size()
+	_update_actions_dropdown_geometry()
+	actions_dropdown_panel.pivot_offset = Vector2.ZERO
+
+	if not was_closing:
+		actions_dropdown_panel.scale = Vector2(1.0, 0.0)
+		actions_dropdown_panel.modulate.a = 0.0
+
+	var dur: float = Globals.get_anim_duration(0.14, 0.02)
+	_actions_tween = create_tween().set_parallel(true)
+	_actions_tween.tween_property(actions_dropdown_panel, "scale:y", 1.0, dur).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_actions_tween.tween_property(actions_dropdown_panel, "modulate:a", 1.0, dur).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+
+func _close_actions_dropdown(instant: bool = false) -> void:
+	if not is_instance_valid(actions_dropdown_panel) or not actions_dropdown_panel.visible:
+		return
+	if _actions_is_closing and not instant:
+		return
+	if _actions_tween != null:
+		_actions_tween.kill()
+		_actions_tween = null
+
+	if instant:
+		_actions_is_closing = false
+		actions_dropdown_panel.scale = Vector2.ONE
+		actions_dropdown_panel.modulate = Color.WHITE
+		actions_dropdown_panel.visible = false
+		return
+
+	_actions_is_closing = true
+	actions_dropdown_panel.pivot_offset = Vector2.ZERO
+	var dur: float = Globals.get_anim_duration(0.11, 0.02)
+	_actions_tween = create_tween().set_parallel(true)
+	_actions_tween.tween_property(actions_dropdown_panel, "scale:y", 0.0, dur).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	_actions_tween.tween_property(actions_dropdown_panel, "modulate:a", 0.0, dur).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	_actions_tween.chain().tween_callback(func():
+		_actions_is_closing = false
+		actions_dropdown_panel.scale = Vector2.ONE
+		actions_dropdown_panel.modulate = Color.WHITE
+		actions_dropdown_panel.visible = false
+	)
 
 func _on_attack_action_button_pressed() -> void:
 	if not can_open_free_gui_window():
@@ -657,6 +784,8 @@ func update_turn_ui_state() -> void:
 	if is_instance_valid(items_action_button):
 		items_action_button.visible = has_items
 		items_action_button.disabled = not can_act_turn
+	
+	_sync_make_action_width()
 
 func _on_phantasm_action_button_pressed() -> void:
 	hide_all_gui_windows("all")
@@ -678,10 +807,12 @@ func can_open_free_gui_window() -> bool:
 # Добавить два RPC-метода рядом с play_dice_roll_animation_from_server:
 @rpc("authority", "call_local", "reliable")
 func show_shared_dice_roll_rpc(roller_dic: Dictionary, action_label: String, dice_result: Dictionary) -> void:
+	if Globals.fast_sim: return
 	if is_instance_valid(game_hud):
 		game_hud.show_shared_dice_roll(roller_dic, action_label, dice_result)
 
 @rpc("authority", "call_local", "reliable")
 func show_combat_alert_rpc(msg_payload: Variant) -> void:
+	if Globals.fast_sim: return
 	if is_instance_valid(game_hud):
 		game_hud.show_combat_alert(msg_payload)

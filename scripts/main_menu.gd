@@ -60,11 +60,8 @@ func _ready() -> void:
 	%PORT_LineEdit.text = Globals.last_connect_port
 	_populate_host_ips()
 	
-	bot_difficulty_option_button.clear()
-	for diff_item in [["BOT_EASY", "Easy"], ["BOT_NORMAL", "Normal"], ["BOT_HARD", "Hard"]]:
-		bot_difficulty_option_button.add_item(diff_item[0])
-		bot_difficulty_option_button.set_item_metadata(bot_difficulty_option_button.item_count - 1, diff_item[1])
-	bot_difficulty_option_button.select(1) # Normal по умолчанию
+	bot_difficulty_option_button.clip_text = true
+	_refresh_bot_profiles_dropdown()
 	
 	if Globals.needs_memory_warning_prompt:
 		call_deferred("_show_memory_warning_dialog")
@@ -140,6 +137,7 @@ func _on_host_button_pressed() -> void:
 		else:
 			host_port_line_edit.text = "1234"
 	_populate_host_ips()
+	_refresh_bot_profiles_dropdown()
 	_show_screen("host")
 	update_lobby_slots()
 
@@ -284,10 +282,14 @@ func _on_add_bot_button_pressed() -> void:
 	if Globals.pu_id_player_info.size() >= 6:
 		return
 	var sel_idx: int = max(0, bot_difficulty_option_button.selected)
-	var diff: String = str(bot_difficulty_option_button.get_item_metadata(sel_idx))
-	if diff == "":
-		diff = "Normal"
-	if host_scene_node_3d.add_bot(diff):
+	var meta_val = bot_difficulty_option_button.get_item_metadata(sel_idx)
+	var added: bool = false
+	if typeof(meta_val) == TYPE_DICTIONARY and str(meta_val.get("kind", "")) == "profile":
+		added = host_scene_node_3d.add_bot("Hard", meta_val.get("profile", {}))
+	else:
+		var diff: String = str(meta_val.get("difficulty", "Normal")) if typeof(meta_val) == TYPE_DICTIONARY else "Normal"
+		added = host_scene_node_3d.add_bot(diff)
+	if added:
 		if int(players_count_spin_box.value) < Globals.pu_id_player_info.size():
 			players_count_spin_box.value = Globals.pu_id_player_info.size()
 		update_lobby_slots()
@@ -335,3 +337,38 @@ func _show_memory_warning_dialog() -> void:
 	)
 	main_menu_gui.add_child(dlg)
 	dlg.popup_centered()
+
+func _refresh_bot_profiles_dropdown() -> void:
+	if Globals.fast_sim:
+		return
+	var prev_text: String = ""
+	if bot_difficulty_option_button.selected >= 0:
+		prev_text = bot_difficulty_option_button.get_item_text(bot_difficulty_option_button.selected)
+
+	bot_difficulty_option_button.clear()
+	for diff_item in [["BOT_EASY", "Easy"], ["BOT_NORMAL", "Normal"], ["BOT_HARD", "Hard"]]:
+		bot_difficulty_option_button.add_item(diff_item[0])
+		bot_difficulty_option_button.set_item_metadata(
+			bot_difficulty_option_button.item_count - 1,
+			{"kind": "builtin", "difficulty": diff_item[1]}
+		)
+
+	BotWeights.ensure_example_profile(Globals.bot_weights_folder)
+	for prof in BotWeights.list_available_profiles(Globals.bot_weights_folder):
+		var meta: Dictionary = prof.get("meta", {})
+		var label: String = "[JSON] %s" % str(meta.get("name", "Custom"))
+		bot_difficulty_option_button.add_item(label)
+		bot_difficulty_option_button.set_item_metadata(
+			bot_difficulty_option_button.item_count - 1,
+			{"kind": "profile", "profile": prof}
+		)
+
+	var restored: bool = false
+	if prev_text != "":
+		for i in range(bot_difficulty_option_button.item_count):
+			if bot_difficulty_option_button.get_item_text(i) == prev_text:
+				bot_difficulty_option_button.select(i)
+				restored = true
+				break
+	if not restored:
+		bot_difficulty_option_button.select(1) # Normal по умолчанию

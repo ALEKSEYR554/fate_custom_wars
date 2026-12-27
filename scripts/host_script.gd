@@ -269,21 +269,29 @@ func _on_host_button_pressed() -> void:
 func _on_start_game_button_pressed() -> void:
 	main_menu.game_start_button_pressed_by_host()
 
-func add_bot(difficulty: String = "Normal") -> bool:
+func add_bot(difficulty: String = "Normal", custom_profile: Dictionary = {}) -> bool:
 	if not multiplayer.is_server() or Globals.is_game_started:
 		return false
 	if Globals.pu_id_player_info.size() >= MAX_PLAYERS:
 		return false
-		
+
 	var bot_count: int = 0
 	for p_info: PeerInfo in Globals.pu_id_player_info.values():
 		if p_info.is_bot:
 			bot_count += 1
-			
+
 	var bot_puid: String = "bot_" + Globals.UUID.v4()
 	var bot_info := PeerInfo.new(-1, true)
-	bot_info.bot_difficulty = difficulty
-	bot_info.nickname = "Bot %d (%s)" % [bot_count + 1, difficulty]
+	if not custom_profile.is_empty():
+		var prof_name: String = str(custom_profile.get("meta", {}).get("name", "Custom")).left(20)
+		# Пользовательские веса работают на ветке Hard (полный скоринг без случайного отключения весов)
+		bot_info.bot_difficulty = "Hard"
+		bot_info.bot_weights = custom_profile.get("weights", {}).duplicate(true)
+		bot_info.bot_profile_name = prof_name
+		bot_info.nickname = "Bot %d (%s)" % [bot_count + 1, prof_name]
+	else:
+		bot_info.bot_difficulty = difficulty
+		bot_info.nickname = "Bot %d (%s)" % [bot_count + 1, difficulty]
 	bot_info.action_points = 0
 	bot_info.starting_servant_info = _pick_random_servant_for_bot()
 	Globals.pu_id_player_info[bot_puid] = bot_info

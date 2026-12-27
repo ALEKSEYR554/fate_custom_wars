@@ -261,7 +261,7 @@ func apply_buff_to_char_info(target_char: CharInfo, buff_info_raw: Dictionary, c
 	
 	match buff_name:
 		"Heal":
-			heal_char_info(target_char, int(buff_info.get("Power", 5)))
+			heal_char_info(target_char, int(buff_info.get("Power", 5)), "normal", caster_char)
 		"HP Drain":
 			heal_char_info(target_char, -int(buff_info.get("Power", 5)), "drain")
 		"NP Charge", "Charge NP":
@@ -319,7 +319,22 @@ func apply_buff_to_char_info(target_char: CharInfo, buff_info_raw: Dictionary, c
 			node.buffs.append(buff_info)
 		_:
 			node.buffs.append(buff_info)
-			
+	
+	if caster_char != null and caster_char.is_valid() and not caster_char.equals(target_char):
+		var caster_node = caster_char.get_node()
+		var b_types: Array = get_buff_types(buff_info)
+		if caster_char.pu_id != target_char.pu_id and (target_char.pu_id in players_handler.teams_handler.get_allies_pu_ids(caster_char.pu_id)):
+			if buff_name in ["NP Charge", "Charge NP"]:
+				caster_node.add_game_stat("ally_np_given", int(buff_info.get("Power", 1)))
+			elif buff_name != "Heal" and (("Buff Positive Effect" in b_types) or buff_name in ["Reduce Skills Cooldown", "Debuff Removal"]):
+				caster_node.add_game_stat("ally_buffs_given", 1)
+		elif target_char.pu_id in players_handler.teams_handler.get_enemies_pu_ids(caster_char.pu_id):
+			if ("Buff Negative Effect" in b_types) or buff_name == "NP Discharge":
+				caster_node.add_game_stat("enemy_debuffs_given", 1)
+	
+	
+	
+	
 	gui.rpc("add_battle_log_rpc", "%s received buff: %s" % [target_char.servant_name, buff_info.get("Display Name", buff_name)])
 	players_handler.broadcast_unit_state(target_char)
 	if not (buff_name in ["Heal", "HP Drain", "NP Charge", "Charge NP", "NP Discharge", "Multiply NP"]):
@@ -513,7 +528,7 @@ func clamp_hp_to_max(char_info: CharInfo) -> void:
 		node.hp = max_hp
 		players_handler.broadcast_unit_state(char_info)
 
-func heal_char_info(char_info: CharInfo, amount: int, type: String = "normal") -> void:
+func heal_char_info(char_info: CharInfo, amount: int, type: String = "normal", caster_char: CharInfo = null) -> void:
 	var node = char_info.get_node()
 	if not is_instance_valid(node) or node.total_dead:
 		return
@@ -533,8 +548,17 @@ func heal_char_info(char_info: CharInfo, amount: int, type: String = "normal") -
 					heal_amount *= int(buff.get("Power", 1))
 					
 	var new_hp: int = clamp(int(node.hp) + heal_amount, 1, max_hp)
+	
+	var actual_healed: int = new_hp - int(node.hp)
+	if actual_healed > 0 and caster_char != null and caster_char.is_valid() and caster_char.pu_id != char_info.pu_id:
+		if char_info.pu_id in players_handler.teams_handler.get_allies_pu_ids(caster_char.pu_id):
+			caster_char.get_node().add_game_stat("ally_heal_given", actual_healed)
+	
 	node.hp = new_hp
 	gui.rpc("add_battle_log_rpc", "%s HP changed by %d -> %d/%d" % [node.name, heal_amount, new_hp, max_hp])
+	
+	Globals.record_event("heal", {"uid": char_info.get_uniq_id(), "amount": heal_amount, "hp": new_hp})
+	
 	players_handler.broadcast_unit_state(char_info)
 	if heal_amount >= 0:
 		players_handler.rpc("play_unit_feedback_rpc", char_info.to_dictionary(), "+%d HP" % heal_amount, Color(0.3, 1.0, 0.4), Color(0.5, 2.0, 0.6, 1.0))
@@ -569,6 +593,7 @@ func charge_np_for_char_info(char_info: CharInfo, amount: int, source: String = 
 					
 	node.phantasm_charge = clamp(int(node.phantasm_charge) + delta, 0, 12)
 	gui.rpc("add_battle_log_rpc", "%s NP %+d -> %d/12" % [node.name, delta, node.phantasm_charge])
+	Globals.record_event("np_change", {"uid": target.get_uniq_id(), "delta": delta, "np": node.phantasm_charge, "source": source})
 	players_handler.broadcast_unit_state(target)
 	if delta > 0:
 		players_handler.rpc(

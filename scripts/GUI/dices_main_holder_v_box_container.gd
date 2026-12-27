@@ -10,7 +10,8 @@ extends Control
 signal roll_dices_button_pressed
 
 func _init() -> void:
-	print("inited my_name=",self.name)
+	if not Globals.fast_sim:
+		print("inited my_name=", self.name)
 
 ##data={"main_dice":1<=int<=6, [br] 
 ##"crit_dice":1<=int<=6 [br] 

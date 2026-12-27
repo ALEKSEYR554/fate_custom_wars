@@ -15,6 +15,8 @@ func open_folder_pressed():
 	OS.shell_open(ProjectSettings.globalize_path("user://"))
 
 func _ready():
+	if Globals.fast_sim:
+		return
 	for character in Globals.characters:
 		if character["Name"].contains('/'):
 			continue

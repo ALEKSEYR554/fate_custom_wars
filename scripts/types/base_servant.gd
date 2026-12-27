@@ -219,6 +219,11 @@ func on_script_path_set():
 		_apply_default_stats_and_translations()
 
 func _ready() -> void:
+	if Globals.fast_sim:
+		$servant_sprite_3D.visible = false
+		if default_stats != null:
+			_apply_default_stats_and_translations()
+		return
 	_init_turn_ring()
 	set_25d_mode(Globals.is_25d_mode)
 	servant_sprite_3d = self.get_child(0)
@@ -245,6 +250,8 @@ func _init_turn_ring() -> void:
 	add_child(_turn_ring_mesh)
 
 func set_active_turn_highlight(active: bool, is_mine: bool = false) -> void:
+	if Globals.fast_sim:
+		return
 	if not is_instance_valid(_turn_ring_mesh):
 		return
 	if _turn_ring_tween != null:
@@ -359,6 +366,8 @@ func _load_image_from_local_path(rel_path: String) -> Image:
 	return null
 
 func on_image_path_set() -> void:
+	if Globals.fast_sim:
+		return
 	var requested_path: String = image_path
 	var img: Image = Globals.get_servant_image(requested_path)
 			
@@ -523,6 +532,8 @@ func reset_turn_game_stats() -> void:
 	game_stats["skill_used_this_turn"] = 0
 
 func play_floating_feedback(text: String, text_color: Color = Color.WHITE, flash_color: Color = Color(2.5, 2.5, 2.5, 1.0)) -> void:
+	if Globals.fast_sim:
+		return
 	_feedback_queue.append({
 		"text": text,
 		"text_color": text_color,

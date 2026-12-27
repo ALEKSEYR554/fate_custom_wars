@@ -8,3 +8,5 @@ old_servants/
 *_1024.png
 *_1024.png.import
 *.bat
+!train_bots.bat
+bot_weights/

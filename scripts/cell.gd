@@ -86,6 +86,8 @@ func _apply_visual() -> void:
 		inner_mat.albedo_color = Color(base_color.r, base_color.g, base_color.b, 0.38)
 
 func _update_pulse(active: bool) -> void:
+	if Globals.fast_sim:
+		return
 	var ring_mesh: MeshInstance3D = get_node_or_null("RingMesh")
 	if _pulse_tween != null:
 		_pulse_tween.kill()

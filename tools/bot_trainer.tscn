@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://di4h24h7rjac0"]
+
+[ext_resource type="Script" uid="uid://s4gl4snwhyxf" path="res://tools/bot_trainer.gd" id="1_trainer"]
+
+[node name="BotTrainer" type="Node" unique_id=788338185]
+script = ExtResource("1_trainer")

@@ -192,6 +192,7 @@ func _update_battle_log_bounds() -> void:
 
 # Лог с гарантированным автоскроллом в конец, баннер ВАШ ХОД, камера и КЗ в списке/инспекторе:
 func add_log_message(message: Variant) -> void:
+	if Globals.fast_sim: return
 	battle_log_text_edit.text += Loc.resolve(message) + "\n"
 	log_updated.emit(battle_log_text_edit.text)
 	call_deferred("_scroll_log_to_bottom")
@@ -228,6 +229,7 @@ func _on_camera_lock_changed(target_node: Node3D) -> void:
 		_inspector_cam_btn.text = "INSPECTOR_CAM_UNLOCK" if (target_node == inspected_char_info.get_node()) else "INSPECTOR_CAM_FOCUS"
 
 func show_combat_alert(msg_payload: Variant) -> void:
+	if Globals.fast_sim: return
 	if not is_instance_valid(_combat_alert_panel):
 		return
 	_combat_alert_label.text = Loc.resolve(msg_payload)
@@ -241,6 +243,7 @@ func show_combat_alert(msg_payload: Variant) -> void:
 	_combat_alert_tween.tween_callback(func(): _combat_alert_panel.visible = false)
 
 func show_shared_dice_roll(roller_dic: Dictionary, action_label: String, dice_result: Dictionary) -> void:
+	if Globals.fast_sim: return
 	if not is_instance_valid(_dice_tray_vbox):
 		return
 	while _dice_tray_vbox.get_child_count() >= 2:
@@ -356,6 +359,7 @@ func update_state_text(state_text: String) -> void:
 
 # Обновить refresh_all (добавить обновление баннера ВАШ ХОД):
 func refresh_all() -> void:
+	if Globals.fast_sim: return
 	if not Globals.is_game_started:
 		return
 	visible = true

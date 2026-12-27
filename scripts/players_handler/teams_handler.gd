@@ -119,7 +119,6 @@ func announce_victory() -> void:
 			if is_instance_valid(main_unit):
 				winner_names.append(main_unit.name)
 	var winners_str: String = ", ".join(winner_names) if not winner_names.is_empty() else "Draw"
-	turns_handler.set_game_over()
 	gui.rpc("show_info_label_with_text_rpc", Loc.t("MSG_GAME_OVER", {"winners": winners_str}))
 	gui.rpc("add_battle_log_rpc", "=== GAME OVER! Winner(s): %s ===" % winners_str)
 	for ci: CharInfo in players_handler.get_all_char_infos():
@@ -131,6 +130,27 @@ func announce_victory() -> void:
 				st.get("total_success_hit", 0), st.get("total_crit_hit", 0),
 				st.get("total_kletki_moved", 0), st.get("total_skill_used", 0)
 			])
+	
+	var winner_pu_ids: Array[String] = []
+	var winning_teams: int = 0
+	for team in get_mutual_teams():
+		var team_alive: bool = false
+		for pid in team:
+			if not players_handler.check_if_all_pu_id_units_dead(pid):
+				team_alive = true
+				break
+		if team_alive:
+			winning_teams += 1
+			for pid in team:
+				if not (pid in winner_pu_ids):
+					winner_pu_ids.append(pid)
+
+	turns_handler.finish_match_with_result({
+		"reason": "elimination",
+		"rounds": turns_handler.round_number,
+		"winner_pu_ids": winner_pu_ids,
+		"is_draw": winning_teams != 1
+	})
 
 # ==========================================
 # ДИПЛОМАТИЯ ЧЕРЕЗ FSM / InputRequest
@@ -264,6 +284,7 @@ func _start_diplomacy_with_target(caster: CharInfo, target_ci: CharInfo, mode: S
 		"betray":
 			relations[caster.pu_id]["allies"].erase(target_ci.pu_id)
 			rpc("sync_relations_rpc", relations)
+			Globals.record_event("diplomacy", {"from": caster.pu_id, "to": target_ci.pu_id, "mode": mode})
 			fsm.request_input(
 				caster,
 				InputRequest.Type.CONFIRM,
@@ -280,6 +301,7 @@ func _start_diplomacy_with_target(caster: CharInfo, target_ci: CharInfo, mode: S
 			if not (target_ci.pu_id in relations[caster.pu_id]["neutral"]):
 				relations[caster.pu_id]["neutral"].append(target_ci.pu_id)
 			rpc("sync_relations_rpc", relations)
+			Globals.record_event("diplomacy", {"from": caster.pu_id, "to": target_ci.pu_id, "mode": mode})
 			fsm.request_input(
 				caster,
 				InputRequest.Type.CONFIRM,
@@ -294,6 +316,7 @@ func _start_diplomacy_with_target(caster: CharInfo, target_ci: CharInfo, mode: S
 		"declare_enemy":
 			relations[caster.pu_id]["neutral"].erase(target_ci.pu_id)
 			rpc("sync_relations_rpc", relations)
+			Globals.record_event("diplomacy", {"from": caster.pu_id, "to": target_ci.pu_id, "mode": mode})
 			fsm.request_input(
 				caster,
 				InputRequest.Type.CONFIRM,
@@ -319,6 +342,7 @@ func handle_diplomacy_alliance_answered(action: GameAction) -> void:
 		relations[proposer.pu_id]["neutral"].erase(target.pu_id)
 		relations[target.pu_id]["neutral"].erase(proposer.pu_id)
 		rpc("sync_relations_rpc", relations)
+		Globals.record_event("diplomacy", {"from": proposer.pu_id, "to": target.pu_id, "mode": "alliance_accepted"})
 		gui.rpc("add_battle_log_rpc", "%s and %s formed an alliance!" % [proposer.servant_name, target.servant_name])
 	else:
 		fsm.request_input(
@@ -332,6 +356,7 @@ func handle_diplomacy_alliance_answered(action: GameAction) -> void:
 			"Diplomacy One Sided Choice",
 			{"proposer_dic": proposer.to_dictionary(), "target_dic": target.to_dictionary()}
 		)
+		Globals.record_event("diplomacy", {"from": proposer.pu_id, "to": target.pu_id, "mode": "alliance_declined"})
 		
 	if is_only_one_team_standing():
 		announce_victory()
@@ -344,6 +369,7 @@ func handle_diplomacy_one_sided_choice(action: GameAction) -> void:
 	if not (target.pu_id in relations[proposer.pu_id]["allies"]):
 		relations[proposer.pu_id]["allies"].append(target.pu_id)
 	rpc("sync_relations_rpc", relations)
+	Globals.record_event("diplomacy", {"from": proposer.pu_id, "to": target.pu_id, "mode": "one_sided_alliance"})
 	fsm.request_input(
 		proposer,
 		InputRequest.Type.CONFIRM,

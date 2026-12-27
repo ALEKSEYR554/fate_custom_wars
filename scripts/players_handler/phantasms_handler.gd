@@ -92,6 +92,7 @@ func _pay_phantasm_cost_and_announce(caster: CharInfo, ctx: Dictionary) -> void:
 				
 	ctx["cost_paid"] = true
 	
+	Globals.record_event("np", {"uid": caster.get_uniq_id(), "name": p_name, "tier": tier_name, "cost": cost_to_pay})
 	gui.rpc("add_battle_log_rpc", "%s activated Noble Phantasm: %s (%s)!" % [caster.servant_name, p_name, tier_name])
 	gui.rpc("show_info_label_with_text_rpc", Loc.t("MSG_NP_USES", {"caster": caster.servant_name, "phantasm": p_name, "tier": tier_name}))
 

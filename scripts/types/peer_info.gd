@@ -19,6 +19,8 @@ var max_command_spells: int = 3
 var nickname: String = "Player"
 
 var bot_difficulty: String = "Normal"
+var bot_weights: Dictionary = {}
+var bot_profile_name: String = ""
 
 func _init(_current_peer_id: int, _is_bot: bool = false):
 	current_peer_id = _current_peer_id

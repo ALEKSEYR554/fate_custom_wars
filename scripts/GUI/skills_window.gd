@@ -57,7 +57,7 @@ func refresh_for_char_info(char_info: CharInfo) -> void:
 	third_skill_text_edit.text = _get_desc(servant_skills.get("Third Skill"))
 
 	var cct: int = 1
-	for i in range(1, 10):
+	for i in range(1, 100):
 		var class_skill_name: String = "Class Skill " + str(i)
 		if not servant_skills.has(class_skill_name):
 			break

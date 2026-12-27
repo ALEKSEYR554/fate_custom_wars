@@ -44,9 +44,11 @@ func generate_servants_nodes_for_all_players(_teams_placement):
 	rpc("hide_servant_choose_rpc")
 	
 	teams_placement = _teams_placement
-	print("teams_placement = ", teams_placement)
+	if not Globals.fast_sim:
+		print("teams_placement = ", teams_placement)
 	for pu_id in Globals.pu_id_player_info.keys():
-		print("generate_servants_nodes_for_all_players, pu_id=", pu_id)
+		if not Globals.fast_sim:
+			print("generate_servants_nodes_for_all_players, pu_id=", pu_id)
 		var servant_ascension_info = Globals.pu_id_player_info[pu_id].starting_servant_info
 		load_servant_for_pu_id(pu_id, servant_ascension_info)
 		
@@ -54,7 +56,8 @@ func generate_servants_nodes_for_all_players(_teams_placement):
 
 ##Loads servant's image and script then adds it to pu_id units[br]servant_full_name ex.: Iskander; Iskander/soldier
 func load_servant_for_pu_id(pu_id:String,servant_ascension_with_full_name:Dictionary,summon=false):
-	print("\n\n---loading servant for pu_id=",pu_id," servant_ascension_with_full_name=",servant_ascension_with_full_name," summon=",summon)
+	if not Globals.fast_sim:
+		print("\n\n---loading servant for pu_id=",pu_id," servant_ascension_with_full_name=",servant_ascension_with_full_name," summon=",summon)
 	var servant_full_name:String = servant_ascension_with_full_name["name"]
 	var ascension_id:int = servant_ascension_with_full_name["ascension"]
 	var costume_id:int = servant_ascension_with_full_name["costume"]
@@ -91,7 +94,8 @@ func load_servant_for_pu_id(pu_id:String,servant_ascension_with_full_name:Dictio
 	
 	
 	var servant_position = Vector3(pos_2d.x, pos_2d.y, 6.0)
-	print("servant_position = ",servant_position," pos_2d=",pos_2d)
+	if not Globals.fast_sim:
+		print("servant_position = ",servant_position," pos_2d=",pos_2d)
 	servant_node.position = servant_position
 	
 	
@@ -128,16 +132,19 @@ func load_servant_for_pu_id(pu_id:String,servant_ascension_with_full_name:Dictio
 	servant_data["unit_unique_id"] = servant_node.unit_unique_id
 	
 	if servant_data["pu_id"] == Globals.self_pu_id:
-		print(servant_data["pu_id"]," == ",Globals.self_pu_id )
+		if not Globals.fast_sim:
+			print(servant_data["pu_id"]," == ",Globals.self_pu_id )
 		Globals.current_self_char_info = servant_node.char_info
 	else:
-		print("Not Globals.self_pu_id")
+		if not Globals.fast_sim:
+			print("Not Globals.self_pu_id")
 	
 	add_child(servant_node, true)
 	buffs_handler.apply_initial_passives_and_weapon_buffs(servant_node)
 	rpc("load_servant_rpc",servant_data)
 	broadcast_unit_state(char_info)
-	print("--------done loading servant for pu_id = ",pu_id,"--------\n\n")
+	if not Globals.fast_sim:
+		print("--------done loading servant for pu_id = ",pu_id,"--------\n\n")
 
 @rpc("authority", "call_remote", "reliable")
 func load_servant_rpc(servant_data: Dictionary) -> void:
@@ -202,7 +209,8 @@ func add_servants_translations_for_servant_name(servant_node, servant_path: Stri
 
 
 func apply_all_translation_codes(servant_node:Node)->void:
-	print("apply_all_translation_codes for servant = ",servant_node.name)
+	if not Globals.fast_sim:
+		print("apply_all_translation_codes for servant = ",servant_node.name)
 	_recursive_merge_descriptions(servant_node.skills, servant_node.translation)
 	_recursive_merge_descriptions(servant_node.phantasms, servant_node.translation)
 	if servant_node.passive_skills:
@@ -265,6 +273,8 @@ func clear_enemies_highlight() -> void:
 
 func broadcast_unit_state(char_info: CharInfo) -> void:
 	if not multiplayer.is_server():
+		return
+	if Globals.fast_sim:
 		return
 	var node = char_info.get_node()
 	if not is_instance_valid(node):
@@ -348,6 +358,8 @@ func sync_command_spells_rpc(pu_id: String, new_amount: int) -> void:
 
 @rpc("authority", "call_local", "reliable")
 func play_unit_death_visual_rpc(char_info_dic: Dictionary) -> void:
+	if Globals.fast_sim:
+		return
 	var ci: CharInfo = CharInfo.from_dictionary(char_info_dic)
 	if ci == null or not ci.is_valid():
 		return
@@ -518,6 +530,15 @@ func spawn_summon_for_char_info(summoner: CharInfo, summon_buff_info: Dictionary
 	# Выставляем HP равным итоговому max_hp (с учётом Maximum HP Set!)
 	servant_node.hp = stats_handler.get_char_info_max_hp(summon_ci)
 	
+	Globals.record_event("summon", {
+	 	"summoner_uid": summoner.get_uniq_id(),
+	 	"uid": summon_ci.get_uniq_id(),
+	 	"name": just_name,
+	 	"cell": cell_id,
+	 	"hp": int(servant_node.hp),
+	 	"can_play": servant_node.can_be_played
+	 })
+	
 	var sync_data: Dictionary = servant_node.collect_all_data_for_sync()
 	sync_data["servant_node.position"] = servant_position
 	rpc("load_servant_rpc", sync_data)
@@ -535,6 +556,8 @@ func set_unit_visibility_rpc(char_info_dic: Dictionary, is_visible: bool) -> voi
 
 @rpc("authority", "call_local", "reliable")
 func play_unit_feedback_rpc(char_info_dic: Dictionary, text: Variant, text_color: Color, flash_color: Color) -> void:
+	if Globals.fast_sim:
+		return
 	var ci: CharInfo = CharInfo.from_dictionary(char_info_dic)
 	if ci != null and ci.is_valid():
 		ci.get_node().play_floating_feedback(Loc.resolve(text), text_color, flash_color)
@@ -833,6 +856,8 @@ func receive_servant_image_rpc(rel_image_path: String, png_bytes: PackedByteArra
 	remote_image_received.emit(rel_image_path, png_bytes)
 
 func set_active_turn_visual(active_char: CharInfo) -> void:
+	if Globals.fast_sim:
+		return
 	for ci: CharInfo in get_all_char_infos():
 		if not ci.is_valid():
 			continue

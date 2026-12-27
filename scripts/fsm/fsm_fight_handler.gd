@@ -487,7 +487,18 @@ func handle_attack_finalize(action: GameAction) -> void:
 			fsm.push_actions_in_order(push_arr)
 	elif outcome == "evaded":
 		buffs_handler.trigger_buffs_on(attacker, "enemy evaded", defender)
-		
+	
+	
+	Globals.record_event("combat", {
+	 	"attacker": attacker.get_uniq_id(),
+	 	"defender": defender.get_uniq_id(),
+	 	"dmg_type": damage_type,
+	 	"reaction": ctx.get("reaction", "None"),
+	 	"outcome": outcome,
+	 	"hitted": hitted,
+	 	"crit": is_crit
+	 })
+	
 	players_handler.broadcast_unit_state(attacker)
 	if defender.is_valid():
 		players_handler.broadcast_unit_state(defender)

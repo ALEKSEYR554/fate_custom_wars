@@ -258,6 +258,7 @@ func use_skill_id_for_char_info_from_action(action: GameAction) -> void:
 	if _find_buff_in_effects(skill_effects, "Madness Enhancement").is_empty():
 		_consume_skill_limit_after_cast(source_char_info)
 	
+	Globals.record_event("skill", {"uid": source_char_info.get_uniq_id(), "skill": skill_name})
 	gui.rpc("add_battle_log_rpc", "%s used %s" % [source_char_info.servant_name, skill_name])
 	gui.rpc("show_info_label_with_text_rpc", Loc.t("MSG_USED_SKILL", {"servant": source_char_info.servant_name, "skill": skill_name}))
 	NetworkManager.safe_rpc_to_char(gui, source_char_info, "hide_all_windows_from_server")
@@ -1289,7 +1290,16 @@ func _execute_command_spell(caster: CharInfo, target: CharInfo, cs_type: String)
 			players_handler.broadcast_unit_state(target)
 		"Transfer":
 			players_handler.change_command_spells(target.pu_id, 1, false)
-				
+	
+	
+	Globals.record_event("cs", {
+		"pu_id": caster.pu_id,
+		"caster_uid": caster.get_uniq_id(),
+		"target_uid": target.get_uniq_id(),
+		"spell": cs_type,
+		"cs_left": peer_info.command_spells
+	})
+	
 	gui.rpc("add_battle_log_rpc", "%s used Command Spell: %s on %s" % [caster.servant_name, cs_type, target.servant_name])
 	gui.rpc("show_info_label_with_text_rpc", 
 		Loc.t("MSG_USED_CS", 

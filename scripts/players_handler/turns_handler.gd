@@ -12,13 +12,17 @@ var round_number: int = 1
 var is_game_over: bool = false
 var _empty_turn_hops: int = 0
 
+signal match_finished(result: Dictionary)
+var last_match_result: Dictionary = {}
+
 func _ready() -> void:
 	pass
 
 func start_turns() -> void:
 	if not multiplayer.is_server():
 		return
-	print("Starting turns loop")
+	if not Globals.fast_sim: 
+		print("Starting turns loop")
 	turns_order = Globals.pu_id_player_info.keys()
 	turns_order.shuffle()
 	turns_counter = 0
@@ -26,6 +30,9 @@ func start_turns() -> void:
 	Globals.is_in_char_select = false
 	is_game_over = false
 	rpc("sync_game_over_rpc", false)
+	
+	if not Globals.fast_sim and Globals.record_matches_by_default:
+		_start_default_match_recording()
 	
 	rpc("game_started_set")
 	_broadcast_round_info()
@@ -64,7 +71,9 @@ func get_current_time() -> String:
 
 func _broadcast_round_info() -> void:
 	var time_of_day: String = get_current_time()
-	print("=== Round ", round_number, " (", time_of_day, ") ===")
+	if not Globals.fast_sim: print("=== Round ", round_number, " (", time_of_day, ") ===")
+	Globals.match_recorder.set_round(round_number)
+	Globals.record_event("round", {"round": round_number, "time": time_of_day})
 	rpc("sync_round_info_rpc", round_number, time_of_day)
 	gui.rpc("add_battle_log_rpc", "=== Round %d (%s) ===" % [round_number, time_of_day])
 
@@ -91,7 +100,8 @@ func consume_action_point(pu_id: String, amount: int = 1, reason: String = "") -
 	if current_ap < amount:
 		return false
 	set_action_points(pu_id, current_ap - amount)
-	print("AP consumed (", amount, ") for ", pu_id.substr(0, 6), " reason=", reason, " left=", get_action_points(pu_id))
+	if not Globals.fast_sim:
+		print("AP consumed (", amount, ") for ", pu_id.substr(0, 6), " reason=", reason, " left=", get_action_points(pu_id))
 	return true
 
 func can_char_info_move(char_info: CharInfo) -> bool:
@@ -255,6 +265,22 @@ func activate_unit_turn_for_player(char_info: CharInfo) -> void:
 		starting_ap = maxi(1, starting_ap)
 	set_action_points(pu_id, starting_ap)
 	
+	var buff_names: Array[String] = []
+	for b in node.buffs:
+		if typeof(b) == TYPE_DICTIONARY and b.has("Name"):
+			buff_names.append(str(b["Name"]))
+	Globals.record_event("turn_start", {
+		"uid": char_info.get_uniq_id(),
+		"pu_id": pu_id,
+		"ap": starting_ap,
+		"hp": int(node.hp),
+		"max_hp": players_handler.stats_handler.get_char_info_max_hp(char_info),
+		"np": int(node.phantasm_charge),
+		"cs": Globals.pu_id_player_info[pu_id].command_spells if Globals.pu_id_player_info.has(pu_id) else 0,
+		"cell": players_handler.game_field.get_current_cell_id_for_char_info(char_info),
+		"buffs": buff_names
+	})
+	
 	rpc("sync_active_turn_rpc", char_info.to_dictionary(), starting_ap)
 	gui.rpc("add_battle_log_rpc", "Turn started: %s (AP: %d)" % [char_info.servant_name, starting_ap])
 	
@@ -294,10 +320,64 @@ func _advance_to_next_player(previous_pu_id: String, silent_end: bool = false) -
 	if turns_counter >= turns_order.size():
 		turns_counter = 0
 		round_number += 1
+		if Globals.fast_sim and Globals.max_training_rounds > 0 and round_number > Globals.max_training_rounds:
+			_finish_match_by_round_limit()
+			return
 		_broadcast_round_info()
 		
 	var next_pu_id: String = turns_order[turns_counter]
 	start_pu_id_turn(next_pu_id)
+
+func _finish_match_by_round_limit() -> void:
+	var best_team: Array = []
+	var best_score: float = -1.0
+	var is_tie: bool = false
+	var hp_by_puid: Dictionary = {}
+
+	for team in players_handler.teams_handler.get_mutual_teams():
+		var team_score: float = 0.0
+		var alive_members: int = 0
+		for pu_id in team:
+			var main_unit = Globals.pu_id_player_info[pu_id].units.get(0, null)
+			if not is_instance_valid(main_unit) or main_unit.total_dead:
+				hp_by_puid[pu_id] = 0.0
+				continue
+			alive_members += 1
+			var ci := CharInfo.new(pu_id, 0)
+			var max_hp: float = maxf(1.0, float(players_handler.stats_handler.get_char_info_max_hp(ci)))
+			var hp_ratio: float = float(main_unit.hp) / max_hp
+			var dmg: float = float(main_unit.game_stats.get("total_damage_dealt", 0))
+			hp_by_puid[pu_id] = hp_ratio
+			team_score += hp_ratio * 100.0 + dmg * 0.5
+		if alive_members > 0:
+			team_score /= float(team.size())
+			if absf(team_score - best_score) < 0.001:
+				is_tie = true
+			elif team_score > best_score:
+				best_score = team_score
+				best_team = team.duplicate()
+				is_tie = false
+
+	var winner_ids: Array[String] = []
+	if not is_tie:
+		for pid in best_team:
+			winner_ids.append(str(pid))
+
+	finish_match_with_result({
+		"reason": "round_limit",
+		"rounds": round_number - 1,
+		"winner_pu_ids": winner_ids,
+		"is_draw": is_tie,
+		"hp_ratios": hp_by_puid
+	})
+
+func finish_match_with_result(result: Dictionary) -> void:
+	if is_game_over:
+		return
+	last_match_result = result.duplicate(true)
+	set_game_over()
+	Globals.match_recorder.finish(result)
+	match_finished.emit(last_match_result)
 
 # ==========================================
 # RPC ДЛЯ КЛИЕНТОВ
@@ -378,3 +458,50 @@ func clear_cs_move_bonuses_for_char_info(char_info: CharInfo) -> void:
 		node.additional_moves = max(0, node.additional_moves - node.cs_bonus_moves_left)
 		node.cs_bonus_moves_left = 0
 		players_handler.broadcast_unit_state(char_info)
+
+func _start_default_match_recording() -> void:
+	var field: Node3D = players_handler.game_field
+	var cells_arr: Array = []
+	for i in range(field.points.size()):
+		cells_arr.append({
+			"id": i,
+			"x": snappedf(field.points[i].x, 0.01),
+			"y": snappedf(field.points[i].y, 0.01)
+		})
+	var edges_arr: Array = []
+	for e in field.connected_edges.keys():
+		edges_arr.append([int(e.x), int(e.y)])
+
+	var players_arr: Array = []
+	for pid in Globals.pu_id_player_info.keys():
+		var pi: PeerInfo = Globals.pu_id_player_info[pid]
+		var u = pi.units.get(0, null)
+		var ci := CharInfo.new(pid, 0)
+		players_arr.append({
+			"pu_id": pid,
+			"nickname": pi.nickname,
+			"is_bot": pi.is_bot,
+			"bot_difficulty": pi.bot_difficulty if pi.is_bot else "",
+			"bot_profile": pi.bot_profile_name,
+			"bot_hash": BotWeights.compute_hash(pi.bot_weights) if not pi.bot_weights.is_empty() else "",
+			"uid": u.unit_unique_id if is_instance_valid(u) else "",
+			"servant": pi.starting_servant_info.get("name", ""),
+			"ascension": int(pi.starting_servant_info.get("ascension", 1)),
+			"cell": field.get_current_cell_id_for_char_info(ci) if ci.is_valid() else -1,
+			"max_hp": players_handler.stats_handler.get_char_info_max_hp(ci) if ci.is_valid() else 0
+		})
+
+	var dt: String = Time.get_datetime_string_from_system(false, true).replace(":", "-")
+	var short_id: String = str(Globals.UUID.v4()).substr(0, 6)
+	var replay_path: String = Globals.get_game_root_dir().path_join("replays").path_join("match_%s_%s.jsonl" % [dt, short_id])
+
+	Globals.match_recorder.start_recording(replay_path, {
+		"game_version": Globals.GAME_VERSION,
+		"timestamp": Time.get_datetime_string_from_system(true, false),
+		"map_seed": field.map_seed,
+		"teams": players_handler.teams_by_name.duplicate(true),
+		"turns_order": turns_order.duplicate(),
+		"cells": cells_arr,
+		"edges": edges_arr,
+		"players": players_arr
+	})
